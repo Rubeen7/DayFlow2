@@ -1,0 +1,98 @@
+# DayFlow
+
+**Disciplina para ser libre, no para estar siempre ocupado.**
+
+Aplicación personal mobile-first, desarrollada desde Windows como PWA React + TypeScript + Vite. Una base funcional para organizarte con calma, disponible en ordenador y Safari de iPhone.
+
+**Fase 2: experiencia refinada.** Se conserva la identidad original y el esquema de datos: dashboard más compacto, creación rápida, deshacer desde el aviso, agenda más clara, navegación interna de gimnasio y módulos agrupados. [Resumen de cambios](docs/PHASE2.md).
+
+## Ejecutar en ordenador
+
+Necesitas Node.js **22.18 o superior** y npm. Desde la carpeta del proyecto:
+
+```powershell
+npm ci
+npm run dev
+```
+
+Abre **http://localhost:5173**. Si las dependencias ya están instaladas, basta con `npm run dev`. Para una compilación de producción con funcionamiento offline:
+
+En Windows, detén los procesos Vite de este proyecto con `Ctrl+C` antes de ejecutar `npm ci`: Rolldown puede mantener su binario abierto y provocar un error `EPERM`. No es necesario reinstalar dependencias para probar esta segunda fase.
+
+```powershell
+npm run build
+npm run preview
+```
+
+Abre **http://localhost:4173**. Desarrollo y preview usan orígenes diferentes: cada uno tiene sus propios datos. No cambies entre ellos esperando que compartan la información.
+
+## Probar en iPhone
+
+### Vista rápida en tu red local
+
+1. Ejecuta `npm run dev` en Windows.
+2. Conecta iPhone y ordenador a la misma red. La red debe permitir comunicación entre dispositivos (algunas redes escolares la bloquean).
+3. Usa en Safari la dirección **Network** que Vite imprime, por ejemplo `http://192.168.1.25:5173`. No uses `localhost` en el teléfono: apuntaría al propio iPhone.
+4. Elige la IP del adaptador de tu red real, no una VPN o WSL. Puedes consultarla con `ipconfig`. Permite Node.js en el firewall únicamente para tu red privada si Windows lo solicita.
+
+Esta opción por HTTP sirve para probar la interfaz y la persistencia, **no para validar la PWA offline**. No requiere Xcode ni cuenta Apple.
+
+### Instalación y offline reales
+
+1. Compila con `npm run build`.
+2. Sirve la carpeta `dist` en un hosting estático con **HTTPS** o configura HTTPS local con certificado confiable en iPhone. No se ha publicado automáticamente ninguna web.
+3. Abre esa dirección en Safari, deja que cargue una vez y elige **Compartir → Añadir a pantalla de inicio**.
+4. Abre desde el icono. Tras la primera carga y caché completa, comprueba el modo avión.
+
+El proyecto incluye manifest, iconos PNG, icono Apple y service worker. Safari puede suspender temporizadores y purgar datos locales bajo presión; exporta copias. Las notificaciones y alarmas de fondo aún no existen.
+
+## Qué puedes usar ya
+
+- **Mi día:** saludo personalizado, prioridades cerca del inicio, obligaciones separadas de opcionales, libertad y carga pendiente, nivel/XP, acceso a cinco minutos, actividad semanal, eventos y entrenamiento del día.
+- **Tareas:** creación rápida con título y Enter, editor, completar/deshacer desde el aviso y eliminar; categorías, fecha planificada, minutos, obligación/opcional, hasta tres prioridades diarias, búsqueda y filtros combinados.
+- **Agenda:** día, semana y mes; marcadores distintos para eventos y tareas, salto a fecha, navegación de periodos, tareas sin hora, eventos con inicio/fin, alta de tarea en la fecha seleccionada.
+- **Gimnasio:** rutina semanal de ejemplo, ejercicios/series/repeticiones, registro reversible y calendario real de constancia; descanso sin penalización. Evolución física y fotografías tienen secciones pendientes explícitas.
+- **Concentración:** 5/25/50 minutos o duración personalizada, asociación a tareas, pausa/continuación, persistencia al cerrar y recargar, registro de sesión finalizada y resumen diario.
+- **Más:** módulos agrupados por área, evolución, niveles y logros pendientes, nombre personalizable, temas claro/oscuro/auto, háptica compatible, exportación JSON y restablecimiento confirmado.
+- **Módulos preparados:** Mente, Sueño, Objetivos, Hábitos, Estudios y Proyectos, con alcance visible y estado «Próximamente».
+
+Los datos iniciales son ejemplos identificados. **Empezar sin ejemplos** elimina solo las tareas y eventos de demostración; conserva tus entradas. La rutina de gimnasio sigue marcada como ejemplo hasta que se implemente su editor.
+
+## Estructura
+
+- [src/core](src/core): modelos, fechas, reglas, persistencia y estado.
+- [src/features](src/features): dominios y pantallas.
+- [src/ui](src/ui): componentes compartidos.
+- [src/styles](src/styles): tokens y estilos.
+- [tests](tests): pruebas funcionales y accesibilidad.
+- [docs](docs): documentación y decisiones.
+- [AGENTS.md](AGENTS.md): instrucciones permanentes para futuras iteraciones.
+
+## Verificar
+
+```powershell
+npm run lint
+npm run format:check
+npm run build
+npx playwright install chromium webkit
+npm test
+```
+
+Para verificar offline, deja `npm run preview` en otra terminal y ejecuta `node scripts/offline-check.mjs`. Para generar 50 capturas de las cinco pantallas en cinco tamaños y ambos temas, deja el servidor de desarrollo abierto y ejecuta `node scripts/visual-check.mjs`. El resultado es una galería local en `artifacts/phase-2/index.html`; el script no modifica iconos ni datos del navegador habitual.
+
+## Limitaciones importantes
+
+- Local, un dispositivo/navegador/origen y una pestaña de edición a la vez; sin cuentas ni sincronización.
+- Datos sin cifrar. No se recogen aún emociones, sueño, peso o fotos. Las copias JSON no tienen importador todavía.
+- No hay integración de Google Calendar, HealthKit, Apple Watch, widgets iOS ni push. La futura capa nativa exigirá compilación macOS/Xcode, aunque parte del desarrollo continúe en Windows.
+- Rutina fija de ejemplo; sin cargas, personalización o galería todavía.
+- Subtareas, recurrencias, fechas límite independientes, proyectos, hábitos, estudios, bienestar, informes y logros avanzados están pendientes.
+- Pruebas WebKit con viewport de iPhone no equivalen a pruebas en iPhone físico ni a certificación VoiceOver.
+
+## Documentación
+
+- [Arquitectura y comparación de plataformas](docs/ARCHITECTURE.md)
+- [Filosofía, diseño y reglas de experiencia](docs/DESIGN.md)
+- [Hoja de ruta](docs/ROADMAP.md)
+- [Cambios de la segunda fase](docs/PHASE2.md)
+- [Verificación y limitaciones de las pruebas](docs/VERIFICATION.md)

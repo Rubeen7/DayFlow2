@@ -1,0 +1,216 @@
+export type Route = 'today' | 'tasks' | 'calendar' | 'gym' | 'more'
+export type Theme = 'light' | 'dark' | 'system'
+export type Category = 'Personal' | 'Estudios' | 'Trabajo' | 'Bienestar'
+export interface Task {
+  id: string
+  title: string
+  date: string
+  minutes: number
+  category: Category
+  required: boolean
+  priority: boolean
+  completedAt?: string
+  demo?: boolean
+}
+export interface DayEvent {
+  id: string
+  title: string
+  date: string
+  time: string
+  duration: number
+  demo?: boolean
+}
+export interface Exercise {
+  name: string
+  sets: string
+}
+export interface Routine {
+  title: string
+  subtitle: string
+  minutes: number
+  exercises: Exercise[]
+}
+export interface FocusSession {
+  id: string
+  date: string
+  minutes: number
+  taskId?: string
+}
+export interface ActiveFocus {
+  endsAt: number | null
+  remaining: number
+  total: number
+  taskId?: string
+}
+export interface AppData {
+  version: 1
+  tasks: Task[]
+  events: DayEvent[]
+  workouts: string[]
+  sessions: FocusSession[]
+  focus: ActiveFocus | null
+  settings: { name: string; theme: Theme; haptics: boolean }
+  demo: boolean
+}
+export function dayKey(date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+export function dateFromKey(key: string) {
+  return new Date(`${key}T12:00:00`)
+}
+export function addDays(key: string, days: number) {
+  const d = dateFromKey(key)
+  d.setDate(d.getDate() + days)
+  return dayKey(d)
+}
+export function formatDate(key: string, options: Intl.DateTimeFormatOptions) {
+  return dateFromKey(key).toLocaleDateString('es-ES', options)
+}
+export function minutesLabel(minutes: number) {
+  return minutes < 60
+    ? `${minutes} min`
+    : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
+}
+export function freedom(tasks: Task[], date: string) {
+  const required = tasks.filter((t) => t.required && t.date === date)
+  const done = required.filter((t) => t.completedAt).length
+  return {
+    total: required.length,
+    done,
+    percent: required.length ? Math.round((done / required.length) * 100) : 100,
+    remaining: required.filter((t) => !t.completedAt).reduce((sum, t) => sum + t.minutes, 0),
+  }
+}
+export function earnedXp(data: AppData) {
+  return (
+    data.tasks.filter((t) => t.completedAt).length * 20 +
+    data.workouts.length * 40 +
+    data.sessions.length * 10
+  )
+}
+export const routines: Record<number, Routine | null> = {
+  0: null,
+  1: {
+    title: 'Tren superior',
+    subtitle: 'Pecho, espalda y hombros',
+    minutes: 50,
+    exercises: [
+      { name: 'Press de banca', sets: '3 × 10' },
+      { name: 'Remo con mancuerna', sets: '3 × 12' },
+      { name: 'Press de hombros', sets: '3 × 10' },
+      { name: 'Jalón al pecho', sets: '3 × 12' },
+    ],
+  },
+  2: {
+    title: 'Tren inferior',
+    subtitle: 'Piernas y core',
+    minutes: 45,
+    exercises: [
+      { name: 'Sentadilla', sets: '3 × 10' },
+      { name: 'Peso muerto rumano', sets: '3 × 10' },
+      { name: 'Zancadas', sets: '3 × 12' },
+      { name: 'Plancha', sets: '3 × 30 s' },
+    ],
+  },
+  3: null,
+  4: {
+    title: 'Tren superior',
+    subtitle: 'Espalda, pecho y brazos',
+    minutes: 50,
+    exercises: [
+      { name: 'Remo con barra', sets: '3 × 10' },
+      { name: 'Press inclinado', sets: '3 × 10' },
+      { name: 'Curl de bíceps', sets: '3 × 12' },
+      { name: 'Extensión de tríceps', sets: '3 × 12' },
+    ],
+  },
+  5: {
+    title: 'Tren inferior',
+    subtitle: 'Piernas, glúteos y core',
+    minutes: 45,
+    exercises: [
+      { name: 'Sentadilla goblet', sets: '3 × 12' },
+      { name: 'Hip thrust', sets: '3 × 10' },
+      { name: 'Prensa de piernas', sets: '3 × 12' },
+      { name: 'Plancha lateral', sets: '3 × 30 s' },
+    ],
+  },
+  6: null,
+}
+export function makeInitialData(demo = true): AppData {
+  const today = dayKey()
+  return {
+    version: 1,
+    demo,
+    settings: { name: '', theme: 'system', haptics: true },
+    workouts: [],
+    sessions: [],
+    focus: null,
+    tasks: demo
+      ? [
+          {
+            id: 'demo-1',
+            title: 'Avanzar con el proyecto personal',
+            minutes: 45,
+            category: 'Personal',
+            required: true,
+            priority: true,
+          },
+          {
+            id: 'demo-2',
+            title: 'Repasar el próximo examen',
+            minutes: 30,
+            category: 'Estudios',
+            required: true,
+            priority: true,
+          },
+          {
+            id: 'demo-3',
+            title: 'Organizar los apuntes de la semana',
+            minutes: 15,
+            category: 'Estudios',
+            required: true,
+            priority: true,
+            completedAt: new Date().toISOString(),
+          },
+          {
+            id: 'demo-4',
+            title: 'Responder los correos pendientes',
+            minutes: 15,
+            category: 'Trabajo',
+            required: true,
+            priority: false,
+            completedAt: new Date().toISOString(),
+          },
+          {
+            id: 'demo-5',
+            title: 'Leer un capítulo, sin prisa',
+            minutes: 20,
+            category: 'Personal',
+            required: false,
+            priority: false,
+          },
+        ].map((t) => ({ ...t, date: today, demo: true }) as Task)
+      : [],
+    events: demo
+      ? [
+          {
+            id: 'demo-event-1',
+            title: 'Tiempo para aprender',
+            date: today,
+            time: '16:00',
+            duration: 45,
+            demo: true,
+          },
+          {
+            id: 'demo-event-2',
+            title: 'Un paseo y desconectar',
+            date: today,
+            time: '19:30',
+            duration: 30,
+            demo: true,
+          },
+        ]
+      : [],
+  }
+}
