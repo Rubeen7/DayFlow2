@@ -1,12 +1,18 @@
-# Verificación — fase 2
+# Verificación — fase 2 y fase 2.5
 
-Entorno: Windows, Node 24.13.1, npm 11.8.0. Fecha: 11 de diciembre de 2026.
+Entorno: Windows, Node 24.13.1, npm 11.8.0. Fecha: 14 de diciembre de 2026 (fase 2.5 sobre la base de fase 2).
 
 ## Comprobaciones automatizadas
 
 - Compilación TypeScript estricta y bundle Vite de producción, con manifest y service worker generados.
-- Oxlint y formato Prettier.
-- **40 casos Playwright aprobados:** los 9 escenarios existentes y 11 nuevos, ejecutados en Chromium de escritorio y WebKit con emulación iPhone 13, zona Europe/Madrid y locale es-ES. Tras el último ajuste CSS, se repitieron los 6 casos afectados de accesibilidad, modales y tamaños táctiles: todos aprobados.
+- Oxlint (`0` errores, `0` advertencias) y formato Prettier (`format:check` superado).
+- **50 casos Playwright aprobados (`npm test`):** los 40 casos de fases 1 y 2 más 10 casos (5 escenarios × Chromium escritorio y WebKit iPhone 13) de [persistence.spec.ts](../tests/persistence.spec.ts): importación validada e idempotente, exportación `dayflow-backup-v2`, rechazo de copias alteradas o corruptas sin sobrescribir datos, persistencia de `outbox` y reintento tras fallo posterior al commit remoto, resolución de conflictos con eliminaciones y rechazo de importaciones que superen tres prioridades diarias.
+- **Pruebas contra Supabase local (`npm run test:supabase`):** ejecutadas contra Docker/Supabase CLI local (`127.0.0.1:54321`):
+  - Bloqueo de registro público (`enable_signup: false`), autenticación, aislamiento entre usuarios (`RLS`) y rechazo de escrituras directas fuera de `df_apply_change`.
+  - Concurrencia optimista (`CAS`), recibos idempotentes por `operation_id`, tombstones (`deleted`) y bucket privado `dayflow-private` con URLs firmadas.
+  - Flujo completo E2E en Chromium y WebKit con dos dispositivos: inicio de sesión, restauración offline, creación/edición/eliminación sin conexión, sincronización y resolución explícita de conflictos, cierre de sesión offline y aislamiento entre cuentas.
+- **Script de producción offline (`scripts/offline-check.mjs`):** aprobado en Chromium y WebKit tras compilación limpia de producción.
+- **Revisión visual (`scripts/visual-check.mjs`):** 50 capturas en `artifacts/phase-2/index.html` sin desbordamiento horizontal ni errores JavaScript, más capturas de acceso y conflictos en `artifacts/phase-2.5/`.
 - Tareas: completar/deshacer, libertad que excluye opcionales, persistencia, crear/editar/buscar/eliminar, límite de prioridades y retirada selectiva de ejemplos.
 - Agenda: vista mensual, navegación de periodo y creación/persistencia de eventos.
 - Ajustes: nombre, tema oscuro persistente, tema automático reactivo al sistema.
@@ -66,4 +72,4 @@ node scripts/visual-check.mjs
 
 ## Lo que estas pruebas no garantizan
 
-No se ha probado en iPhone físico, instalado mediante Safari real ni auditado manualmente con VoiceOver. WebKit emulado no equivale a iOS. Tampoco se verifican notificaciones de fondo, HealthKit, Apple Watch, Google Calendar, cifrado, sincronización entre dispositivos o recuperación desde una copia JSON: no están implementados. Axe no certifica por sí solo accesibilidad completa. No se realizaron pruebas de carga masiva ni de edición concurrente en múltiples pestañas.
+No se ha probado contra un proyecto Supabase remoto en la nube (no hay proyecto enlazado ni `.env` con credenciales remotas). Tampoco se ha probado en iPhone físico, instalado mediante Safari real ni auditado manualmente con VoiceOver. WebKit emulado no equivale a iOS. No se verifican notificaciones de fondo, widgets iOS, módulos de bienestar/fotos ni cifrado de almacenamiento local: quedan fuera del alcance actual según [docs/FUTURE.md](FUTURE.md). Axe no certifica por sí solo accesibilidad completa.

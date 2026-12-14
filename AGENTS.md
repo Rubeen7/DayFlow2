@@ -10,7 +10,7 @@
 
 ## Arquitectura
 
-- React + TypeScript estricto + Vite. PWA local-first, no backend en fase 1.
+- React + TypeScript estricto + Vite. PWA local-first; desde fase 2.5, Supabase Auth/PostgreSQL/Storage y cuentas opcionales.
 - `src/core`: contratos, reglas puras, persistencia versionada y estado compartido.
 - `src/features/<dominio>`: pantallas y flujos del dominio.
 - `src/ui`: primitivas reutilizables; `src/styles`: tokens y estilos adaptativos.
@@ -24,13 +24,24 @@
 
 ## Privacidad y datos
 
-- No analítica, credenciales, llamadas a terceros ni datos de salud en esta fase.
+- No analítica ni datos de salud en esta fase. Solo conectar al proyecto Supabase configurado; claves publicables en frontend, nunca secret/service_role.
 - Fuentes e iconos locales. No añadir CDNs por defecto.
 - LocalStorage no está cifrado: no usar para fotografías o registros sensibles.
 - Nunca sobrescribir un archivo corrupto automáticamente. Conservarlo y ofrecer descarga/restablecimiento explícito.
 - Marcar ejemplos claramente. Quitar ejemplos preserva las entradas reales del usuario.
 - Migrar la versión del esquema antes de cambiar contratos persistidos. Añadir importación validada antes de anunciar restauración de copias.
-- No simular Google Calendar, HealthKit, Apple Watch, notificaciones ni widgets.
+- Calendario exclusivamente interno. Sueño manual: Google Calendar, Apple Health y Apple Watch quedan fuera de requisitos.
+- No simular notificaciones ni widgets futuros.
+- IndexedDB por cuenta: estado y outbox en una transacción. Operaciones inmutables e idempotentes, confirmación remota antes de retirar una operación, eliminaciones persistentes y conflictos explícitos.
+- RLS y grants explícitos; propietario derivado de auth.uid(), nunca de parámetros del cliente. No mover datos entre cuentas ni importar v1 sin copia, validación y confirmación.
+- Preservar el original local aunque la importación termine. No confundir sesión almacenada offline con sesión validada remotamente.
+- Los backups no se sustituyen por sincronización; archivos Storage necesitan copia independiente. No afirmar cifrado de extremo a extremo.
+
+## Funcionalidades futuras (no implementar en fase 2.5)
+
+- Respetar [los requisitos futuros](docs/FUTURE.md): gimnasio personalizable, peso semanal y fotografías mensuales privadas; Mente y Mi porqué; sueño manual y orientación de siestas.
+- Check-in matutino 10:15 y nocturno 23:00, horarios configurables, registros separados, rápidos y opcionales. Notificaciones pendientes, sin penalizaciones.
+- Comparaciones históricas de sueño, cansancio, energía, estrés, tristeza y ánimo sin diagnóstico, inferencia causal automática ni puntuación global de bienestar.
 
 ## UI y accesibilidad
 

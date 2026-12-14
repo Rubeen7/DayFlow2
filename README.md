@@ -4,7 +4,7 @@
 
 Aplicación personal mobile-first, desarrollada desde Windows como PWA React + TypeScript + Vite. Una base funcional para organizarte con calma, disponible en ordenador y Safari de iPhone.
 
-**Fase 2: experiencia refinada.** Se conserva la identidad original y el esquema de datos: dashboard más compacto, creación rápida, deshacer desde el aviso, agenda más clara, navegación interna de gimnasio y módulos agrupados. [Resumen de cambios](docs/PHASE2.md).
+**Fase 2.5: persistencia verificada, cuentas opcionales y sincronización.** Se conserva el modo local-first y el esquema v1; se incorporan copias verificadas `dayflow-backup-v2` con importación validada, espacio local por cuenta en IndexedDB con cola `outbox` y resolución explícita de conflictos, y cliente Supabase Auth/PostgreSQL/Storage opcional. [Preparación remota](docs/SUPABASE_REMOTE.md) · [Requisitos futuros](docs/FUTURE.md).
 
 ## Ejecutar en ordenador
 
@@ -53,8 +53,8 @@ El proyecto incluye manifest, iconos PNG, icono Apple y service worker. Safari p
 - **Agenda:** día, semana y mes; marcadores distintos para eventos y tareas, salto a fecha, navegación de periodos, tareas sin hora, eventos con inicio/fin, alta de tarea en la fecha seleccionada.
 - **Gimnasio:** rutina semanal de ejemplo, ejercicios/series/repeticiones, registro reversible y calendario real de constancia; descanso sin penalización. Evolución física y fotografías tienen secciones pendientes explícitas.
 - **Concentración:** 5/25/50 minutos o duración personalizada, asociación a tareas, pausa/continuación, persistencia al cerrar y recargar, registro de sesión finalizada y resumen diario.
-- **Más:** módulos agrupados por área, evolución, niveles y logros pendientes, nombre personalizable, temas claro/oscuro/auto, háptica compatible, exportación JSON y restablecimiento confirmado.
-- **Módulos preparados:** Mente, Sueño, Objetivos, Hábitos, Estudios y Proyectos, con alcance visible y estado «Próximamente».
+- **Más:** módulos agrupados por área, evolución, niveles y logros pendientes, nombre personalizable, temas claro/oscuro/auto, háptica compatible, Datos y sincronización (cuenta opcional, estado de conexión/pendientes, resolución de conflictos, exportación verificada `dayflow-backup-v2`, importación validada y revisión de datos locales previos) y restablecimiento confirmado.
+- **Módulos preparados:** Mente, Sueño, Objetivos, Hábitos, Estudios y Proyectos, con alcance visible y estado «Próximamente» según [los requisitos futuros](docs/FUTURE.md).
 
 Los datos iniciales son ejemplos identificados. **Empezar sin ejemplos** elimina solo las tareas y eventos de demostración; conserva tus entradas. La rutina de gimnasio sigue marcada como ejemplo hasta que se implemente su editor.
 
@@ -78,15 +78,23 @@ npx playwright install chromium webkit
 npm test
 ```
 
+Para validar el stack local de Supabase (requiere Docker y Supabase CLI arrancados con `npx supabase start`):
+
+```powershell
+npm run test:supabase
+```
+
 Para verificar offline, deja `npm run preview` en otra terminal y ejecuta `node scripts/offline-check.mjs`. Para generar 50 capturas de las cinco pantallas en cinco tamaños y ambos temas, deja el servidor de desarrollo abierto y ejecuta `node scripts/visual-check.mjs`. El resultado es una galería local en `artifacts/phase-2/index.html`; el script no modifica iconos ni datos del navegador habitual.
 
 ## Limitaciones importantes
 
-- Local, un dispositivo/navegador/origen y una pestaña de edición a la vez; sin cuentas ni sincronización.
-- Datos sin cifrar. No se recogen aún emociones, sueño, peso o fotos. Las copias JSON no tienen importador todavía.
-- No hay integración de Google Calendar, HealthKit, Apple Watch, widgets iOS ni push. La futura capa nativa exigirá compilación macOS/Xcode, aunque parte del desarrollo continúe en Windows.
-- Rutina fija de ejemplo; sin cargas, personalización o galería todavía.
-- Subtareas, recurrencias, fechas límite independientes, proyectos, hábitos, estudios, bienestar, informes y logros avanzados están pendientes.
+- Sin configuración remota (`.env` ausente o sin proyecto Supabase enlazado), la aplicación funciona en modo local por navegador/origen.
+- Las copias verificadas (`crypto.subtle`) y el bloqueo entre pestañas de cuenta (`navigator.locks`) requieren contexto seguro (**HTTPS** o `localhost`); no están disponibles en previsualizaciones HTTP por IP LAN.
+- Datos locales y copias JSON sin cifrar en cliente (no afirmar cifrado de extremo a extremo). No se recogen aún check-ins de bienestar, emociones, sueño, peso ni fotografías privadas.
+- Calendario exclusivamente interno y sueño manual futuro: Google Calendar, Apple Health y Apple Watch quedan fuera de requisitos.
+- Notificaciones de fondo y widgets iPhone (WidgetKit) están pendientes de fases posteriores; la futura capa nativa exigirá compilación macOS/Xcode.
+- Rutina de gimnasio fija de ejemplo; sin cargas, personalización ni galería todavía.
+- Subtareas, recurrencias, fechas límite independientes, proyectos, hábitos, estudios, bienestar, informes y logros avanzados están pendientes en [docs/FUTURE.md](docs/FUTURE.md).
 - Pruebas WebKit con viewport de iPhone no equivalen a pruebas en iPhone físico ni a certificación VoiceOver.
 
 ## Documentación
@@ -94,5 +102,8 @@ Para verificar offline, deja `npm run preview` en otra terminal y ejecuta `node 
 - [Arquitectura y comparación de plataformas](docs/ARCHITECTURE.md)
 - [Filosofía, diseño y reglas de experiencia](docs/DESIGN.md)
 - [Hoja de ruta](docs/ROADMAP.md)
+- [Requisitos futuros](docs/FUTURE.md)
+- [Preparación de Supabase remoto](docs/SUPABASE_REMOTE.md)
 - [Cambios de la segunda fase](docs/PHASE2.md)
 - [Verificación y limitaciones de las pruebas](docs/VERIFICATION.md)
+- [Registro de progreso](docs/PROGRESS.md)

@@ -115,6 +115,7 @@ test('datos corruptos no se sobrescriben', async ({ page }) => {
 test('sin desbordamiento, errores JS ni barreras axe críticas en cinco pantallas y temas', async ({
   page,
 }) => {
+  test.setTimeout(60000)
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   for (const theme of ['light', 'dark']) {

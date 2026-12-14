@@ -1,0 +1,103 @@
+.account-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  padding-top: max(24px, env(safe-area-inset-top));
+  background: var(--bg);
+}
+.account-card {
+  width: min(100%, 440px);
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  box-shadow: var(--shadow);
+}
+.account-card h1 {
+  font-size: 28px;
+}
+.account-card p {
+  color: var(--muted);
+}
+.account-card input {
+  font-size: 16px;
+}
+.data-settings {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.sync-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 20px 0;
+}
+.sync-facts dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.sync-facts dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.data-settings .inline-actions {
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+.data-settings [role='alert'] {
+  color: var(--rose);
+  margin-block: 12px;
+}
+.import-label {
+  position: relative;
+  cursor: pointer;
+  flex-direction: row;
+}
+.import-label input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.import-label:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.sync-conflict {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid var(--control-border);
+  border-radius: 14px;
+}
+.sync-conflict pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  max-height: 240px;
+  overflow: auto;
+}
+.sync-conflict summary {
+  min-height: 44px;
+  padding-block: 12px;
+  cursor: pointer;
+}
+@media (max-width: 500px) {
+  .account-screen {
+    padding: 16px;
+  }
+  .account-card {
+    padding: 24px;
+  }
+  .sync-facts {
+    grid-template-columns: 1fr;
+  }
+  .data-settings .button {
+    width: 100%;
+  }
+}

@@ -240,7 +240,7 @@ export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: s
           )}
         </Card>
       </div>
-      <p className="page-note">Agenda local · Google Calendar aún no está conectado.</p>
+      <p className="page-note">Calendario interno de DayFlow.</p>
       {adding && (
         <Modal title="Nuevo evento" close={() => setAdding(false)}>
           <form className="form-stack" onSubmit={submit}>

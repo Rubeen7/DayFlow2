@@ -209,12 +209,15 @@ test('prioridades cerca del inicio y controles táctiles suficientes', async ({
     expect(box!.height).toBeGreaterThanOrEqual(43.99)
   }
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  expect(
-    await page
-      .locator('.progress-track>span')
-      .first()
-      .evaluate((e) => getComputedStyle(e).transitionDuration),
-  ).toBe('0s')
+  await expect
+    .poll(
+      async () =>
+        await page
+          .locator('.progress-track>span')
+          .first()
+          .evaluate((e) => getComputedStyle(e).transitionDuration),
+    )
+    .toBe('0s')
   // Seven day targets must remain comfortable even on the smallest tested iPhone.
   await page.setViewportSize({ width: 375, height: 667 })
   await nav(page).getByRole('button', { name: 'Agenda', exact: true }).click()

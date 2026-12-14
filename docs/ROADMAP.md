@@ -27,30 +27,30 @@
 - [x] Pruebas ampliadas, capturas reproducibles y comprobación offline de producción.
 - [ ] Validación complementaria en iPhone físico: instalación Safari, teclado virtual, safe areas reales y VoiceOver.
 
+## Fase 2.5 — persistencia verificada, cuentas opcionales y sincronización
+
+- [x] Exportación verificada `dayflow-backup-v2` con checksum SHA-256 e importación validada que conserva siempre la copia original previa.
+- [x] Almacenamiento local por cuenta en IndexedDB (`dayflow.accounts.v2`), cola `outbox` idempotente en la misma transacción y bloqueo entre pestañas (`navigator.locks`).
+- [x] Esquema PostgreSQL (`df_*`), RLS estricta por `auth.uid()`, RPC atómica con concurrencia optimista (`df_apply_change`), recibos de operación y bucket privado `dayflow-private`.
+- [x] Acceso opcional sin registro público, recuperación de contraseña, indicador de estado en cabecera, resolución explícita de conflictos e importación manual de datos locales v1.
+- [x] Pruebas automatizadas de persistencia/outbox, validación contra Supabase local (Docker/CLI) y guía de preparación remota.
+- [ ] Enlace y configuración manual del proyecto Supabase remoto en producción HTTPS.
+
 ## Siguiente fase funcional — organización y autonomía
 
 - Subtareas, recurrencias con excepciones, fecha límite separada de planificación, prioridades más detalladas.
-- Planificación rápida, edición de eventos y conflictos de agenda.
-- Importación validada de copias con migraciones y política de conflictos.
-- Sincronización entre pestañas, IndexedDB y pruebas de recuperación de datos.
-- Rutinas personalizadas, cargas y adherencia que excluya descansos, historial de concentración completo.
+- Planificación rápida, edición de eventos y conflictos de agenda interna (sin Google Calendar).
+- Rutinas personalizadas, cargas, rachas y adherencia que excluya descansos; historial de concentración completo.
 - Objetivos, hitos y proyectos vinculados a tareas; hábitos y Estudios.
 - Personalización del dashboard, logros e informes semanales/mensuales.
 
-## Fase posterior — bienestar privado
+## Fase posterior — bienestar privado y experiencia iOS
 
-- Modelo de amenazas, cifrado, claves y desbloqueo antes de datos sensibles.
-- Check-in, emociones, energía, estrés, preocupaciones → acciones y reflexión semanal.
-- Visión/antivisión y preguntas originales inspiradas en reflexión personal, sin prometer efectos terapéuticos.
-- Sueño, historial, orientación no médica sobre siestas, temporizador y prioridad al descanso nocturno.
-- Peso semanal, fotos privadas y comparación mensual; consentimientos y borrado verificable.
-
-## Fase posterior — servicios y Apple
-
-- Identidad y sincronización multidispositivo, offline con resolución de conflictos y copias seguras.
-- OAuth de Google Calendar, tokens almacenados en backend, sincronización bidireccional incremental, zonas horarias, recurrencias, conflictos y revocación.
-- Decisión de capa nativa: Capacitor o React Native frente a coste de reutilización y experiencia iOS.
-- HealthKit y Watch con permisos mínimos, widgets WidgetKit/App Groups, notificaciones nativas y temporizadores fiables.
-- Pruebas en iPhone físico y VoiceOver, firma Apple, compilación macOS, TestFlight y revisión App Store.
+- Ver requisitos detallados en [docs/FUTURE.md](FUTURE.md).
+- Gimnasio con peso semanal y fotografías mensuales privadas en Storage privado, con copia independiente y borrado verificable.
+- Mente y Mi porqué: visión/antivisión y reflexión personal sin prometer efectos terapéuticos.
+- Check-in matutino (10:15, sueño manual, cansancio, energía) y nocturno (23:00, emoción, estrés, tristeza, cansancio, energía), horarios configurables y notificaciones pendientes, sin penalizaciones.
+- Análisis conjunto histórico de sueño y bienestar sin diagnóstico, inferencia causal automática ni puntuación global; recomendación orientativa de siestas.
+- Capa nativa iOS (decisión Capacitor/React Native), widgets WidgetKit/App Groups, pruebas en iPhone físico y VoiceOver, firma Apple, TestFlight y App Store. Quedan fuera de requisitos Google Calendar, Apple Health y Apple Watch.
 
 No hay fechas prometidas: cerrar cada fase con verificación de los flujos completos y sin eliminar lo anterior.

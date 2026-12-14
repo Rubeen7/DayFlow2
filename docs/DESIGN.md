@@ -47,6 +47,12 @@ Las capturas de revisión se generan con [el script visual](../scripts/visual-ch
 
 20 por tarea completada, 40 por entrenamiento registrado y 10 por sesión finalizada. Un nivel por cada 200 XP. No hay penalización por fechas sin actividad. El cálculo deriva de los registros existentes; deshacer/eliminar un registro retira su contribución. Los ejemplos aportan XP hasta retirarlos y esto se explica en Evolución. No es todavía un sistema histórico de logros permanente.
 
+## Extensión de fase 2.5
+
+- Acceso opcional por cuenta sin registro público; siempre se puede continuar solo en el dispositivo.
+- Indicador de cabecera transparente: distingue entre modo local, copia local sin conexión/sin verificar, cambios pendientes, conflictos y cuenta sincronizada.
+- Sección **Datos y sincronización** en Ajustes con hechos de cuenta/conexión, exportación verificada, importación con revisión previa de ejemplos y resolución manual de conflictos comparando versión local y remota.
+
 ## Extensiones de UX
 
 Dashboard personalizable, planificación en dos minutos, acciones accesibles de reordenación, subtareas progresivas, gráficos históricos, widgets y flujos de privacidad específicos antes de ampliar el número de formularios.

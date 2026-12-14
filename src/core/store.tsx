@@ -1,18 +1,76 @@
 import { newId } from './id'
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useRef,
+  type ReactNode,
+  type SetStateAction,
+} from 'react'
+import { useAccount } from '../features/account/Account'
 import { dayKey, makeInitialData, type Task, type DayEvent } from './model'
 import { loadData, saveData } from './storage'
 type Store = ReturnType<typeof useStoreState>
 const Context = createContext<Store | null>(null)
 function useStoreState() {
-  const [initial] = useState(loadData)
-  const [data, setData] = useState(initial.data)
+  const repo = useAccount()?.repo
+  const [initial] = useState(() => (repo ? { data: repo.data, error: null } : loadData()))
+  const [data, updateData] = useState(initial.data)
+  const latest = useRef(data),
+    pending = useRef(0),
+    failed = useRef(false)
+  const writes = useRef(Promise.resolve())
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (pending.current || failed.current) {
+        event.preventDefault()
+        event.returnValue = ''
+      }
+    }
+    addEventListener('beforeunload', warn)
+    return () => removeEventListener('beforeunload', warn)
+  }, [])
+  function setData(action: SetStateAction<typeof data>) {
+    if (failed.current) return
+    const before = latest.current
+    const after = typeof action === 'function' ? action(before) : action
+    latest.current = after
+    updateData(after)
+    if (!repo) return
+    pending.current++
+    writes.current = writes.current
+      .then(() => repo.edit(before, after))
+      .catch(() => {
+        failed.current = true
+        setStorageError(
+          'No se pudieron guardar cambios en este dispositivo. La edición está detenida: exporta una copia antes de cerrar.',
+        )
+      })
+      .finally(() => {
+        pending.current--
+        if (!pending.current && !failed.current) {
+          latest.current = repo.data
+          updateData(repo.data)
+        }
+      })
+  }
   const [storageError, setStorageError] = useState(initial.error)
   const [blocked, setBlocked] = useState(!!initial.error)
   const [toast, setToast] = useState('')
   const [undoTaskId, setUndoTaskId] = useState<string | null>(null)
+  useEffect(
+    () =>
+      repo?.subscribe(() => {
+        if (!pending.current && !failed.current) {
+          latest.current = repo.data
+          updateData(repo.data)
+        }
+      }),
+    [repo],
+  )
   useEffect(() => {
-    if (blocked) return
+    if (blocked || repo) return
     // Persistence is an external system; report failures rather than silently losing changes.
     try {
       saveData(data)
@@ -24,7 +82,7 @@ function useStoreState() {
         'El navegador no permite guardar los cambios. Exporta una copia desde Ajustes antes de salir.',
       )
     }
-  }, [data, blocked])
+  }, [data, blocked, repo])
   useEffect(() => {
     if (!toast) return
     const timeout = setTimeout(() => {

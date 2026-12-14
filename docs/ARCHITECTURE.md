@@ -22,7 +22,8 @@ La elección no garantiza que toda la interfaz sea reutilizable en React Native.
 - Lucide React: lenguaje de iconos coherente.
 - DM Sans Variable y Manrope Variable locales (Fontsource/OFL): sin solicitudes a Google.
 - Context + hooks: estado pequeño compartido; no Redux ni servidor especulativo.
-- localStorage con esquema v1 y validación de lectura: suficiente para pequeños registros no sensibles. Interfaz de persistencia separada para futura migración a IndexedDB/SQLite.
+- localStorage con esquema v1 y validación de lectura en modo solo local; IndexedDB (`dayflow.accounts.v2`) por cuenta con estado, `outbox` y copias de respaldo en una transacción.
+- Supabase (`@supabase/supabase-js` y Supabase CLI en desarrollo) para autenticación opcional sin registro público, PostgreSQL con RLS + concurrencia optimista (`df_apply_change`) y Storage privado (`dayflow-private`) preparado para fases futuras.
 - vite-plugin-pwa/Workbox: manifest, instalación y caché del shell en producción.
 - Playwright, axe-core, Oxlint y Prettier para verificación y mantenimiento.
 
@@ -32,24 +33,27 @@ Se fijan overrides de `glob` y `minimatch` para corregir avisos de seguridad tra
 
 ```text
 src/
-  App.tsx                 Shell, navegación por hash y modales globales
+  App.tsx                 Shell, navegación por hash, estado de sincronización y modales
   core/
     model.ts              Contratos, fechas locales, métricas y ejemplos
     id.ts                 Identificadores compatibles con HTTP LAN
     storage.ts            Validación, carga y guardado v1
-    store.tsx             Estado compartido y comandos del dominio
+    store.tsx             Estado compartido, comandos y puente con AccountRepository
+    sync/                 IndexedDB por cuenta, outbox, codec, copias v2 y cliente Supabase
   features/
+    account/              Acceso, recuperación, bloqueo multipestaña y Datos y sincronización
     today/                Dashboard conectado al estado real
     tasks/                Lista, filtros y editor
-    calendar/             Día, semana, mes y eventos locales
+    calendar/             Día, semana, mes y eventos internos
     gym/                  Rutina semanal de ejemplo y registro
     focus/                Sesiones y temporizador persistente
     more/                 Registro de módulos futuros, evolución y ajustes
   ui/                     Tarjetas, insignias, filas, diálogos y botones
   styles/                 Tokens semánticos y estilos responsive
-tests/                    Pruebas funcionales y accesibilidad
+supabase/                 Configuración local y migración SQL (tablas, RLS, RPC y Storage)
+tests/                    Pruebas funcionales, persistencia/outbox y accesibilidad
 public/                   Identidad e iconos PWA/iOS
-docs/                     Arquitectura, diseño, hoja de ruta y verificación
+docs/                     Arquitectura, diseño, hoja de ruta, requisitos futuros y guías
 ```
 
 El registro `features/more/modules.ts` es el punto de entrada de Mente, Sueño, Objetivos, Hábitos, Estudios y Proyectos. Sus fichas explican su alcance sin simular datos. Se crearán carpetas de dominio cuando haya funcionalidad, evitando directorios vacíos y abstracciones anticipadas.
@@ -72,14 +76,22 @@ Si una lectura falla, se inicia una vista vacía en memoria y se bloquea la escr
 
 Fechas de planificación locales, instantes de completado ISO. Vista diaria refrescada cada 30 segundos. Las tareas anteriores siguen en Pendientes y no se trasladan automáticamente. El temporizador usa `endsAt`, no la suma de ticks: tolera pestañas suspendidas y recargas. La sesión terminada se guarda explícitamente para evitar duplicados. Un cambio manual del reloj puede afectar su duración; no hay servicio de hora externa.
 
+## Fase 2.5 — persistencia, copias v2 y Supabase
+
+- **Separación local/cuenta:** el espacio local v1 (`dayflow.local.v1`) permanece separado de cualquier cuenta. Al iniciar sesión, el usuario puede revisar e importar explícitamente datos locales anteriores o copias JSON sin sobrescribir ni mover datos entre cuentas automáticamente.
+- **Copias verificadas (`dayflow-backup-v2`):** exportación con resumen SHA-256 e importación validada que preserva primero el archivo original en el store `backups` de IndexedDB antes de analizar o confirmar cambios.
+- **Cola offline idempotente:** `AccountRepository` guarda estado, `outbox` y conflictos en IndexedDB (`dayflow.accounts.v2`) en transacciones atómicas y protege la edición multi-pestaña mediante `navigator.locks`. Las escrituras remotas pasan por `public.df_apply_change` (`dayflow_private.apply_change`), que deriva el propietario de `auth.uid()`, valida cuerpo/prioridades, aplica CAS por versión y guarda recibos por `operation_id`.
+- **Conflictos explícitos:** las divergencias de versión devuelven `status: 'conflict'` y exigen elección manual en **Datos y sincronización**.
+- **Alcance estricto:** el calendario es exclusivamente interno (sin Google Calendar) y el futuro módulo de sueño será manual (sin Apple Health ni Apple Watch). La guía de despliegue remoto está en [SUPABASE_REMOTE.md](SUPABASE_REMOTE.md).
+
 ## Privacidad
 
-No backend, cuentas, trackers, secretos ni cargas de datos. El cliente no cifra el almacenamiento: cualquiera con acceso al perfil del navegador puede leerlo. No introducir detalles sensibles en títulos de tareas. Las copias JSON también son texto plano.
+Sin analítica, trackers ni recopilación prematura de datos de salud. Las variables del frontend (`VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`) usan únicamente claves publicables; nunca se exponen claves `secret` ni `service_role`. El cliente no cifra el almacenamiento local ni las copias JSON: no afirmar cifrado de extremo a extremo.
 
-Mente, sueño y fotos requieren un diseño de privacidad independiente: almacenamiento cifrado, gestión de claves, desbloqueo, borrado/exportación y consentimiento antes de integraciones. Una PWA local no debe presentarse como bóveda cifrada.
+Mente, sueño y fotos requieren consentimiento, borrado verificable y separación de puntuación/XP antes de implementarse según [FUTURE.md](FUTURE.md).
 
 ## PWA e iOS
 
-El service worker se genera en producción, no en desarrollo. Tras una primera visita online y caché completada, el shell y las fuentes funcionan offline. HTTPS (o localhost) es obligatorio para service workers; una IP LAN con HTTP solo permite comprobar el frontend. iOS puede suspender pestañas, eliminar almacenamiento bajo presión y no garantiza alarmas web en segundo plano.
+El service worker se genera en producción, no en desarrollo. Tras una primera visita online y caché completada, el shell y las fuentes funcionan offline. HTTPS (o `localhost`) es obligatorio para service workers, `crypto.subtle` y `navigator.locks`; una IP LAN con HTTP solo permite comprobar la interfaz local básica. iOS puede suspender pestañas, eliminar almacenamiento bajo presión y no garantiza alarmas web en segundo plano.
 
-Web Push en iOS requiere una app añadida a la pantalla de inicio, versión compatible y permisos, además de servidor de notificaciones. Safari iOS no ofrece Vibration API. No se implementan push, HealthKit, widgets ni sincronización en esta fase.
+Web Push en iOS requiere una app añadida a la pantalla de inicio, versión compatible y permisos, además de servidor de notificaciones. No se implementan push, widgets ni módulos de bienestar en esta fase.

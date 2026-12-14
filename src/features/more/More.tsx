@@ -24,6 +24,7 @@ import { STORAGE_KEY } from '../../core/storage'
 import { Badge, Modal, SectionTitle } from '../../ui/components'
 import { LevelProgress } from '../../ui/LevelProgress'
 import { modules } from './modules'
+import { DataSettings } from '../account/DataSettings'
 const icons = {
   heart: Heart,
   moon: Moon,
@@ -150,13 +151,14 @@ export function More() {
             </a>
             <p className="local-description">
               <ShieldCheck size={16} />
-              Datos solo en este dispositivo.
+              Cuenta y copias en Datos y sincronización.
             </p>
           </section>
         </div>
       </div>
       <section id="settings" tabIndex={-1} className="settings-card">
         <SectionTitle icon={Settings2} title="Ajustes" />
+        <DataSettings />
         <div className="settings-row">
           <div>
             <strong>Tu nombre</strong>
@@ -223,8 +225,8 @@ export function More() {
             <ChevronRight size={17} />
           </summary>
           <p>
-            Los datos se guardan en este navegador, sin cuentas, servidores ni analítica. No se
-            sincronizan entre dispositivos.
+            El espacio local permanece separado de las cuentas. Configura la sincronización e
+            importa los datos explícitamente desde Datos y sincronización. No hay analítica.
           </p>
           <div className="privacy-note">
             <LockKeyhole size={19} />
@@ -234,8 +236,8 @@ export function More() {
             </span>
           </div>
           <p className="caption">
-            Borrar los datos del navegador elimina tu información. Puedes exportarla, pero todavía
-            no hay importador de copias.
+            Borrar los datos del navegador elimina la copia local y los cambios aún pendientes.
+            Exporta una copia verificada y conserva también una copia independiente de la nube.
           </p>
           <div className="inline-actions">
             <button className="button secondary" onClick={() => download()}>

@@ -23,6 +23,7 @@ import { Calendar } from './features/calendar/Calendar'
 import { Gym } from './features/gym/Gym'
 import { More } from './features/more/More'
 import { Focus } from './features/focus/Focus'
+import { AccountBoundary, useAccount } from './features/account/Account'
 const navigation = [
   { id: 'today', label: 'Mi día', icon: SunMedium },
   { id: 'tasks', label: 'Tareas', icon: ListTodo },
@@ -36,6 +37,8 @@ function initialRoute(): Route {
 }
 function DayFlow() {
   const { data, setData, toast, storageError, canUndo, undoCompletion } = useStore()
+  const account = useAccount()
+  const [, refreshAccount] = useState(0)
   const [route, setRoute] = useState<Route>(initialRoute)
   const [editor, setEditor] = useState<Task | 'new' | null>(null)
   const [focusing, setFocusing] = useState(false)
@@ -44,6 +47,7 @@ function DayFlow() {
   const [help, setHelp] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
   const [now, setNow] = useState(Date.now)
+  useEffect(() => account?.repo?.subscribe(() => refreshAccount((v) => v + 1)), [account?.repo])
   useEffect(() => {
     const change = () => setRoute(initialRoute())
     window.addEventListener('hashchange', change)
@@ -146,7 +150,23 @@ function DayFlow() {
             </button>
             <span className="local-indicator">
               <span />
-              {storageError ? 'Guardado no disponible' : 'Datos en este dispositivo'}
+              {storageError
+                ? 'Guardado no disponible'
+                : !account?.repo
+                  ? 'Datos en este dispositivo'
+                  : Object.keys(account.repo.state.conflicts).length > 0
+                    ? 'Conflicto pendiente'
+                    : account.repo.syncing
+                      ? 'Sincronizando…'
+                      : !account.online
+                        ? 'Sin conexión · copia local'
+                        : !account.verified
+                          ? 'Copia local · sin verificar'
+                          : account.repo.error
+                            ? 'Error de sincronización'
+                            : account.repo.state.outbox.length > 0
+                              ? `${account.repo.state.outbox.length} cambios pendientes`
+                              : 'Cuenta sincronizada'}
             </span>
             <button
               className="icon-button theme-toggle"
@@ -262,7 +282,9 @@ function DayFlow() {
             </p>
             <p>
               Para instalar en iPhone, abre la aplicación mediante HTTPS en Safari y elige Compartir
-              → Añadir a pantalla de inicio. No hay sincronización entre dispositivos todavía.
+              → Añadir a pantalla de inicio. Configura tu cuenta en Datos y sincronización para
+              compartir registros entre dispositivos. El espacio local no se importa
+              automáticamente.
             </p>
             <button className="button primary" onClick={() => setHelp(false)}>
               Vamos, a mi ritmo
@@ -275,8 +297,10 @@ function DayFlow() {
 }
 export default function App() {
   return (
-    <StoreProvider>
-      <DayFlow />
-    </StoreProvider>
+    <AccountBoundary>
+      <StoreProvider>
+        <DayFlow />
+      </StoreProvider>
+    </AccountBoundary>
   )
 }

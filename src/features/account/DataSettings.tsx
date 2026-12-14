@@ -1,0 +1,248 @@
+import { useEffect, useState } from 'react'
+import { useAccount } from './Account'
+import { useStore } from '../../core/store'
+import { STORAGE_KEY } from '../../core/storage'
+import { prepareImport, exportBackup, withoutExamples, mergeLocal } from '../../core/sync/backup'
+import { Modal, SectionTitle } from '../../ui/components'
+import { Cloud, Download, Upload } from 'lucide-react'
+type Prepared = Awaited<ReturnType<typeof prepareImport>>
+export function DataSettings() {
+  const account = useAccount()!,
+    { data, setData } = useStore()
+  const [, refresh] = useState(0),
+    [prepared, setPrepared] = useState<Prepared | null>(null),
+    [includeExamples, setIncludeExamples] = useState(false),
+    [message, setMessage] = useState(''),
+    [busy, setBusy] = useState(false),
+    [signingOut, setSigningOut] = useState(false)
+  const repo = account.repo
+  useEffect(() => repo?.subscribe(() => refresh((v) => v + 1)), [repo])
+  async function prepare(raw: string) {
+    try {
+      setPrepared(await prepareImport(raw))
+      setIncludeExamples(false)
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'No se pudo leer la copia.')
+    }
+  }
+  async function download() {
+    try {
+      const blob = new Blob([await exportBackup(data)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'dayflow-copia-verificada.json'
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (e) {
+      setMessage(String(e))
+    }
+  }
+  async function confirmImport() {
+    if (!prepared) return
+    setBusy(true)
+    try {
+      const incoming = includeExamples ? prepared.data : withoutExamples(prepared.data)
+      if (repo) {
+        await repo.importData(incoming, prepared.fingerprint + String(includeExamples))
+        setMessage(
+          'Importación guardada localmente. Revisa cambios pendientes y conflictos; el original se conserva hasta verificar la nube.',
+        )
+        if (account.online && account.verified) await repo.sync()
+      } else {
+        setData(mergeLocal(data, incoming))
+        setMessage(
+          'Registros importados sin sustituir entradas existentes. Ajustes y temporizador actuales conservados.',
+        )
+      }
+      setPrepared(null)
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'No se pudo importar.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  const pending = repo?.state.outbox.length ?? 0
+  return (
+    <section className="data-settings">
+      <SectionTitle icon={Cloud} title="Datos y sincronización" />
+      <dl className="sync-facts">
+        <div>
+          <dt>Cuenta</dt>
+          <dd>{repo ? account.email : 'Solo en este dispositivo'}</dd>
+        </div>
+        <div>
+          <dt>Conexión</dt>
+          <dd>{account.online ? 'Con conexión' : 'Sin conexión'}</dd>
+        </div>
+        <div>
+          <dt>Sincronización</dt>
+          <dd>
+            {!repo
+              ? 'No configurada para este espacio'
+              : !account.verified
+                ? 'Copia local · sesión remota no verificada'
+                : repo.syncing
+                  ? 'Sincronizando…'
+                  : pending
+                    ? `${pending} cambios pendientes`
+                    : 'Sin cambios pendientes'}
+          </dd>
+        </div>
+        <div>
+          <dt>Última sincronización correcta</dt>
+          <dd>
+            {repo?.state.lastSync
+              ? new Date(repo.state.lastSync).toLocaleString('es-ES')
+              : 'Todavía no realizada'}
+          </dd>
+        </div>
+      </dl>
+      {repo?.error && <p role="alert">{repo.error}</p>}
+      <div className="inline-actions">
+        {!repo ? (
+          <button className="button primary" onClick={account.login}>
+            Acceder a mi cuenta
+          </button>
+        ) : (
+          <>
+            <button
+              className="button primary"
+              disabled={!account.online || !account.verified || repo.syncing}
+              onClick={() => void repo.sync()}
+            >
+              Sincronizar ahora
+            </button>
+            <button className="button secondary" onClick={() => setSigningOut(true)}>
+              Cerrar sesión
+            </button>
+          </>
+        )}
+        <button className="button secondary" onClick={() => void download()}>
+          <Download size={16} />
+          Exportar copia verificada
+        </button>
+        <label className="button secondary import-label">
+          <Upload size={16} />
+          Importar copia
+          <input
+            type="file"
+            accept="application/json,.json"
+            aria-label="Importar copia de seguridad"
+            onChange={async (e) => {
+              const file = e.target.files?.[0]
+              if (file) {
+                if (file.size > 10_000_000) {
+                  setMessage('La copia supera 10 MB.')
+                  return
+                }
+                await prepare(await file.text())
+              }
+              e.target.value = ''
+            }}
+          />
+        </label>
+        {repo && (
+          <button
+            className="button secondary"
+            onClick={() => {
+              const raw = localStorage.getItem(STORAGE_KEY)
+              if (raw) void prepare(raw)
+              else setMessage('No hay datos locales anteriores en este navegador.')
+            }}
+          >
+            Revisar datos locales anteriores
+          </button>
+        )}
+      </div>
+      <p className="caption">
+        Las copias son archivos sin cifrar. La sincronización no sustituye una copia independiente.
+        El temporizador activo permanece en cada dispositivo.
+      </p>
+      <p role="status">{message}</p>
+      {repo &&
+        Object.entries(repo.state.conflicts).map(([key, c]) => (
+          <article className="sync-conflict" key={key}>
+            <h3>Conflicto · {c.operation.kind}</h3>
+            <p>
+              Ambas versiones se conservan hasta que elijas.{' '}
+              {c.remote?.deleted ? 'La versión remota está eliminada.' : ''}
+            </p>
+            <details>
+              <summary>Comparar versiones</summary>
+              <h4>Local</h4>
+              <pre>
+                {JSON.stringify(
+                  repo.state.outbox.filter((o) => `${o.kind}:${o.recordId}` === key).at(-1)?.body,
+                  null,
+                  2,
+                )}
+              </pre>
+              <h4>Remota</h4>
+              <pre>{JSON.stringify(c.remote?.body ?? null, null, 2)}</pre>
+            </details>
+            <div className="inline-actions">
+              <button className="button secondary" onClick={() => void repo.resolve(key, 'remote')}>
+                Usar versión remota
+              </button>
+              <button className="button secondary" onClick={() => void repo.resolve(key, 'local')}>
+                {c.remote?.deleted ? 'Restaurar mi versión local' : 'Conservar mi versión local'}
+              </button>
+            </div>
+          </article>
+        ))}
+      {prepared && (
+        <Modal title="Revisar importación" close={() => setPrepared(null)}>
+          <div className="form-stack">
+            <p>
+              {prepared.data.tasks.length} tareas, {prepared.data.events.length} eventos,{' '}
+              {prepared.data.sessions.length} sesiones y {prepared.data.workouts.length}{' '}
+              entrenamientos.
+            </p>
+            <p>
+              {prepared.examples} registros de demostración identificados. El archivo original ya
+              tiene una copia local separada.
+            </p>
+            <label className="check-label">
+              <input
+                type="checkbox"
+                checked={includeExamples}
+                onChange={(e) => setIncludeExamples(e.target.checked)}
+              />
+              Incluir datos de demostración
+            </label>
+            <p>
+              {repo
+                ? `Se importará en ${account.email}. Las diferencias con registros existentes se resolverán como conflictos.`
+                : 'Se añadirán registros; los identificadores incompatibles impedirán la importación sin cambiar nada.'}
+            </p>
+            <button className="button primary" disabled={busy} onClick={() => void confirmImport()}>
+              Confirmar importación
+            </button>
+          </div>
+        </Modal>
+      )}
+      {signingOut && (
+        <Modal title="Cerrar sesión" close={() => setSigningOut(false)}>
+          <div className="form-stack">
+            <p>
+              {pending
+                ? `Hay ${pending} cambios pendientes. Permanecerán en este dispositivo y no están confirmados en la nube.`
+                : 'La copia local se conserva para el próximo acceso a esta cuenta.'}
+            </p>
+            <p>
+              No se borran datos ni operaciones. En un dispositivo compartido, cerrar sesión no
+              equivale a cifrar o borrar la copia local.
+            </p>
+            <button className="button secondary" onClick={() => void download()}>
+              Exportar antes de salir
+            </button>
+            <button className="button primary" onClick={() => void account.logout()}>
+              Confirmar cierre de sesión
+            </button>
+          </div>
+        </Modal>
+      )}
+    </section>
+  )
+}

@@ -15,7 +15,7 @@ export const modules = [
     tone: 'indigo',
     icon: 'moon',
     description:
-      'Registro de descanso, tendencias y orientación de siestas. Apple Health y Apple Watch requerirán una integración nativa con consentimiento explícito.',
+      'Horas de sueño introducidas manualmente, tendencias y orientación de siestas según cansancio, energía y horario habitual. Sin integración con Apple Health ni Apple Watch.',
   },
   {
     id: 'goals',

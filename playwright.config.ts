@@ -5,7 +5,7 @@ export default defineConfig({
   workers: 3,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: 'http://localhost:5175',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     timezoneId: 'Europe/Madrid',
@@ -19,8 +19,8 @@ export default defineConfig({
     { name: 'iphone-webkit', use: { ...devices['iPhone 13'], defaultBrowserType: 'webkit' } },
   ],
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5173',
+    command: 'npm run dev -- --port 5175',
+    url: 'http://localhost:5175',
     reuseExistingServer: !process.env.CI,
   },
 })
