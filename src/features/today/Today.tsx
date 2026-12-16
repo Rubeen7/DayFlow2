@@ -1,3 +1,4 @@
+import { tasksOn } from '../../core/recurrence'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -14,7 +15,7 @@ import {
 import {
   addDays,
   dateFromKey,
-  dayKey,
+  planningDay,
   formatDate,
   freedom,
   minutesLabel,
@@ -41,10 +42,10 @@ export function Today({
   now: number
 }) {
   const { data, clearDemo } = useStore()
-  const today = dayKey(new Date(now))
-  const stats = freedom(data.tasks, today)
+  const today = planningDay(new Date(now))
+  const tasks = tasksOn(data, today, today)
+  const stats = freedom(tasks, today)
   const reschedulable = reschedulableTasks(data.tasks, today)
-  const tasks = data.tasks.filter((t) => t.date === today)
   const priorities = tasks.filter((t) => t.priority)
   const required = tasks.filter((t) => !t.priority && t.required)
   const optional = tasks.filter((t) => !t.priority && !t.required)
@@ -222,7 +223,7 @@ export function Today({
               {Array.from({ length: 7 }, (_, i) => {
                 const date = addDays(monday, i)
                 const count = data.tasks.filter(
-                  (t) => t.completedAt && dayKey(new Date(t.completedAt)) === date,
+                  (t) => t.completedAt && planningDay(new Date(t.completedAt)) === date,
                 ).length
                 return (
                   <div

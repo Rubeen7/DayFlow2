@@ -51,8 +51,18 @@ export class AccountRepository {
         const a = previous.get(key),
           b = next.get(key)
         if (same(a, b)) continue
+        // Una descarga o pestaña puede haber confirmado la misma fecha entre
+        // la lectura de la vista y esta transacción. Nunca convertir el alta
+        // automática en una actualización de avances o de una baja.
+        if (
+          !a &&
+          b?.kind === 'tasks' &&
+          b.body.generated &&
+          (s.rows[key] || s.outbox.some((o) => keyOf(o.kind, o.recordId) === key))
+        )
+          continue
         const item = b ?? a!
-        this.enqueue(s, item.kind, item.id, item.body, !b)
+        this.enqueue(s, item.kind, item.id, item.body, !b || !!b.deleted)
       }
       s.focus = after.focus
     })
@@ -73,7 +83,7 @@ export class AccountRepository {
     if (s.imported.includes(fingerprint)) return false
     for (const [key, item] of entries(data)) {
       const existing = entries(project(s)).get(key)
-      if (existing && same(existing.body, item.body)) continue
+      if (existing && same(existing, item)) continue
       const occupied = s.rows[key] || s.outbox.some((o) => keyOf(o.kind, o.recordId) === key)
       if (occupied) {
         const op: Operation = {
@@ -81,12 +91,12 @@ export class AccountRepository {
           kind: item.kind,
           recordId: item.id,
           body: item.body,
-          deleted: false,
+          deleted: !!item.deleted,
           base: s.rows[key]?.version ?? 0,
         }
         s.outbox.push(op)
         s.conflicts[key] = { operation: op, remote: s.rows[key] ?? null }
-      } else this.enqueue(s, item.kind, item.id, item.body, false)
+      } else this.enqueue(s, item.kind, item.id, item.body, !!item.deleted)
     }
     s.imported.push(fingerprint)
     return true
@@ -133,6 +143,39 @@ export class AccountRepository {
           const key = keyOf(op.kind, op.recordId)
           if (result.status === 'conflict') {
             if (result.record && result.record.owner_id !== s.owner) throw new Error('owner')
+            const row = result.record
+            if (
+              row &&
+              op.kind === 'tasks' &&
+              op.body.seriesId &&
+              row.id === op.recordId &&
+              op.base === 0
+            ) {
+              const latest = s.outbox.filter((o) => keyOf(o.kind, o.recordId) === key).at(-1)!
+              // Dos dispositivos pueden abrir el mismo día sin red. Una generación
+              // sin editar nunca gana frente a un avance o una eliminación confirmada.
+              const auto = !op.deleted && op.body.generated === true
+              if (
+                (auto &&
+                  (latest.id === op.id ||
+                    (row.version === 1 &&
+                      !row.deleted &&
+                      same(row.body, { ...op.body, priority: row.body.priority })))) ||
+                (op.deleted && row.deleted && latest.id === op.id)
+              ) {
+                s.rows[key] = row
+                s.outbox = s.outbox.filter((o) => o.id !== op.id)
+                return
+              }
+              if (op.deleted && row.body.generated === true && latest.id === op.id) {
+                s.rows[key] = row
+                s.outbox = s.outbox.filter((o) => o.id !== op.id)
+                this.enqueue(s, op.kind, op.recordId, op.body, true)
+                return
+              }
+              s.conflicts[key] = { operation: latest, remote: row }
+              return
+            }
             s.conflicts[key] = {
               operation: op,
               remote: result.record,

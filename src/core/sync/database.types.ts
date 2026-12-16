@@ -1,4 +1,4 @@
-﻿export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
   public: {
@@ -97,6 +97,37 @@ export type Database = {
         Relationships: []
       }
       df_routines: {
+        Row: {
+          body: NonNullable<Json>
+          created_at: string
+          deleted: boolean
+          id: string
+          owner_id: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          body: NonNullable<Json>
+          created_at?: string
+          deleted?: boolean
+          id: string
+          owner_id: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          body?: NonNullable<Json>
+          created_at?: string
+          deleted?: boolean
+          id?: string
+          owner_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      df_series: {
         Row: {
           body: NonNullable<Json>
           created_at: string

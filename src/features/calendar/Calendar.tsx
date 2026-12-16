@@ -3,6 +3,7 @@ import { useState, type SubmitEvent } from 'react'
 import { ChevronLeft, ChevronRight, CalendarDays, Plus, Trash2, ListTodo } from 'lucide-react'
 import { addDays, dayKey, dateFromKey, formatDate, type Task } from '../../core/model'
 import { useStore } from '../../core/store'
+import { tasksOn } from '../../core/recurrence'
 import { Card, Empty, Modal, SectionTitle, TaskRow } from '../../ui/components'
 export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: string) => void }) {
   const { data, addEvent, setData, notify } = useStore()
@@ -39,7 +40,8 @@ export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: s
   const events = data.events
     .filter((e) => e.date === selected)
     .sort((a, b) => a.time.localeCompare(b.time))
-  const tasks = data.tasks.filter((t) => t.date === selected)
+  const today = dayKey()
+  const tasks = tasksOn(data, selected, today)
   function endTime(time: string, duration: number) {
     const [h, m] = time.split(':').map(Number)
     const end = h * 60 + m + duration
@@ -104,7 +106,7 @@ export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: s
               {Array.from({ length: view === 'Mes' ? 42 : 7 }, (_, i) => {
                 const date = addDays(start, i)
                 const eventCount = data.events.filter((e) => e.date === date).length
-                const taskCount = data.tasks.filter((t) => t.date === date).length
+                const taskCount = tasksOn(data, date, today).length
                 return (
                   <button
                     key={date}

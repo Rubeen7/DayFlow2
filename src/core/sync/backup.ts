@@ -1,6 +1,8 @@
 import type { AppData } from '../model'
 import { isAppData } from '../storage'
 import { saveOriginal } from './local'
+import { same } from './codec'
+import { calendarDate } from '../recurrence'
 export async function digest(text: string) {
   if (!crypto.subtle) throw new Error('Las copias verificadas necesitan HTTPS o localhost.')
   return Array.from(
@@ -10,9 +12,7 @@ export async function digest(text: string) {
 }
 export function validateImport(data: unknown): asserts data is AppData {
   if (!isAppData(data)) throw new Error('La copia no tiene un formato DayFlow compatible.')
-  const validDate = (value: string) =>
-    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    new Date(`${value}T12:00:00Z`).toISOString().slice(0, 10) === value
+  const validDate = calendarDate
   for (const list of [data.events, data.sessions]) {
     if (new Set(list.map((r) => r.id)).size !== list.length)
       throw new Error('La copia contiene identificadores duplicados.')
@@ -23,7 +23,13 @@ export function validateImport(data: unknown): asserts data is AppData {
   if (new Set(data.tasks.map((t) => t.id)).size !== data.tasks.length)
     throw new Error('La copia contiene identificadores duplicados.')
   const counts = new Map<string, number>()
+  const series = new Set(data.series?.map((s) => s.id))
+  const omitted = new Set(data.omitted)
+  for (const id of omitted)
+    if (!series.has(id.split(':')[1])) throw new Error('Omisión sin serie en la copia.')
   for (const t of data.tasks) {
+    if (omitted.has(t.id) || (t.seriesId && !series.has(t.seriesId)))
+      throw new Error('Aparición duplicada, eliminada o sin serie en la copia.')
     if (
       !t.id ||
       t.id.length > 160 ||
@@ -126,7 +132,7 @@ export function mergeLocal(current: AppData, incoming: AppData): AppData {
     const items = new Map(a.map((r) => [r.id, r]))
     for (const row of b) {
       const old = items.get(row.id)
-      if (old && JSON.stringify(old) !== JSON.stringify(row))
+      if (old && !same(old, row))
         throw new Error(
           'Hay registros con el mismo identificador y contenido distinto. No se ha importado nada.',
         )
@@ -137,6 +143,8 @@ export function mergeLocal(current: AppData, incoming: AppData): AppData {
   const data = {
     ...current,
     tasks: merge(current.tasks, incoming.tasks),
+    series: merge(current.series ?? [], incoming.series ?? []),
+    omitted: [...new Set([...(current.omitted ?? []), ...(incoming.omitted ?? [])])],
     events: merge(current.events, incoming.events),
     sessions: merge(current.sessions, incoming.sessions),
     workouts: [...new Set([...current.workouts, ...incoming.workouts])],

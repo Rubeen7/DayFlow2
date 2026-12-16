@@ -4,7 +4,7 @@
 
 Aplicación personal mobile-first, desarrollada desde Windows como PWA React + TypeScript + Vite. Una base funcional para organizarte con calma, disponible en ordenador y Safari de iPhone.
 
-**Fase 3.1: tareas flexibles y reprogramación manual.** Se conserva el modo local-first, las cuentas opcionales, las copias verificadas y la sincronización de 2.5. La compatibilidad remota de 3.1 está pendiente: antes de usar los campos nuevos en la nube, consulta la [migración incremental](docs/SUPABASE_REMOTE.md). [Estado del proyecto](docs/PROGRESS.md) · [Requisitos futuros](docs/FUTURE.md).
+**Fase 3.3: tareas recurrentes.** La fase 3.1 está verificada en remoto. Para sincronizar esta versión, primero hay que revisar y aplicar la [migración incremental de 3.3](docs/SUPABASE_REMOTE.md). El modo local no la necesita. [Estado del proyecto](docs/PROGRESS.md) · [Requisitos futuros](docs/FUTURE.md).
 
 ## Ejecutar en ordenador
 
@@ -50,6 +50,7 @@ El proyecto incluye manifest, iconos PNG, icono Apple y service worker. Safari p
 
 - **Mi día:** saludo personalizado, prioridades cerca del inicio, obligaciones separadas de opcionales, libertad y carga pendiente, nivel/XP, acceso a cinco minutos, actividad semanal, eventos y entrenamiento del día.
 - **Tareas:** basta el nombre. La entrada rápida propone hoy; el editor permite dejar la fecha en blanco, elegir obligación u opcional, añadir categoría, estimación, tiempo real, límite independiente, notas con enlaces y subtareas ordenables. Hasta tres prioridades por fecha. Es posible completar con pasos pendientes, deshacer y anotar el tiempo después. Las atrasadas conservan su fecha en **Pendientes de reprogramar** hasta que elijas hoy, mañana u otra fecha.
+- **Recurrencias:** en Nueva tarea o Editar, pulsa **Repetir tarea**. Elige cada día, varios días de la semana o un día del mes y, si quieres, una fecha de fin inclusiva. Si no existe el día, se usa el último del mes. Desde **Tareas → Mis series** puedes cambiar la plantilla, pausar, reanudar o cancelar. Editar o eliminar una aparición afecta solo a esa fecha. Las omitidas no se acumulan ni dan XP; las guardadas siguen en Todas y Agenda.
 - **Agenda:** día, semana y mes; marcadores distintos para eventos y tareas, salto a fecha, navegación de periodos, tareas sin hora, eventos con inicio/fin, alta de tarea en la fecha seleccionada.
 - **Gimnasio:** rutina semanal de ejemplo, ejercicios/series/repeticiones, registro reversible y calendario real de constancia; descanso sin penalización. Evolución física y fotografías tienen secciones pendientes explícitas.
 - **Concentración:** 5/25/50 minutos o duración personalizada, asociación a tareas, pausa/continuación, persistencia al cerrar y recargar, registro de sesión finalizada y resumen diario.
@@ -94,7 +95,7 @@ Para verificar offline, deja `npm run preview` en otra terminal y ejecuta `node 
 - Calendario exclusivamente interno y sueño manual futuro: Google Calendar, Apple Health y Apple Watch quedan fuera de requisitos.
 - Notificaciones de fondo y widgets iPhone (WidgetKit) están pendientes de fases posteriores; la futura capa nativa exigirá compilación macOS/Xcode.
 - Rutina de gimnasio fija de ejemplo; sin cargas, personalización ni galería todavía.
-- Recurrencias, proyectos, hábitos, estudios, bienestar, informes y logros avanzados están pendientes en [docs/FUTURE.md](docs/FUTURE.md).
+- Proyectos, hábitos, estudios, bienestar, informes y logros avanzados están pendientes en [docs/FUTURE.md](docs/FUTURE.md).
 - Pruebas WebKit con viewport de iPhone no equivalen a pruebas en iPhone físico ni a certificación VoiceOver.
 
 ## Documentación

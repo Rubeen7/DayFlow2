@@ -2,6 +2,7 @@ import type { AppData } from '../model'
 export const kinds = [
   'profiles',
   'preferences',
+  'series',
   'tasks',
   'events',
   'sessions',

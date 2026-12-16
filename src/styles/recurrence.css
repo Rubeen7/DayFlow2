@@ -1,0 +1,110 @@
+.repeat-toggle,
+.series-manager summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--primary);
+  font-weight: 650;
+  font-size: 14px;
+  cursor: pointer;
+}
+.repeat-toggle {
+  align-self: flex-start;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--violet-soft);
+}
+.series-manager {
+  margin: 0 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2px 16px;
+  background: var(--surface);
+}
+.series-manager summary::after {
+  content: '+';
+  margin-left: auto;
+  font-size: 18px;
+}
+.series-manager[open] summary::after {
+  content: '−';
+}
+.series-manager .caption {
+  margin-bottom: 10px;
+}
+.series-line,
+.series-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.series-line {
+  border-top: 1px solid var(--border);
+  padding: 10px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.series-line span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.series-actions {
+  margin-left: auto;
+  color: var(--primary);
+}
+.series-actions .icon-button:last-child {
+  color: var(--rose);
+}
+.repeat-fields {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  grid-template-columns: minmax(0, 1fr);
+}
+.repeat-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.repeat-week button {
+  min-height: 44px;
+  border-radius: 9px;
+  font-weight: 650;
+  font-size: 14px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.repeat-week [aria-pressed='true'] {
+  background: var(--violet-soft);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.scope-tabs > button {
+  flex: 1;
+  white-space: normal;
+}
+.task-editor .caption {
+  font-size: 13px;
+  line-height: 1.55;
+}
+@media (max-width: 420px) {
+  .series-line > div:first-child {
+    width: 100%;
+  }
+  .series-actions {
+    margin: 0;
+    width: 100%;
+  }
+  .repeat-week {
+    margin-inline: -8px;
+  }
+}

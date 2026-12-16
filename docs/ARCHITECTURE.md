@@ -74,7 +74,7 @@ Clave `dayflow.local.v1`. Ajustes, tareas, eventos, entrenamientos, sesiones y t
 
 Si una lectura falla, se inicia una vista vacía en memoria y se bloquea la escritura; se puede descargar el original. Si el almacenamiento falla al escribir, se muestra un aviso y se ofrece exportar el estado en memoria. Restablecer requiere confirmación. Desde 2.5 hay importación validada.
 
-Fechas de planificación locales, instantes de completado ISO. Vista diaria refrescada cada 30 segundos. Las tareas anteriores siguen en Pendientes y no se trasladan automáticamente. El temporizador usa `endsAt`, no la suma de ticks: tolera pestañas suspendidas y recargas. La sesión terminada se guarda explícitamente para evitar duplicados. Un cambio manual del reloj puede afectar su duración; no hay servicio de hora externa.
+Fechas civiles de planificación (Madrid desde 3.3), instantes de completado ISO. Vista diaria refrescada cada 30 segundos. Las tareas normales anteriores siguen en Pendientes y no se trasladan automáticamente. El temporizador usa `endsAt`, no la suma de ticks: tolera pestañas suspendidas y recargas. La sesión terminada se guarda explícitamente para evitar duplicados. Un cambio manual del reloj puede afectar su duración; no hay servicio de hora externa.
 
 ## Fase 2.5 — persistencia, copias v2 y Supabase
 
@@ -92,6 +92,14 @@ El contenedor local v1, la cuenta IndexedDB v2 y el formato de copia v2 no cambi
 - Las estimaciones ausentes no suman minutos. `actualMinutes` admite cero o ausencia y no cambia la carga. Los pasos no añaden XP ni bloquean el completado. Solo el registro principal completado aporta 20 XP.
 - Sin fecha no hay prioridad. Si ya hay tres en el destino se mueve la tarea sin prioridad y se avisa. Si otro dispositivo completa el cupo mientras no hay conexión, la operación se conserva como conflicto explícito; se puede guardar sin prioridad, cambiar de fecha o descartar el cambio. Los demás registros siguen sincronizándose.
 - La [migración incremental](../supabase/migrations/20261214111500_phase31_tasks.sql) valida fechas, minutos, notas y hasta 50 pasos con identificadores únicos. No cambia la interfaz pública de PostgreSQL ni requiere regenerar tipos de tabla.
+
+## Fase 3.3 — recurrencias
+
+- [Motor de calendario](../src/core/recurrence.ts): fechas civiles YYYY-MM-DD. Todos los dispositivos determinan hoy con Europe/Madrid; se comparan días de calendario, no intervalos de 24 horas. Inicio y fin inclusivos, sin fin si se omite. Semana de lunes (0) a domingo (6). El día 31 cae el 28 o 29 en febrero, el 30 en abril y vuelve al 31 cuando existe.
+- El contenedor conserva compatibilidad con 2.5 y 3.1. Listas opcionales `series` (plantillas v1) y `omitted` (identificadores eliminados) en datos y copias. Las apariciones usan `taskVersion: 3`, con ID `repeat:<UUID de serie>:<día>`; cada tarea normal mantiene el contrato anterior. La plantilla excluye cierre, límite individual y tiempo real, y reinicia pasos. Convertir una tarea abierta conserva su avance en la primera aparición; si ya está hecha, no se modifica y se propone empezar mañana.
+- Se materializa hoy al abrir, recuperar el foco o cambiar de día. Agenda proyecta solo fechas consultadas y guarda excepciones al actuar. Ningún barrido de días ausentes. Las apariciones anteriores se ven en Todas e historial de Agenda, no en Pendientes ni en reprogramación. Las omitidas no aportan XP. La prioridad es una preferencia de la plantilla, no una reserva; al agotarse el cupo, la aparición se conserva sin prioridad tanto localmente como en el servidor.
+- Las ediciones de plantilla no sustituyen registros guardados. La fecha del cambio conserva la aparición actual al pausar o cancelar, y excluye del plan las excepciones futuras no completadas que ya no correspondan. Una baja de aparición queda guardada aunque la fecha solo existiera como previsión.
+- Cada serie y cada aparición tienen versión de sincronización propia. La generación automática lleva `generated: true` hasta la primera edición. Ante otro dispositivo que ya creó la misma fecha, se acepta su registro confirmado o su baja, nunca se suman dos veces los XP. Los cambios manuales incompatibles exigen elección explícita. El orden de claves JSON no determina conflictos; el orden de subtareas sí. Ver [despliegue de la migración](SUPABASE_REMOTE.md).
 
 ## Privacidad
 

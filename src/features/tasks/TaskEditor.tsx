@@ -1,19 +1,40 @@
 import { newId } from '../../core/id'
 import { useState, type SubmitEvent } from 'react'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
+import { RepeatFields } from './SeriesControls'
+import { nextDate, templateOf, tasksOn } from '../../core/recurrence'
+import { addDays, type Schedule, type Series } from '../../core/model'
+import { Repeat2, ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { dayKey, originalPlan, type Task, type Category, type Subtask } from '../../core/model'
 import { useStore } from '../../core/store'
 import { Modal, RichNotes } from '../../ui/components'
-export function TaskEditor({
+type EditorProps = { task?: Task; series?: Series; close: () => void; date?: string }
+export function TaskEditor(props: EditorProps) {
+  const { data } = useStore()
+  const [whole, setWhole] = useState(false)
+  const linked = data.series?.find((s) => s.id === props.task?.seriesId && s.status !== 'cancelled')
+  const series = props.series ?? (whole ? linked : undefined)
+  return (
+    <TaskForm
+      {...props}
+      key={series?.id ?? 'single'}
+      series={series}
+      task={
+        series ? { ...series.template, id: series.id, date: series.schedule.start } : props.task
+      }
+      switchScope={linked ? () => setWhole(!whole) : undefined}
+    />
+  )
+}
+function TaskForm({
   task,
+  series,
   close,
   date = dayKey(),
-}: {
-  task?: Task
-  close: () => void
-  date?: string
-}) {
-  const { upsertTask, deleteTask, data } = useStore()
+  switchScope,
+}: EditorProps & { switchScope?: () => void }) {
+  const { upsertTask, deleteTask, data, saveSeries } = useStore()
+  const [rule, setRule] = useState<Schedule | undefined>(series?.schedule)
+  const [error, setError] = useState('')
   const [title, setTitle] = useState(task?.title ?? '')
   const [selectedDate, setDate] = useState(task ? (task.date ?? '') : date)
   const [dueDate, setDueDate] = useState(task?.dueDate ?? '')
@@ -29,8 +50,9 @@ export function TaskEditor({
   const [newSubtask, setNewSubtask] = useState('')
   const [deleting, setDeleting] = useState(false)
   const priorityFull =
-    !selectedDate ||
-    data.tasks.filter((t) => t.priority && t.date === selectedDate && t.id !== task?.id).length >= 3
+    !rule &&
+    (!selectedDate ||
+      tasksOn(data, selectedDate).filter((t) => t.priority && t.id !== task?.id).length >= 3)
   const hasAdvanced = !!task?.dueDate || !!task?.notes?.trim() || task?.actualMinutes !== undefined
   const doneCount = subtasks.filter((s) => s.done).length
   const subtaskPercent = subtasks.length ? Math.round((doneCount / subtasks.length) * 100) : 0
@@ -64,7 +86,8 @@ export function TaskEditor({
       id: task?.id ?? newId(),
       title: title.trim(),
       required,
-      priority: !!selectedDate && priority && !priorityFull,
+      priority: priority && !priorityFull,
+      ...(task?.seriesId ? { seriesId: task.seriesId, taskVersion: 3 } : {}),
       demo: false,
       ...(task?.completedAt ? { completedAt: task.completedAt } : {}),
       ...(selectedDate ? { date: selectedDate } : {}),
@@ -80,12 +103,63 @@ export function TaskEditor({
       ...(notes.trim() ? { notes: notes.trim() } : {}),
       ...(cleanSubtasks.length ? { subtasks: cleanSubtasks } : {}),
     }
-    upsertTask(next)
+    if (rule) {
+      if (rule.frequency === 'weekly' && !rule.weekdays.length) {
+        setError('Elige al menos un día de la semana.')
+        return
+      }
+      if (!nextDate(rule, dayKey())) {
+        setError('Elige un periodo que incluya alguna repetición desde hoy.')
+        return
+      }
+      const updated: Series = {
+        id: series?.id ?? newId(),
+        version: 1,
+        status: series?.status ?? 'active',
+        schedule: rule,
+        template: templateOf(next),
+      }
+      saveSeries(updated, !series && task && !task.completedAt ? next : undefined)
+    } else upsertTask(next)
     close()
   }
   return (
-    <Modal title={task ? 'Editar tarea' : 'Nueva tarea'} close={close}>
+    <Modal
+      title={
+        series
+          ? 'Editar serie'
+          : task?.seriesId
+            ? 'Editar aparición'
+            : task
+              ? 'Editar tarea'
+              : 'Nueva tarea'
+      }
+      close={close}
+    >
       <form onSubmit={submit} className="form-stack task-editor">
+        {switchScope && (
+          <div className="tabs scope-tabs">
+            <button
+              type="button"
+              aria-pressed={!series}
+              className={!series ? 'active' : ''}
+              onClick={() => series && switchScope()}
+            >
+              Solo esta
+            </button>
+            <button
+              type="button"
+              aria-pressed={!!series}
+              className={series ? 'active' : ''}
+              onClick={() => !series && switchScope()}
+            >
+              Futuras de la serie
+            </button>
+          </div>
+        )}
+        {series && (
+          <p className="caption">Los cambios no sustituyen las apariciones ya guardadas.</p>
+        )}
         <label>
           ¿Qué quieres hacer?
           <input
@@ -97,31 +171,71 @@ export function TaskEditor({
             onChange={(e) => setTitle(e.target.value)}
           />
         </label>
+        {!series && !task?.seriesId && (
+          <button
+            type="button"
+            className="repeat-toggle"
+            aria-pressed={!!rule}
+            onClick={() => {
+              setError('')
+              setRule(
+                rule
+                  ? undefined
+                  : {
+                      frequency: 'daily',
+                      start: task?.completedAt ? addDays(dayKey(), 1) : selectedDate || dayKey(),
+                    },
+              )
+            }}
+          >
+            <Repeat2 size={17} />
+            {rule ? 'Quitar repetición' : 'Repetir tarea'}
+          </button>
+        )}
+        {rule && (
+          <RepeatFields
+            schedule={rule}
+            change={(s) => {
+              setRule(s)
+              setError('')
+            }}
+          />
+        )}
+        {rule && task && !series && (
+          <p className="caption">
+            {task.completedAt
+              ? 'La tarea completada no se modificará.'
+              : 'La tarea actual pasará a ser la primera aparición, con sus avances.'}
+          </p>
+        )}
         <div className="form-grid">
-          <label>
-            Planificada para
-            <div className="input-with-clear">
-              <input
-                type="date"
-                max="9999-12-31"
-                aria-label="Planificada para"
-                value={selectedDate}
-                onChange={(e) => setDate(e.target.value)}
-              />
-              {selectedDate && (
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    setDate('')
-                    setPriority(false)
-                  }}
-                >
-                  Sin fecha
-                </button>
-              )}
-            </div>
-          </label>
+          {!rule && (
+            <label>
+              Planificada para
+              <div className="input-with-clear">
+                <input
+                  type="date"
+                  max="9999-12-31"
+                  aria-label="Planificada para"
+                  disabled={!!task?.seriesId}
+                  value={selectedDate}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+                {selectedDate && !task?.seriesId && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => {
+                      setDate('')
+                      setPriority(false)
+                    }}
+                  >
+                    Sin fecha
+                  </button>
+                )}
+              </div>
+            </label>
+          )}
           <label>
             Duración estimada (min)
             <input
@@ -159,17 +273,19 @@ export function TaskEditor({
           <input
             type="checkbox"
             disabled={priorityFull}
-            checked={!!selectedDate && priority && !priorityFull}
+            checked={priority && !priorityFull}
             onChange={(e) => setPriority(e.target.checked)}
           />
           <span>
             Una de mis tres prioridades
             <small>
-              {!selectedDate
-                ? 'Elige una fecha prevista para marcarla como prioridad.'
-                : priorityFull
-                  ? 'Ya hay tres prioridades para este día.'
-                  : 'Menos cosas, más intención.'}
+              {rule
+                ? 'Se marcará solo cuando queden plazas.'
+                : !selectedDate
+                  ? 'Elige una fecha prevista para marcarla como prioridad.'
+                  : priorityFull
+                    ? 'Ya hay tres prioridades para este día.'
+                    : 'Menos cosas, más intención.'}
             </small>
           </span>
         </label>
@@ -226,6 +342,7 @@ export function TaskEditor({
                   <input
                     type="checkbox"
                     aria-label={`Completar subtarea: ${s.title}`}
+                    disabled={!!rule && (!task || !!series || !!task.completedAt)}
                     checked={s.done}
                     onChange={(e) =>
                       setSubtasks((list) =>
@@ -281,38 +398,42 @@ export function TaskEditor({
           )}
         </section>
         <details className="editor-details" open={hasAdvanced}>
-          <summary>Más detalles (fecha límite, tiempo real y notas)</summary>
+          <summary>
+            {rule ? 'Notas de la serie' : 'Más detalles (fecha límite, tiempo real y notas)'}
+          </summary>
           <div className="form-stack">
-            <div className="form-grid">
-              <label>
-                Fecha límite
-                <div className="input-with-clear">
+            {!rule && (
+              <div className="form-grid">
+                <label>
+                  Fecha límite
+                  <div className="input-with-clear">
+                    <input
+                      type="date"
+                      max="9999-12-31"
+                      aria-label="Fecha límite"
+                      value={dueDate}
+                      onChange={(e) => setDueDate(e.target.value)}
+                    />
+                    {dueDate && (
+                      <button type="button" className="text-button" onClick={() => setDueDate('')}>
+                        Quitar
+                      </button>
+                    )}
+                  </div>
+                </label>
+                <label>
+                  Tiempo real empleado (min)
                   <input
-                    type="date"
-                    max="9999-12-31"
-                    aria-label="Fecha límite"
-                    value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
+                    type="number"
+                    min="0"
+                    max="1440"
+                    placeholder="Opcional"
+                    value={actualMinutes}
+                    onChange={(e) => setActualMinutes(e.target.value)}
                   />
-                  {dueDate && (
-                    <button type="button" className="text-button" onClick={() => setDueDate('')}>
-                      Quitar
-                    </button>
-                  )}
-                </div>
-              </label>
-              <label>
-                Tiempo real empleado (min)
-                <input
-                  type="number"
-                  min="0"
-                  max="1440"
-                  placeholder="Opcional"
-                  value={actualMinutes}
-                  onChange={(e) => setActualMinutes(e.target.value)}
-                />
-              </label>
-            </div>
+                </label>
+              </div>
+            )}
             <label>
               Notas
               <textarea
@@ -331,24 +452,35 @@ export function TaskEditor({
             )}
           </div>
         </details>
+        {error && <p role="alert">{error}</p>}
         <div className="modal-actions">
-          {task && (
+          {task && !rule && (
             <button
               type="button"
               className="button danger"
               onClick={() => {
                 if (deleting) {
-                  deleteTask(task.id)
+                  deleteTask(task)
                   close()
                 } else setDeleting(true)
               }}
             >
               <Trash2 size={16} />
-              {deleting ? 'Confirmar eliminación' : 'Eliminar'}
+              {deleting
+                ? 'Confirmar eliminación'
+                : task.seriesId
+                  ? 'Eliminar aparición'
+                  : 'Eliminar'}
             </button>
           )}
           <button type="submit" className="button primary">
-            {task ? 'Guardar cambios' : 'Crear tarea'}
+            {rule
+              ? series
+                ? 'Guardar serie'
+                : 'Crear serie'
+              : task
+                ? 'Guardar cambios'
+                : 'Crear tarea'}
           </button>
         </div>
       </form>

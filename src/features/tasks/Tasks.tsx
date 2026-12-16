@@ -4,23 +4,29 @@ import { addDays, dayKey, formatDate, reschedulableTasks, type Task } from '../.
 import { useStore } from '../../core/store'
 import { Card, Empty, Modal, SectionTitle, TaskRow } from '../../ui/components'
 import { QuickTask } from '../../ui/QuickTask'
+import { isPending, inPlan } from '../../core/recurrence'
+import { SeriesManager } from './SeriesControls'
+import { TaskEditor } from './TaskEditor'
+import type { Series } from '../../core/model'
 export function Tasks({ edit }: { edit: (t: Task) => void }) {
   const { data, rescheduleTask } = useStore()
   const [filter, setFilter] = useState('Pendientes')
   const [kind, setKind] = useState('Todas')
   const [query, setQuery] = useState('')
+  const [series, setSeries] = useState<Series>()
   const [choosingDate, setChoosingDate] = useState<string | null>(null)
   const today = dayKey()
+  const pendingCount = data.tasks.filter((t) => isPending(data, t, today)).length
   const tomorrow = addDays(today, 1)
   const matches = (t: Task, f: string) =>
     f === 'Todas' ||
     (f === 'Hoy'
-      ? t.date === today
+      ? t.date === today && inPlan(data, t, today)
       : f === 'Sin fecha'
         ? !t.date && !t.completedAt
         : f === 'Completadas'
           ? !!t.completedAt
-          : !t.completedAt)
+          : isPending(data, t, today))
   const filtered = data.tasks
     .filter(
       (t) =>
@@ -35,7 +41,7 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
     })
   const overdue = reschedulableTasks(filtered, today)
   const selected = overdue.find((t) => t.id === choosingDate)
-  const tasks = filtered.filter((t) => !t.date || t.date >= today || t.completedAt)
+  const tasks = filtered.filter((t) => t.seriesId || !t.date || t.date >= today || t.completedAt)
   const groups = [...new Set(tasks.map((t) => t.date ?? ''))]
   return (
     <>
@@ -45,9 +51,13 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
           <h1>
             Tus tareas<span>.</span>
           </h1>
-          <p>{data.tasks.filter((t) => !t.completedAt).length} pendientes · Una cosa cada vez.</p>
+          <p>
+            {pendingCount} {pendingCount === 1 ? 'pendiente' : 'pendientes'} · Una cosa cada vez.
+          </p>
         </div>
       </header>
+      <SeriesManager edit={setSeries} />
+      {series && <TaskEditor series={series} close={() => setSeries(undefined)} />}
       <div className="tasks-toolbar">
         <label className="search">
           <Search size={18} />

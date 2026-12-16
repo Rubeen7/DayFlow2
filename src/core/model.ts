@@ -8,7 +8,9 @@ export interface Subtask {
 }
 export interface Task {
   /** Ausente en los registros de fase 2.5. Se actualiza al editar, nunca al leer. */
-  taskVersion?: 2
+  taskVersion?: 2 | 3
+  seriesId?: string
+  generated?: true
   id: string
   title: string
   date?: string
@@ -23,6 +25,22 @@ export interface Task {
   subtasks?: Subtask[]
   completedAt?: string
   demo?: boolean
+}
+export type Schedule = { start: string; end?: string } & (
+  | { frequency: 'daily' }
+  | { frequency: 'weekly'; weekdays: number[] }
+  | { frequency: 'monthly'; monthDay: number }
+)
+export interface Series {
+  id: string
+  version: 1
+  status: 'active' | 'paused' | 'cancelled'
+  changedOn?: string
+  schedule: Schedule
+  template: Pick<
+    Task,
+    'title' | 'category' | 'minutes' | 'required' | 'priority' | 'notes' | 'subtasks'
+  >
 }
 export interface DayEvent {
   id: string
@@ -57,6 +75,8 @@ export interface ActiveFocus {
 export interface AppData {
   version: 1
   tasks: Task[]
+  series?: Series[]
+  omitted?: string[]
   events: DayEvent[]
   workouts: string[]
   sessions: FocusSession[]
@@ -64,8 +84,18 @@ export interface AppData {
   settings: { name: string; theme: Theme; haptics: boolean }
   demo: boolean
 }
-export function dayKey(date = new Date()): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+const madrid = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Madrid',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+export function planningDay(instant = new Date()) {
+  return madrid.format(instant)
+}
+export function dayKey(date?: Date): string {
+  if (!date) return planningDay()
+  return `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 export function dateFromKey(key: string) {
   return new Date(`${key}T12:00:00`)
@@ -94,7 +124,7 @@ export function freedom(tasks: Task[], date: string) {
   }
 }
 export function reschedulableTasks(tasks: Task[], today = dayKey()) {
-  return tasks.filter((t) => !t.completedAt && !!t.date && t.date < today)
+  return tasks.filter((t) => !t.seriesId && !t.completedAt && !!t.date && t.date < today)
 }
 export function originalPlan(task: Task | undefined, nextDate?: string) {
   const originalDate = task?.originalDate ?? (task?.date !== nextDate ? task?.date : undefined)

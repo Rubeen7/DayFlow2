@@ -1,20 +1,19 @@
-# Supabase remoto — actualización 3.1 pendiente
+# Supabase remoto — actualización 3.3 pendiente
 
-El proyecto DayFlow `jhqfagwfwscddtmucqpd` ya fue configurado y probado en 2.5 por el usuario. **No repetir la instalación inicial.** La misma migración base se registró como `20261214082929` en local y `20261214093528` en remoto. No usar un envío indiscriminado de migraciones ni modificar el historial para igualar identificadores.
+Proyecto DayFlow `jhqfagwfwscddtmucqpd`. **No repetir las migraciones anteriores ni igualar los historiales por la fuerza.** La fase 3.1 y la sincronización de subtareas ya están verificadas según el usuario.
+
+| Fase | Local          | Remota         |
+| ---- | -------------- | -------------- |
+| 2.5  | 20261214082929 | 20261214093528 |
+| 3.1  | 20261214111500 | 20261216082309 |
+| 3.3  | 20261216083433 | Pendiente      |
 
 ## Único cambio previsto para DayFlow
 
-1. Antes del cambio, confirmar proyecto, copia recuperable y versión de partida. No sustituir el archivo de entorno. La compatibilidad con los registros de producción aún no está verificada.
-2. Quien gestione el remoto debe aplicar únicamente [20261214111500_phase31_tasks.sql](../supabase/migrations/20261214111500_phase31_tasks.sql) mediante una migración registrada. Esta fase local no aplica SQL ni realiza pruebas contra el remoto. No usar clientes 2.5 para editar tareas nuevas: exigen categoría, fecha y estimación.
-3. La migración actualiza la validación del cuerpo de cada registro, incorpora un validador privado de subtareas y añade un índice parcial de límites. No reescribe filas, ni cambia propietarios, políticas, permisos sobre tablas, recibos o la RPC. Como se sustituye una función de un CHECK existente, verificar aparte que todas las filas anteriores, incluidas las eliminadas, siguen siendo válidas:
-
-```sql
-select count(*) as incompatibles
-from public.df_tasks
-where dayflow_private.valid_body('tasks', body) is not true;
-```
-
-4. Antes de cerrar 3.1, confirmar cero incompatibilidades y revisar que persisten la lectura de datos antiguos, las tareas mínimas y completas, la reprogramación, la recuperación en otra sesión y el aislamiento por cuenta. Registrar el identificador real asignado en remoto y el resultado. No borrar la cola local ante errores.
+1. Antes de desplegar el cliente 3.3, comprobar el proyecto, la copia recuperable y que existe el CHECK `public.df_tasks.df_tasks_body_check` de la base anterior. No usar un envío masivo de migraciones. No sustituir el archivo de entorno.
+2. ChatGPT revisará y aplicará **solo** [20261216083433_phase33_recurring_tasks.sql](../supabase/migrations/20261216083433_phase33_recurring_tasks.sql) como migración registrada en una transacción. No se ha aplicado al proyecto alojado durante el desarrollo. El cliente 3.3 consulta `df_series` al sincronizar; antes del cambio, usar el modo local o mantener el cliente anterior.
+3. El SQL crea la tabla de series con lectura propia por RLS y sin escrituras REST directas. Revalida el CHECK de tareas, incluidas las bajas, conservando el validador 3.1. Amplía la función privada de la RPC con la misma firma, propietario autenticado, control de versión, recibos y bloqueo por cuenta. No reescribe tareas ni cambia Storage o la vista de XP.
+4. Después, verificar acceso a registros anteriores y aislamiento entre cuentas, una serie y sus pasos entre dos sesiones, reserva de tres prioridades, eliminación sin reaparición y conflicto de edición. Registrar la versión remota real. No borrar la cola local ante errores ni editar recurrencias con clientes antiguos.
 
 ## Referencia para instalaciones nuevas y vacías exclusivamente
 
@@ -43,7 +42,7 @@ Solo en una base sin instalar, aplicar las migraciones versionadas de [supabase/
 
 ### Qué debes verificar tras ejecutar la migración
 
-- En **Database → Tables**: existen en `public` las tablas `df_profiles`, `df_preferences`, `df_tasks`, `df_events`, `df_sessions`, `df_workouts` y `df_routines`, todas con **RLS enabled**.
+- En **Database → Tables**: existen en `public` las tablas `df_profiles`, `df_preferences`, `df_tasks`, `df_series`, `df_events`, `df_sessions`, `df_workouts` y `df_routines`, todas con **RLS enabled**.
 - En **Database → Schemas / Functions**: existe el esquema privado `dayflow_private` (con `receipts`, `valid_body`, `apply_change`) y la función expuesta `public.df_apply_change`, además de la vista `public.df_progress`.
 - En **Storage → Buckets**: existe el bucket privado `dayflow-private` (`Public: false`, límite `10 MB`, MIME `image/jpeg`, `image/png`, `image/webp`) con sus cuatro políticas de `storage.objects` restringidas por `${auth.uid()}`.
 

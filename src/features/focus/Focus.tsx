@@ -1,3 +1,4 @@
+import { isPending } from '../../core/recurrence'
 import { useEffect, useState } from 'react'
 import { Pause, Play, RotateCcw, Timer } from 'lucide-react'
 import { useStore } from '../../core/store'
@@ -88,7 +89,7 @@ export function Focus({
               <select value={taskId} onChange={(e) => setTaskId(e.target.value)}>
                 <option value="">Solo concentrarme</option>
                 {data.tasks
-                  .filter((t) => !t.completedAt)
+                  .filter((t) => isPending(data, t, dayKey()))
                   .map((t) => (
                     <option value={t.id} key={t.id}>
                       {t.title}

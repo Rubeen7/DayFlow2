@@ -1,5 +1,16 @@
 # Verificación de DayFlow
 
+## Fase 3.3 · 16 de diciembre de 2026
+
+- `npm test`: 74/74 (37 Chromium de escritorio y 37 WebKit con iPhone 13 emulado; 60 anteriores y 14 nuevas). Una ejecución previa dio 73/74 al no reflejar WebKit el cambio a movimiento reducido dentro del plazo. La suite completa pasó al repetirla por separado, sin modificar la aserción. `npm run build`, `npm run lint` y `npm run format:check` correctos. Se mantiene el aviso de Vite sobre el tamaño del bloque principal (>500 kB minificado).
+
+- [Pruebas de recurrencias](../tests/recurrence.spec.ts): fechas de Madrid, cambios de hora, meses cortos y bisiestos, fin inclusivo, cinco días sin uso, progreso y tiempo independientes, conversión, XP, límite de prioridades, edición individual y futura, pausa, reanudación, cancelación, baja anticipada desde Agenda y restauración de copias.
+- IndexedDB: simulación aislada de altas simultáneas con respuestas de conflicto, bajas del otro dispositivo, ediciones posteriores, relectura de la cola y protección frente a una vista desactualizada. Se comprueba que un conflicto real de avances requiere elección.
+- PostgreSQL local de Docker: solo la migración incremental 3.3; seis tareas anteriores, cero incompatibles con el nuevo CHECK. El comprobador de seguridad de Supabase local no devolvió incidencias. Ninguna interacción de pruebas con el proyecto alojado.
+- [Prueba de sincronización](../scripts/supabase-test.mjs) con API local real: sesiones independientes, RLS, aislamiento, rechazo de reglas e identificadores inválidos, repetición de una operación, cuarta prioridad sin bloqueo, alta sin red, recarga tras confirmar IndexedDB, lectura desde otro dispositivo, eliminación offline y cancelación. Se eliminó una navegación duplicada que interfería con el registro del service worker en WebKit.
+- Build de producción con configuración aislada: manifest, iconos, las cinco rutas y persistencia sin red en Chromium y WebKit. Revisión visual puntual del editor y gestión de series en móvil claro y escritorio oscuro; sin repetir la galería. WebKit emulado no equivale a iPhone físico.
+- Falta aplicar y verificar [la migración de 3.3 en remoto](SUPABASE_REMOTE.md) antes de utilizar esta versión con el proyecto alojado.
+
 ## Fase 3.1 · 16 de diciembre de 2026
 
 - El informe recuperado contenía cuatro fallos: dos aserciones de XP incorrectas y dos desbordamientos en WebKit. En 390 px, los cinco filtros llegaban a 410 px. Se corrigieron sin ocultar el desbordamiento.
@@ -8,7 +19,7 @@
 - `npm run test:supabase`: API local real, usuarios temporales, Auth, RLS, RPC, recibos idempotentes, borrado lógico, Storage privado, registros 2.5 y 3.1 y rechazo de cuerpos inválidos. En Chromium y WebKit: dos contextos, alta/edición/borrado sin red, recarga con service worker, sincronización de pasos, notas, límite y tiempo cero, conflictos de edición y de cupo de prioridades, cierre offline y separación de cuentas.
 - `npm run build`, `npm run lint` y `npm run format:check`: superados. Vite avisa del tamaño del bloque principal (>500 kB minificado). `node scripts/offline-check.mjs`: manifest, iconos, cinco rutas y tarea persistida sin conexión en Chromium y WebKit.
 - Las pruebas de cuenta usan una compilación aparte y solo admiten la API local. Playwright no reutiliza servidores ni lee archivos de entorno. Para reproducir con un entorno remoto configurado, establecer `$env:DAYFLOW_TEST = '1'` y `$env:VITE_DAYFLOW_LOCAL = '1'` en una terminal de pruebas antes del build y preview sin cuenta. No ejecutar dos builds Vite en paralelo.
-- Pendientes: verificación independiente de 3.1 en el proyecto alojado y prueba en un iPhone físico.
+- La verificación remota de 3.1 fue confirmada posteriormente por el usuario. Sigue pendiente la prueba en un iPhone físico.
 
 ## Histórico: fases 2 y 2.5
 

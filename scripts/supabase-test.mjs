@@ -228,7 +228,7 @@ try {
     VITE_SUPABASE_URL: url,
     VITE_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
   }
-  const output = 'artifacts/phase-3.1/sync-build'
+  const output = 'artifacts/phase-3.3/sync-build'
   execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', output], {
     env: appEnv,
     stdio: ['ignore', 'ignore', 'inherit'],
@@ -279,10 +279,7 @@ try {
         timeout: 15000,
       })
     }
-    await p1.goto('http://localhost:5176')
-    await p1.getByRole('button', { name: 'Iniciar sesión', exact: true }).waitFor()
     await login(p1, users[0])
-    await login(p2, users[0])
     await p1.evaluate(() =>
       Promise.race([
         navigator.serviceWorker.ready.then(() => true),
@@ -293,6 +290,7 @@ try {
     )
     await p1.reload()
     await p1.waitForFunction(() => !!navigator.serviceWorker.controller)
+    await login(p2, users[0])
     await expect(p1.getByRole('heading', { name: 'Tus prioridades', exact: true })).toBeVisible({
       timeout: 15000,
     })
@@ -384,6 +382,97 @@ try {
       .eq('deleted', false)
     assert.equal(plan.data.filter((row) => row.body.priority).length, 3)
     assert.equal(plan.data.find((row) => row.body.title === fourth)?.body.priority, false)
+    // Serie creada sin red, guardada en IndexedDB e importada por otra sesión.
+    const seriesTitle = 'Serie offline ' + name
+    await nav(p1).getByRole('button', { name: 'Tareas', exact: true }).click()
+    await ctx1.setOffline(true)
+    await p1.getByRole('button', { name: 'Nueva tarea', exact: true }).click()
+    await p1.getByLabel('¿Qué quieres hacer?').fill(seriesTitle)
+    await p1.getByRole('button', { name: 'Repetir tarea' }).click()
+    await p1.getByRole('button', { name: 'Crear serie' }).click()
+    await expect(p1.getByRole('status')).toContainText('Serie guardada')
+    await expect(p1.getByRole('button', { name: 'Editar: ' + seriesTitle })).toBeVisible()
+    await p1.reload()
+    await expect(p1.getByRole('button', { name: 'Editar: ' + seriesTitle })).toBeVisible()
+    await ctx1.setOffline(false)
+    await sync(p1)
+    await sync(p2)
+    await nav(p2).getByRole('button', { name: 'Tareas', exact: true }).click()
+    await expect(p2.getByRole('button', { name: 'Editar: ' + seriesTitle })).toHaveCount(1)
+    const saved = await a
+      .from('df_series')
+      .select('*')
+      .eq('body->template->>title', seriesTitle)
+      .single()
+    assert.equal(saved.error, null)
+    const seriesId = saved.data.id
+    const series = saved.data.body
+    assert.deepEqual((await b.from('df_series').select('*')).data, [])
+    assert.ok((await a.from('df_series').update({ deleted: true }).eq('id', seriesId)).error)
+    const occurrence = {
+      ...series.template,
+      date,
+      seriesId,
+      taskVersion: 3,
+      priority: true,
+      generated: true,
+    }
+    const create = {
+      ...command,
+      record_id: 'repeat:' + seriesId + ':' + date,
+      content: occurrence,
+      operation_id: randomUUID(),
+    }
+    assert.ok((await b.rpc('df_apply_change', create)).error)
+    assert.ok((await a.rpc('df_apply_change', { ...create, record_id: randomUUID() })).error)
+    for (const invalid of [
+      { frequency: 'weekly', weekdays: [1, 1] },
+      { frequency: 'weekly', weekdays: [7] },
+      { frequency: 'monthly', monthDay: 32 },
+      { start: '2027-02-29' },
+      { end: '2000-01-01' },
+    ]) {
+      assert.ok(
+        (
+          await a.rpc('df_apply_change', {
+            ...command,
+            kind: 'series',
+            record_id: randomUUID(),
+            operation_id: randomUUID(),
+            content: { ...series, schedule: { ...series.schedule, ...invalid } },
+          })
+        ).error,
+      )
+    }
+    const inserted = await a.rpc('df_apply_change', create)
+    assert.equal(inserted.data?.record.body.priority, false)
+    assert.deepEqual((await a.rpc('df_apply_change', create)).data, inserted.data)
+    assert.equal(
+      (await a.rpc('df_apply_change', { ...create, operation_id: randomUUID() })).data.status,
+      'conflict',
+    )
+    await ctx2.setOffline(true)
+    await p2.getByRole('button', { name: 'Editar: ' + seriesTitle }).click()
+    await p2.getByRole('button', { name: 'Eliminar aparición' }).click()
+    await p2.getByRole('button', { name: 'Confirmar eliminación' }).click()
+    await ctx2.setOffline(false)
+    await sync(p2)
+    await sync(p1)
+    await nav(p1).getByRole('button', { name: 'Tareas', exact: true }).click()
+    await expect(p1.getByRole('button', { name: 'Editar: ' + seriesTitle })).toHaveCount(0)
+    await p1.locator('.series-manager summary').click()
+    await p1.getByRole('button', { name: 'Cancelar serie: ' + seriesTitle }).click()
+    await p1.getByRole('button', { name: 'Cancelar serie', exact: true }).click()
+    await sync(p1)
+    assert.equal(
+      (await a.from('df_series').select('body').eq('id', seriesId).single()).data.body.status,
+      'cancelled',
+    )
+    console.log(
+      'REAL LOCAL ' +
+        name +
+        ': series, RLS, SQL validation, priority downgrade, offline deletion and cancellation passed',
+    )
     await p1.reload()
     await expect(p1.getByRole('heading', { name: 'Datos y sincronización' })).toBeVisible()
     await ctx1.setOffline(true)

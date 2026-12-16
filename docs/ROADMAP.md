@@ -41,11 +41,21 @@
 - [x] Creación solo con nombre, fechas independientes, categoría y tiempos opcionales, notas y enlaces.
 - [x] Subtareas ordenables con progreso, aviso no bloqueante y sin XP adicional.
 - [x] Reprogramación explícita que conserva fecha original y límite, respeta tres prioridades y no penaliza atrasos.
-- [ ] Aplicación y verificación independiente de la [migración incremental en remoto](SUPABASE_REMOTE.md).
+- [x] Aplicación y verificación independiente en remoto (confirmada por el usuario).
+
+## Fase 3.2 — descartada
+
+Sin categorías personalizadas: Personal, Estudios, Trabajo y Bienestar.
+
+## Fase 3.3 — tareas recurrentes
+
+- [x] Recurrencias diarias, semanales y mensuales; inicio y fin opcional, excepciones, pausa, reanudación y cancelación.
+- [x] Generación por fecha sin atrasos, historial, copias, conflictos, prioridad con cupo y validación local.
+- [ ] Aplicar y verificar por separado la [migración 3.3 en remoto](SUPABASE_REMOTE.md).
 
 ## Siguiente fase funcional — organización y autonomía
 
-- Recurrencias con excepciones y prioridades más detalladas.
+- Prioridades más detalladas.
 - Planificación rápida, edición de eventos y conflictos de agenda interna (sin Google Calendar).
 - Rutinas personalizadas, cargas, rachas y adherencia que excluya descansos; historial de concentración completo.
 - Objetivos, hitos y proyectos vinculados a tareas; hábitos y Estudios.

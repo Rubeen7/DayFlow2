@@ -2,6 +2,7 @@ import { newId } from './id'
 import {
   createContext,
   useContext,
+  useCallback,
   useEffect,
   useState,
   useRef,
@@ -10,6 +11,8 @@ import {
 } from 'react'
 import { useAccount } from '../features/account/Account'
 import { dayKey, makeInitialData, originalPlan, type Task, type DayEvent } from './model'
+import { materializeToday, persistTask, putSeries } from './recurrence'
+import type { Series } from './model'
 import { loadData, saveData } from './storage'
 type Store = ReturnType<typeof useStoreState>
 const Context = createContext<Store | null>(null)
@@ -17,6 +20,7 @@ function useStoreState() {
   const repo = useAccount()?.repo
   const [initial] = useState(() => (repo ? { data: repo.data, error: null } : loadData()))
   const [data, updateData] = useState(initial.data)
+  const [storageError, setStorageError] = useState(initial.error)
   const latest = useRef(data),
     pending = useRef(0),
     failed = useRef(false)
@@ -31,31 +35,34 @@ function useStoreState() {
     addEventListener('beforeunload', warn)
     return () => removeEventListener('beforeunload', warn)
   }, [])
-  function setData(action: SetStateAction<typeof data>) {
-    if (failed.current) return
-    const before = latest.current
-    const after = typeof action === 'function' ? action(before) : action
-    latest.current = after
-    updateData(after)
-    if (!repo) return
-    pending.current++
-    writes.current = writes.current
-      .then(() => repo.edit(before, after))
-      .catch(() => {
-        failed.current = true
-        setStorageError(
-          'No se pudieron guardar cambios en este dispositivo. La edición está detenida: exporta una copia antes de cerrar.',
-        )
-      })
-      .finally(() => {
-        pending.current--
-        if (!pending.current && !failed.current) {
-          latest.current = repo.data
-          updateData(repo.data)
-        }
-      })
-  }
-  const [storageError, setStorageError] = useState(initial.error)
+  const setData = useCallback(
+    (action: SetStateAction<typeof data>) => {
+      if (failed.current) return
+      const before = latest.current
+      const after = typeof action === 'function' ? action(before) : action
+      if (before === after) return
+      latest.current = after
+      updateData(after)
+      if (!repo) return
+      pending.current++
+      writes.current = writes.current
+        .then(() => repo.edit(before, after))
+        .catch(() => {
+          failed.current = true
+          setStorageError(
+            'No se pudieron guardar cambios en este dispositivo. La edición está detenida: exporta una copia antes de cerrar.',
+          )
+        })
+        .finally(() => {
+          pending.current--
+          if (!pending.current && !failed.current) {
+            latest.current = repo.data
+            updateData(repo.data)
+          }
+        })
+    },
+    [repo],
+  )
   const [blocked, setBlocked] = useState(!!initial.error)
   const [toast, setToast] = useState('')
   const [undoTaskId, setUndoTaskId] = useState<string | null>(null)
@@ -101,9 +108,29 @@ function useStoreState() {
     media.addEventListener('change', apply)
     return () => media.removeEventListener('change', apply)
   }, [data.settings.theme])
-  function toggleTask(id: string) {
-    const task = data.tasks.find((t) => t.id === id)
-    if (!task) return
+  // Solo materializamos el día abierto, también al recuperar la app o cambiar de fecha.
+  const today = dayKey()
+  useEffect(() => {
+    const refresh = () => setData((d) => materializeToday(d))
+    refresh()
+    window.addEventListener('focus', refresh)
+    const timer = setInterval(refresh, 30000)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [today, data.series, setData])
+  function saveSeries(series: Series, source?: Task) {
+    setData((d) => putSeries(d, series, source))
+    if (repo) {
+      setToast('Guardando serie…')
+      void writes.current.then(() =>
+        setToast(failed.current ? 'No se pudo guardar la serie' : 'Serie guardada'),
+      )
+    } else setToast('Serie guardada')
+  }
+  function toggleTask(task: Task) {
+    const id = task.id
     const pending = (task.subtasks ?? []).filter((s) => !s.done).length
     setUndoTaskId(task.completedAt ? null : id)
     setToast(
@@ -113,40 +140,29 @@ function useStoreState() {
           ? `Tarea completada · +20 XP · Queda${pending === 1 ? '' : 'n'} ${pending} subtarea${pending === 1 ? '' : 's'} pendiente${pending === 1 ? '' : 's'}`
           : 'Tarea completada · +20 XP',
     )
-    setData((d) => ({
-      ...d,
-      tasks: d.tasks.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              taskVersion: 2,
-              completedAt: t.completedAt ? undefined : new Date().toISOString(),
-            }
-          : t,
-      ),
-    }))
+    setData((d) =>
+      persistTask(d, {
+        ...task,
+        completedAt: task.completedAt ? undefined : new Date().toISOString(),
+      }),
+    )
     if (data.settings.haptics && navigator.vibrate) navigator.vibrate(12)
   }
-  function toggleSubtask(taskId: string, subtaskId: string) {
-    setData((d) => ({
-      ...d,
-      tasks: d.tasks.map((t) =>
-        t.id === taskId && t.subtasks
-          ? {
-              ...t,
-              taskVersion: 2,
-              subtasks: t.subtasks.map((s) => (s.id === subtaskId ? { ...s, done: !s.done } : s)),
-            }
-          : t,
-      ),
-    }))
+  function toggleSubtask(task: Task, subtaskId: string) {
+    setData((d) =>
+      persistTask(d, {
+        ...task,
+        subtasks: task.subtasks?.map((s) => (s.id === subtaskId ? { ...s, done: !s.done } : s)),
+      }),
+    )
   }
   function recordActualMinutes(taskId: string, actualMinutes?: number) {
     setData((d) => ({
       ...d,
       tasks: d.tasks.map((t) => {
         if (t.id !== taskId) return t
-        const next: Task = { ...t, taskVersion: 2 }
+        const next: Task = { ...t, taskVersion: t.seriesId ? 3 : 2 }
+        delete next.generated
         if (actualMinutes === undefined) delete next.actualMinutes
         else next.actualMinutes = actualMinutes
         return next
@@ -190,18 +206,16 @@ function useStoreState() {
     setToast('Completado deshecho')
   }
   function upsertTask(task: Task) {
-    task = { ...task, taskVersion: 2 }
-    setData((d) => ({
-      ...d,
-      tasks: d.tasks.some((t) => t.id === task.id)
-        ? d.tasks.map((t) => (t.id === task.id ? task : t))
-        : [...d.tasks, task],
-    }))
+    setData((d) => persistTask(d, task))
     setToast('Tarea guardada')
   }
-  function deleteTask(id: string) {
-    setData((d) => ({ ...d, tasks: d.tasks.filter((t) => t.id !== id) }))
-    setToast('Tarea eliminada')
+  function deleteTask(task: Task) {
+    setData((d) => ({
+      ...d,
+      tasks: d.tasks.filter((t) => t.id !== task.id),
+      ...(task.seriesId ? { omitted: [...new Set([...(d.omitted ?? []), task.id])] } : {}),
+    }))
+    setToast(task.seriesId ? 'Aparición eliminada' : 'Tarea eliminada')
   }
   function addEvent(event: DayEvent) {
     setData((d) => ({ ...d, events: [...d.events, event] }))
@@ -259,6 +273,7 @@ function useStoreState() {
     recordActualMinutes,
     rescheduleTask,
     upsertTask,
+    saveSeries,
     deleteTask,
     addEvent,
     toggleWorkout,

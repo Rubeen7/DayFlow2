@@ -212,6 +212,8 @@ export function DataSettings() {
               {prepared.data.tasks.length} tareas, {prepared.data.events.length} eventos,{' '}
               {prepared.data.sessions.length} sesiones y {prepared.data.workouts.length}{' '}
               entrenamientos.
+              {!!prepared.data.series?.length &&
+                ` También incluye ${prepared.data.series.length} series y ${prepared.data.omitted?.length ?? 0} omisiones.`}
             </p>
             <p>
               {prepared.examples} registros de demostración identificados. El archivo original ya

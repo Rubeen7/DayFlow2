@@ -11,6 +11,7 @@ import {
   ChevronDown,
   FileText,
   ListChecks,
+  Repeat2,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -105,13 +106,19 @@ export function TaskRow({
         role="checkbox"
         aria-checked={!!task.completedAt}
         aria-label={`Completar: ${task.title}`}
-        onClick={() => toggleTask(task.id)}
+        onClick={() => toggleTask(task)}
       >
         <span className="check-box">{task.completedAt && <Check size={14} strokeWidth={3} />}</span>
       </button>
       <div className="task-copy">
         <span className="task-name">{task.title}</span>
         <div className="task-meta">
+          {task.seriesId && (
+            <span className="priority-label">
+              <Repeat2 size={14} />
+              Recurrente
+            </span>
+          )}
           {task.priority && (
             <span className="priority-label">
               <Flag size={12} />
@@ -218,7 +225,7 @@ export function TaskRow({
                       role="checkbox"
                       aria-checked={s.done}
                       className={`subtask-inline-item ${s.done ? 'is-done' : ''}`}
-                      onClick={() => toggleSubtask(task.id, s.id)}
+                      onClick={() => toggleSubtask(task, s.id)}
                     >
                       <span className="check-box small">
                         {s.done && <Check size={12} strokeWidth={3} />}
