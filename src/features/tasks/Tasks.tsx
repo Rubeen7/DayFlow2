@@ -1,26 +1,17 @@
 import { useState } from 'react'
 import { Search, X, ListTodo, CalendarClock } from 'lucide-react'
-import {
-  addDays,
-  dayKey,
-  formatDate,
-  isDueOverdue,
-  reschedulableTasks,
-  type Task,
-} from '../../core/model'
+import { addDays, dayKey, formatDate, reschedulableTasks, type Task } from '../../core/model'
 import { useStore } from '../../core/store'
-import { Card, Empty, SectionTitle, TaskRow } from '../../ui/components'
+import { Card, Empty, Modal, SectionTitle, TaskRow } from '../../ui/components'
 import { QuickTask } from '../../ui/QuickTask'
 export function Tasks({ edit }: { edit: (t: Task) => void }) {
   const { data, rescheduleTask } = useStore()
   const [filter, setFilter] = useState('Pendientes')
   const [kind, setKind] = useState('Todas')
   const [query, setQuery] = useState('')
+  const [choosingDate, setChoosingDate] = useState<string | null>(null)
   const today = dayKey()
   const tomorrow = addDays(today, 1)
-  const overdue = reschedulableTasks(data.tasks, today).sort((a, b) =>
-    (a.date ?? '').localeCompare(b.date ?? ''),
-  )
   const matches = (t: Task, f: string) =>
     f === 'Todas' ||
     (f === 'Hoy'
@@ -30,7 +21,7 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
         : f === 'Completadas'
           ? !!t.completedAt
           : !t.completedAt)
-  const tasks = data.tasks
+  const filtered = data.tasks
     .filter(
       (t) =>
         matches(t, filter) &&
@@ -42,6 +33,9 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
       if (a.date && !b.date) return -1
       return (a.date ?? '').localeCompare(b.date ?? '') || Number(b.priority) - Number(a.priority)
     })
+  const overdue = reschedulableTasks(filtered, today)
+  const selected = overdue.find((t) => t.id === choosingDate)
+  const tasks = filtered.filter((t) => !t.date || t.date >= today || t.completedAt)
   const groups = [...new Set(tasks.map((t) => t.date ?? ''))]
   return (
     <>
@@ -95,17 +89,13 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
             action={<span className="section-count">{overdue.length}</span>}
           />
           <p className="caption">
-            Su fecha prevista ya pasó. Conservan su fecha original y no cuentan en tu libertad de
-            hoy hasta que las reprogrames.
+            Solo las obligaciones que muevas a hoy contarán para tu barra de libertad.
           </p>
           <div className="reschedule-list">
             {overdue.map((t) => (
               <div key={t.id} className="reschedule-item">
                 <TaskRow task={t} edit={() => edit(t)} showDate />
                 <div className="reschedule-actions">
-                  {isDueOverdue(t, today) && (
-                    <span className="overdue-pill">Fecha límite vencida</span>
-                  )}
                   <button
                     type="button"
                     className="button secondary"
@@ -120,22 +110,48 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
                   >
                     Mañana
                   </button>
-                  <label className="reschedule-date">
-                    <span>Elegir fecha</span>
-                    <input
-                      type="date"
-                      aria-label={`Reprogramar ${t.title} a una fecha`}
-                      defaultValue={today}
-                      onChange={(e) => {
-                        if (e.target.value) rescheduleTask(t.id, e.target.value)
-                      }}
-                    />
-                  </label>
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={() => setChoosingDate(t.id)}
+                  >
+                    Elegir fecha
+                  </button>
                 </div>
               </div>
             ))}
           </div>
         </Card>
+      )}
+      {selected && (
+        <Modal title="Elegir fecha" close={() => setChoosingDate(null)}>
+          <form
+            className="form-stack"
+            onSubmit={(event) => {
+              event.preventDefault()
+              const date = new FormData(event.currentTarget).get('date')
+              if (typeof date === 'string' && date) {
+                rescheduleTask(selected.id, date)
+                setChoosingDate(null)
+              }
+            }}
+          >
+            <label>
+              Reprogramar {selected.title} a una fecha
+              <input
+                data-autofocus
+                name="date"
+                type="date"
+                required
+                max="9999-12-31"
+                defaultValue={today}
+              />
+            </label>
+            <button type="submit" className="button primary">
+              Reprogramar
+            </button>
+          </form>
+        </Modal>
       )}
       <Card className="task-list-card">
         <div className="list-toolbar">
@@ -166,7 +182,6 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
                   : date === today
                     ? 'Hoy'
                     : formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}
-                {date && date < today && <span>Pendientes de otro día</span>}
               </h3>
               {tasks
                 .filter((t) => (t.date ?? '') === date)
@@ -175,7 +190,7 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
                 ))}
             </section>
           ))
-        ) : (
+        ) : overdue.length ? null : (
           <Empty
             title={
               query

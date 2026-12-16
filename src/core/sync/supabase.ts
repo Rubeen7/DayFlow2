@@ -44,6 +44,22 @@ export function transport(owner: string): Transport {
         content: op.body as Json,
         is_deleted: op.deleted,
       })
+      // Otro dispositivo puede ocupar la última plaza mientras este está sin red.
+      // El rechazo es definitivo para esta operación, no un fallo de conectividad.
+      if (
+        op.kind === 'tasks' &&
+        error?.code === 'P0001' &&
+        error.message === 'Maximum three priorities per day'
+      ) {
+        const current = await client
+          .from('df_tasks')
+          .select('*')
+          .eq('owner_id', owner)
+          .eq('id', op.recordId)
+          .maybeSingle()
+        if (current.error) throw new Error('Sync failed')
+        return { status: 'conflict', record: current.data as CloudRow | null, priorityFull: true }
+      }
       if (error || !isApplyResult(data)) throw new Error('Sync failed')
       return data
     },

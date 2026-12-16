@@ -9,7 +9,7 @@ import {
   type SetStateAction,
 } from 'react'
 import { useAccount } from '../features/account/Account'
-import { dayKey, makeInitialData, type Task, type DayEvent } from './model'
+import { dayKey, makeInitialData, originalPlan, type Task, type DayEvent } from './model'
 import { loadData, saveData } from './storage'
 type Store = ReturnType<typeof useStoreState>
 const Context = createContext<Store | null>(null)
@@ -117,7 +117,11 @@ function useStoreState() {
       ...d,
       tasks: d.tasks.map((t) =>
         t.id === id
-          ? { ...t, completedAt: t.completedAt ? undefined : new Date().toISOString() }
+          ? {
+              ...t,
+              taskVersion: 2,
+              completedAt: t.completedAt ? undefined : new Date().toISOString(),
+            }
           : t,
       ),
     }))
@@ -130,6 +134,7 @@ function useStoreState() {
         t.id === taskId && t.subtasks
           ? {
               ...t,
+              taskVersion: 2,
               subtasks: t.subtasks.map((s) => (s.id === subtaskId ? { ...s, done: !s.done } : s)),
             }
           : t,
@@ -141,7 +146,7 @@ function useStoreState() {
       ...d,
       tasks: d.tasks.map((t) => {
         if (t.id !== taskId) return t
-        const next = { ...t }
+        const next: Task = { ...t, taskVersion: 2 }
         if (actualMinutes === undefined) delete next.actualMinutes
         else next.actualMinutes = actualMinutes
         return next
@@ -158,7 +163,15 @@ function useStoreState() {
     setData((d) => ({
       ...d,
       tasks: d.tasks.map((t) =>
-        t.id === taskId ? { ...t, date: nextDate, priority: t.priority && !priorityFull } : t,
+        t.id === taskId
+          ? {
+              ...t,
+              taskVersion: 2,
+              ...originalPlan(t, nextDate),
+              date: nextDate,
+              priority: t.priority && !priorityFull,
+            }
+          : t,
       ),
     }))
     setToast(
@@ -177,6 +190,7 @@ function useStoreState() {
     setToast('Completado deshecho')
   }
   function upsertTask(task: Task) {
+    task = { ...task, taskVersion: 2 }
     setData((d) => ({
       ...d,
       tasks: d.tasks.some((t) => t.id === task.id)

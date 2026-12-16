@@ -30,4 +30,4 @@ Este documento recoge las funcionalidades acordadas para fases posteriores a la 
 ## Plataforma y organización
 
 - **Widgets de iPhone:** WidgetKit / App Groups cuando se aborde la capa nativa en macOS/Xcode.
-- **Organización:** subtareas, recurrencias con excepciones, fecha límite separada de la planificación, edición de eventos, objetivos, hábitos, estudios, proyectos, logros e informes.
+- **Organización:** recurrencias con excepciones, edición de eventos, objetivos, hábitos, estudios, proyectos, logros e informes. Las subtareas y la fecha límite independiente corresponden a la fase 3.1.

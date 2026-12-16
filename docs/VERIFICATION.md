@@ -1,4 +1,16 @@
-# Verificación — fase 2 y fase 2.5
+# Verificación de DayFlow
+
+## Fase 3.1 · 16 de diciembre de 2026
+
+- El informe recuperado contenía cuatro fallos: dos aserciones de XP incorrectas y dos desbordamientos en WebKit. En 390 px, los cinco filtros llegaban a 410 px. Se corrigieron sin ocultar el desbordamiento.
+- `npm test`: 60/60 casos (30 en Chromium de escritorio y 30 en WebKit con iPhone 13 emulado). Incluye conservación del espacio 2.5, copias, outbox, subtareas y XP, tiempo opcional, límite independiente, las tres formas de reprogramar, filtros, fecha original y tope diario. Axe y comprobaciones de ancho en temas claro y oscuro; revisión visual puntual del editor y la lista, sin repetir la galería anterior.
+- PostgreSQL local: se ensayó la migración incremental en una transacción revertida y después se aplicó solo `20261214111500` en `127.0.0.1:54322`. Seis filas preexistentes, cero incompatibles, misma huella agregada de filas completas antes y después. No se repitió la inicial.
+- `npm run test:supabase`: API local real, usuarios temporales, Auth, RLS, RPC, recibos idempotentes, borrado lógico, Storage privado, registros 2.5 y 3.1 y rechazo de cuerpos inválidos. En Chromium y WebKit: dos contextos, alta/edición/borrado sin red, recarga con service worker, sincronización de pasos, notas, límite y tiempo cero, conflictos de edición y de cupo de prioridades, cierre offline y separación de cuentas.
+- `npm run build`, `npm run lint` y `npm run format:check`: superados. Vite avisa del tamaño del bloque principal (>500 kB minificado). `node scripts/offline-check.mjs`: manifest, iconos, cinco rutas y tarea persistida sin conexión en Chromium y WebKit.
+- Las pruebas de cuenta usan una compilación aparte y solo admiten la API local. Playwright no reutiliza servidores ni lee archivos de entorno. Para reproducir con un entorno remoto configurado, establecer `$env:DAYFLOW_TEST = '1'` y `$env:VITE_DAYFLOW_LOCAL = '1'` en una terminal de pruebas antes del build y preview sin cuenta. No ejecutar dos builds Vite en paralelo.
+- Pendientes: verificación independiente de 3.1 en el proyecto alojado y prueba en un iPhone físico.
+
+## Histórico: fases 2 y 2.5
 
 Entorno: Windows, Node 24.13.1, npm 11.8.0. Fecha: 14 de diciembre de 2026 (fase 2.5 sobre la base de fase 2).
 
@@ -72,4 +84,4 @@ node scripts/visual-check.mjs
 
 ## Lo que estas pruebas no garantizan
 
-No se ha probado contra un proyecto Supabase remoto en la nube (no hay proyecto enlazado ni `.env` con credenciales remotas). Tampoco se ha probado en iPhone físico, instalado mediante Safari real ni auditado manualmente con VoiceOver. WebKit emulado no equivale a iOS. No se verifican notificaciones de fondo, widgets iOS, módulos de bienestar/fotos ni cifrado de almacenamiento local: quedan fuera del alcance actual según [docs/FUTURE.md](FUTURE.md). Axe no certifica por sí solo accesibilidad completa.
+Estas pruebas locales no certifican el proyecto alojado. El usuario verificó por separado la conexión de 2.5 antes de 3.1. Tampoco se ha probado en iPhone físico, instalado mediante Safari real ni auditado manualmente con VoiceOver. WebKit emulado no equivale a iOS. No se verifican notificaciones de fondo, widgets iOS, módulos de bienestar/fotos ni cifrado de almacenamiento local: quedan fuera del alcance actual según [docs/FUTURE.md](FUTURE.md). Axe no certifica por sí solo accesibilidad completa.

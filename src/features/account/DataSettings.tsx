@@ -63,6 +63,14 @@ export function DataSettings() {
     }
   }
   const pending = repo?.state.outbox.length ?? 0
+  async function resolve(key: string, choice: 'local' | 'remote') {
+    try {
+      await repo?.resolve(key, choice)
+      if (account.online && account.verified) await repo?.sync()
+    } catch {
+      setMessage('No se pudo guardar tu elección. Se conservan los cambios pendientes.')
+    }
+  }
   return (
     <section className="data-settings">
       <SectionTitle icon={Cloud} title="Datos y sincronización" />
@@ -165,7 +173,9 @@ export function DataSettings() {
           <article className="sync-conflict" key={key}>
             <h3>Conflicto · {c.operation.kind}</h3>
             <p>
-              Ambas versiones se conservan hasta que elijas.{' '}
+              {c.priorityFull
+                ? 'Ese día ya tiene tres prioridades. Puedes guardar tu tarea sin prioridad o cambiar su fecha antes de resolver.'
+                : 'Ambas versiones se conservan hasta que elijas.'}{' '}
               {c.remote?.deleted ? 'La versión remota está eliminada.' : ''}
             </p>
             <details>
@@ -182,11 +192,15 @@ export function DataSettings() {
               <pre>{JSON.stringify(c.remote?.body ?? null, null, 2)}</pre>
             </details>
             <div className="inline-actions">
-              <button className="button secondary" onClick={() => void repo.resolve(key, 'remote')}>
-                Usar versión remota
+              <button className="button secondary" onClick={() => void resolve(key, 'remote')}>
+                {c.remote ? 'Usar versión remota' : 'Descartar mi cambio local'}
               </button>
-              <button className="button secondary" onClick={() => void repo.resolve(key, 'local')}>
-                {c.remote?.deleted ? 'Restaurar mi versión local' : 'Conservar mi versión local'}
+              <button className="button secondary" onClick={() => void resolve(key, 'local')}>
+                {c.priorityFull
+                  ? 'Guardar mi tarea'
+                  : c.remote?.deleted
+                    ? 'Restaurar mi versión local'
+                    : 'Conservar mi versión local'}
               </button>
             </div>
           </article>

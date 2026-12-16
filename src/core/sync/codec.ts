@@ -20,12 +20,17 @@ export function project(state: LocalAccount): AppData {
   const records = new Map(
     Object.entries(state.rows).map(([k, r]) => [k, { id: r.id, body: r.body, deleted: r.deleted }]),
   )
-  for (const op of state.outbox)
-    records.set(keyOf(op.kind, op.recordId), {
+  for (const op of state.outbox) {
+    const key = keyOf(op.kind, op.recordId)
+    const conflict = state.conflicts[key]
+    // Mostrar el plan posible sin modificar la operación original antes de la elección.
+    const full = conflict?.priorityFull && op.body.date === conflict.operation.body.date
+    records.set(key, {
       id: op.recordId,
-      body: op.body,
+      body: full ? { ...op.body, priority: false } : op.body,
       deleted: op.deleted,
     })
+  }
   for (const [key, r] of records) {
     if (r.deleted) continue
     const kind = key.slice(0, key.indexOf(':'))

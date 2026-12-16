@@ -34,11 +34,18 @@
 - [x] Esquema PostgreSQL (`df_*`), RLS estricta por `auth.uid()`, RPC atómica con concurrencia optimista (`df_apply_change`), recibos de operación y bucket privado `dayflow-private`.
 - [x] Acceso opcional sin registro público, recuperación de contraseña, indicador de estado en cabecera, resolución explícita de conflictos e importación manual de datos locales v1.
 - [x] Pruebas automatizadas de persistencia/outbox, validación contra Supabase local (Docker/CLI) y guía de preparación remota.
-- [ ] Enlace y configuración manual del proyecto Supabase remoto en producción HTTPS.
+- [x] Conexión remota de 2.5 verificada por el usuario antes de iniciar 3.1.
+
+## Fase 3.1 — tareas flexibles
+
+- [x] Creación solo con nombre, fechas independientes, categoría y tiempos opcionales, notas y enlaces.
+- [x] Subtareas ordenables con progreso, aviso no bloqueante y sin XP adicional.
+- [x] Reprogramación explícita que conserva fecha original y límite, respeta tres prioridades y no penaliza atrasos.
+- [ ] Aplicación y verificación independiente de la [migración incremental en remoto](SUPABASE_REMOTE.md).
 
 ## Siguiente fase funcional — organización y autonomía
 
-- Subtareas, recurrencias con excepciones, fecha límite separada de planificación, prioridades más detalladas.
+- Recurrencias con excepciones y prioridades más detalladas.
 - Planificación rápida, edición de eventos y conflictos de agenda interna (sin Google Calendar).
 - Rutinas personalizadas, cargas, rachas y adherencia que excluya descansos; historial de concentración completo.
 - Objetivos, hitos y proyectos vinculados a tareas; hábitos y Estudios.

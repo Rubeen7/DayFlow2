@@ -7,6 +7,7 @@ body {
 }
 button,
 input,
+textarea,
 select {
   font: inherit;
 }
@@ -30,6 +31,7 @@ button:disabled {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
+textarea:focus-visible,
 select:focus-visible,
 summary:focus-visible {
   outline: 3px solid var(--primary);
@@ -1150,7 +1152,7 @@ main {
 .example-label {
   font-size: 10px;
 }
-.is-done .check-box {
+[aria-checked='true'] > .check-box {
   background: var(--green-soft);
   border-color: var(--green);
 }
@@ -2101,6 +2103,7 @@ label {
   font-weight: 500;
 }
 input,
+textarea,
 select {
   width: 100%;
   min-height: 44px;
@@ -2113,7 +2116,8 @@ select {
   font-size: 14px;
   scroll-margin-block: 20px;
 }
-input::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: var(--muted);
   opacity: 1;
 }
@@ -2709,7 +2713,9 @@ input::placeholder {
   }
   .task-filters {
     padding: 3px;
-    gap: 0;
+    gap: 2px;
+    flex-wrap: wrap;
+    max-width: 100%;
   }
   .task-filters > button {
     padding-inline: 7px;
@@ -3221,17 +3227,12 @@ input::placeholder {
   border-radius: inherit;
   transition: width 0.25s ease-out;
 }
-.overdue-due,
-.overdue-pill {
+.overdue-due {
   color: var(--rose);
   background: var(--rose-soft);
   border-radius: 6px;
   padding: 2px 7px;
   font-weight: 600;
-}
-.overdue-pill {
-  font-size: 12px;
-  align-self: center;
 }
 .task-expand {
   display: inline-flex;
@@ -3270,6 +3271,7 @@ input::placeholder {
   gap: 4px;
 }
 .subtask-inline-item {
+  overflow-wrap: anywhere;
   width: 100%;
   display: flex;
   align-items: center;
@@ -3362,6 +3364,9 @@ input::placeholder {
   border-radius: 14px;
   padding: 10px 14px;
 }
+.task-editor textarea {
+  resize: vertical;
+}
 .editor-details summary {
   cursor: pointer;
   font-size: 13px;
@@ -3414,29 +3419,6 @@ input::placeholder {
 .reschedule-actions .button {
   min-height: 44px;
 }
-.reschedule-date {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--control-border);
-  border-radius: 11px;
-  font-size: 13px;
-  font-weight: 550;
-  background: var(--surface);
-  cursor: pointer;
-}
-.reschedule-date input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.reschedule-date:focus-within {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
 .reschedule-notice {
   margin-top: 14px;
   padding: 10px 12px;
@@ -3461,9 +3443,31 @@ input::placeholder {
   .task-expand {
     min-height: 44px;
   }
+  .task-editor textarea {
+    font-size: 16px;
+  }
   .toast {
     flex-wrap: wrap;
     justify-content: center;
+  }
+}
+@media (max-width: 520px) {
+  .task-filters > button {
+    flex: 1 1 30%;
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .task-editor .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .subtask-edit-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 8px;
+  }
+  .subtask-edit-actions {
+    grid-column: 2;
+    justify-self: end;
   }
 }
 @media (prefers-reduced-motion: reduce) {

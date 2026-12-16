@@ -4,7 +4,7 @@
 
 Aplicación personal mobile-first, desarrollada desde Windows como PWA React + TypeScript + Vite. Una base funcional para organizarte con calma, disponible en ordenador y Safari de iPhone.
 
-**Fase 2.5: persistencia verificada, cuentas opcionales y sincronización.** Se conserva el modo local-first y el esquema v1; se incorporan copias verificadas `dayflow-backup-v2` con importación validada, espacio local por cuenta en IndexedDB con cola `outbox` y resolución explícita de conflictos, y cliente Supabase Auth/PostgreSQL/Storage opcional. [Preparación remota](docs/SUPABASE_REMOTE.md) · [Requisitos futuros](docs/FUTURE.md).
+**Fase 3.1: tareas flexibles y reprogramación manual.** Se conserva el modo local-first, las cuentas opcionales, las copias verificadas y la sincronización de 2.5. La compatibilidad remota de 3.1 está pendiente: antes de usar los campos nuevos en la nube, consulta la [migración incremental](docs/SUPABASE_REMOTE.md). [Estado del proyecto](docs/PROGRESS.md) · [Requisitos futuros](docs/FUTURE.md).
 
 ## Ejecutar en ordenador
 
@@ -49,7 +49,7 @@ El proyecto incluye manifest, iconos PNG, icono Apple y service worker. Safari p
 ## Qué puedes usar ya
 
 - **Mi día:** saludo personalizado, prioridades cerca del inicio, obligaciones separadas de opcionales, libertad y carga pendiente, nivel/XP, acceso a cinco minutos, actividad semanal, eventos y entrenamiento del día.
-- **Tareas:** creación rápida con título y Enter, editor, completar/deshacer desde el aviso y eliminar; categorías, fecha planificada, minutos, obligación/opcional, hasta tres prioridades diarias, búsqueda y filtros combinados.
+- **Tareas:** basta el nombre. La entrada rápida propone hoy; el editor permite dejar la fecha en blanco, elegir obligación u opcional, añadir categoría, estimación, tiempo real, límite independiente, notas con enlaces y subtareas ordenables. Hasta tres prioridades por fecha. Es posible completar con pasos pendientes, deshacer y anotar el tiempo después. Las atrasadas conservan su fecha en **Pendientes de reprogramar** hasta que elijas hoy, mañana u otra fecha.
 - **Agenda:** día, semana y mes; marcadores distintos para eventos y tareas, salto a fecha, navegación de periodos, tareas sin hora, eventos con inicio/fin, alta de tarea en la fecha seleccionada.
 - **Gimnasio:** rutina semanal de ejemplo, ejercicios/series/repeticiones, registro reversible y calendario real de constancia; descanso sin penalización. Evolución física y fotografías tienen secciones pendientes explícitas.
 - **Concentración:** 5/25/50 minutos o duración personalizada, asociación a tareas, pausa/continuación, persistencia al cerrar y recargar, registro de sesión finalizada y resumen diario.
@@ -78,7 +78,7 @@ npx playwright install chromium webkit
 npm test
 ```
 
-Para validar el stack local de Supabase (requiere Docker y Supabase CLI arrancados con `npx supabase start`):
+Playwright abre su propio servidor en el puerto 5175 sin leer archivos de entorno. Para probar la sincronización, usa Docker con Supabase local actualizado. El script solo admite la API local en 54321, crea usuarios temporales y sirve una compilación aislada en 5176. Ejecuta las compilaciones de Vite en serie.
 
 ```powershell
 npm run test:supabase
@@ -94,7 +94,7 @@ Para verificar offline, deja `npm run preview` en otra terminal y ejecuta `node 
 - Calendario exclusivamente interno y sueño manual futuro: Google Calendar, Apple Health y Apple Watch quedan fuera de requisitos.
 - Notificaciones de fondo y widgets iPhone (WidgetKit) están pendientes de fases posteriores; la futura capa nativa exigirá compilación macOS/Xcode.
 - Rutina de gimnasio fija de ejemplo; sin cargas, personalización ni galería todavía.
-- Subtareas, recurrencias, fechas límite independientes, proyectos, hábitos, estudios, bienestar, informes y logros avanzados están pendientes en [docs/FUTURE.md](docs/FUTURE.md).
+- Recurrencias, proyectos, hábitos, estudios, bienestar, informes y logros avanzados están pendientes en [docs/FUTURE.md](docs/FUTURE.md).
 - Pruebas WebKit con viewport de iPhone no equivalen a pruebas en iPhone físico ni a certificación VoiceOver.
 
 ## Documentación

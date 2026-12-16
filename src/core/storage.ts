@@ -15,9 +15,11 @@ export function isAppData(v: unknown): v is AppData {
     v.tasks.every(
       (t) =>
         record(t) &&
+        (t.taskVersion === undefined || t.taskVersion === 2) &&
         str(t.id) &&
         str(t.title) &&
         (t.date === undefined || date(t.date)) &&
+        (t.originalDate === undefined || date(t.originalDate)) &&
         (t.dueDate === undefined || date(t.dueDate)) &&
         (t.minutes === undefined || finite(t.minutes)) &&
         (t.actualMinutes === undefined || finite(t.actualMinutes)) &&
@@ -25,6 +27,7 @@ export function isAppData(v: unknown): v is AppData {
           ['Personal', 'Estudios', 'Trabajo', 'Bienestar'].includes(String(t.category))) &&
         typeof t.required === 'boolean' &&
         typeof t.priority === 'boolean' &&
+        (!t.priority || !!t.date) &&
         (t.notes === undefined || str(t.notes)) &&
         (t.subtasks === undefined ||
           (Array.isArray(t.subtasks) &&

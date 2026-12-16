@@ -52,6 +52,7 @@ test('subtareas: alta, edición, reordenación, eliminación, progreso sin XP y 
   await page.getByRole('button', { name: 'Eliminar subtarea: Paso sobrante' }).click()
   await page.getByRole('button', { name: 'Subir subtarea: Paso B' }).click()
   await page.getByLabel('Editar subtarea 1').fill('Paso B primero')
+  expect(await page.locator('dialog').evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true)
   await page.getByRole('button', { name: 'Crear tarea', exact: true }).click()
 
   const rowProgress = page.getByRole('progressbar', { name: 'Subtareas de Preparar presentación' })
@@ -67,10 +68,15 @@ test('subtareas: alta, edición, reordenación, eliminación, progreso sin XP y 
   await expect(page.getByRole('status')).toContainText('Queda 1 subtarea pendiente')
   await expect(
     page.getByRole('progressbar', { name: 'Avance al siguiente nivel' }),
-  ).toHaveAttribute('aria-valuenow', '10')
+  ).toHaveAttribute('aria-valuenow', '20')
 
   await page.reload()
   await expect(page.getByRole('button', { name: 'Ver subtareas (1/2)' })).toBeVisible()
+  await page.getByRole('button', { name: 'Ver subtareas (1/2)' }).click()
+  const steps = page.locator('.subtask-inline-item')
+  await expect(steps).toHaveText(['Paso B primero', 'Paso A'])
+  await expect(steps.first()).toBeChecked()
+  await expect(steps.last()).not.toBeChecked()
 })
 
 test('tiempo real opcional al completar y editable posteriormente, notas con enlaces y fecha límite', async ({
@@ -140,6 +146,10 @@ test('pendientes de reprogramar: no cuentan en libertad hasta moverlas, muestran
   await page.getByRole('button', { name: 'Revisar', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Pendientes de reprogramar' })).toBeVisible()
   await expect(page.getByText('Fecha límite vencida', { exact: true })).toBeVisible()
+  await expect(page.getByText('Enviar informe atrasado', { exact: true })).toHaveCount(1)
+  await page.getByLabel('Buscar una tarea').fill('escritorio')
+  await expect(page.locator('.reschedule-item')).toHaveCount(1)
+  await page.getByLabel('Limpiar búsqueda').click()
 
   const overdueCard = page.locator('.reschedule-card')
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
@@ -163,4 +173,50 @@ test('pendientes de reprogramar: no cuentan en libertad hasta moverlas, muestran
   await nav(page).getByRole('button', { name: 'Mi día', exact: true }).click()
   await expect(freedomBar).toHaveAttribute('aria-valuenow', '0')
   await expect(page.getByText('Enviar informe atrasado', { exact: true })).toBeVisible()
+  await page.reload()
+  const saved = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('dayflow.local.v1')!).tasks,
+  )
+  expect(saved[0]).toMatchObject({
+    date: today,
+    originalDate: twoDaysAgo,
+    dueDate: yesterday,
+    priority: true,
+  })
+  expect(saved[1]).toMatchObject({ date: addDays(today, 1), originalDate: yesterday })
+  const destination = addDays(today, 7)
+  seed.tasks.push(
+    ...[1, 2, 3].map((n) => ({
+      id: 'existing-' + n,
+      title: 'Prioridad ' + n,
+      date: destination,
+      required: true,
+      priority: true,
+    })),
+  )
+  await page.evaluate((d) => localStorage.setItem('dayflow.local.v1', JSON.stringify(d)), seed)
+  await page.goto('/#tasks')
+  await page.reload()
+  await overdueCard
+    .locator('.reschedule-item')
+    .filter({ hasText: 'Enviar informe atrasado' })
+    .getByRole('button', { name: 'Elegir fecha' })
+    .click()
+  await page.getByLabel('Reprogramar Enviar informe atrasado a una fecha').fill(destination)
+  await page.getByRole('button', { name: 'Reprogramar', exact: true }).click()
+  await expect(page.getByRole('status')).toContainText('tres prioridades')
+  await page.getByRole('button', { name: 'Editar: Enviar informe atrasado' }).click()
+  await page.getByLabel('Planificada para').fill(today)
+  await page.getByRole('button', { name: 'Guardar cambios' }).click()
+  await page.reload()
+  const after = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('dayflow.local.v1')!).tasks,
+  )
+  expect(after[0]).toMatchObject({
+    date: today,
+    originalDate: twoDaysAgo,
+    dueDate: yesterday,
+    priority: false,
+  })
+  expect(after.filter((t: Task) => t.date === destination && t.priority)).toHaveLength(3)
 })

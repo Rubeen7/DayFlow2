@@ -1,6 +1,7 @@
 import { chromium, webkit } from '@playwright/test'
 import fs from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import { localOnly } from './local-only.mjs'
 const output = 'artifacts/phase-2'
 await fs.mkdir(output, { recursive: true })
 const routes = {
@@ -30,6 +31,7 @@ for (const size of sizes) {
       hasTouch: size.engine === webkit,
       deviceScaleFactor: 1,
     })
+    await localOnly(context, 5173)
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))

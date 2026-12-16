@@ -3,23 +3,26 @@
 
 create or replace function dayflow_private.valid_subtasks(list jsonb) returns boolean
 language plpgsql immutable set search_path = '' as $$
-declare item jsonb;
+declare item jsonb; seen text[] := '{}';
 begin
   if jsonb_typeof(list) <> 'array' or jsonb_array_length(list) > 50 then
     return false;
   end if;
   for item in select value from jsonb_array_elements(list) loop
     if jsonb_typeof(item) <> 'object'
-      or jsonb_typeof(item->'id') <> 'string'
+      or jsonb_typeof(item->'id') is distinct from 'string'
       or length(item->>'id') not between 1 and 160
-      or jsonb_typeof(item->'title') <> 'string'
-      or length(btrim(item->>'title')) not between 1 and 140
-      or jsonb_typeof(item->'done') <> 'boolean' then
+      or item->>'id' = any(seen)
+      or jsonb_typeof(item->'title') is distinct from 'string'
+      or length(item->>'title') > 140 or item->>'title' !~ '[^[:space:]]'
+      or jsonb_typeof(item->'done') is distinct from 'boolean' then
       return false;
     end if;
+    seen := array_append(seen, item->>'id');
   end loop;
   return true;
 end $$;
+revoke all on function dayflow_private.valid_subtasks(jsonb) from public, anon, authenticated;
 
 create or replace function dayflow_private.valid_body(kind text, b jsonb) returns boolean
 language plpgsql immutable set search_path = '' as $$
@@ -29,7 +32,9 @@ begin
   when 'profiles' then return jsonb_typeof(b->'name') = 'string' and length(b->>'name') <= 100;
   when 'preferences' then return b->>'theme' in ('light','dark','system') and jsonb_typeof(b->'haptics') = 'boolean';
   when 'tasks' then return jsonb_typeof(b->'title') = 'string'
-    and length(btrim(b->>'title')) between 1 and 140
+    and length(b->>'title') <= 140 and b->>'title' ~ '[^[:space:]]'
+    and (not b ? 'taskVersion' or b->'taskVersion' = '2'::jsonb)
+    and (not b ? 'originalDate' or (b->>'originalDate' ~ '^\d{4}-\d{2}-\d{2}$' and (b->>'originalDate')::date is not null))
     and (not b ? 'date' or (b->>'date' ~ '^\d{4}-\d{2}-\d{2}$' and (b->>'date')::date is not null))
     and (not b ? 'dueDate' or (b->>'dueDate' ~ '^\d{4}-\d{2}-\d{2}$' and (b->>'dueDate')::date is not null))
     and (not b ? 'minutes' or (

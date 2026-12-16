@@ -1,8 +1,10 @@
 import { chromium, webkit } from '@playwright/test'
 import assert from 'node:assert/strict'
+import { localOnly } from './local-only.mjs'
 for (const [name, engine] of Object.entries({ chromium, webkit })) {
   const browser = await engine.launch()
   const context = await browser.newContext()
+  await localOnly(context, 4173)
   const page = await context.newPage()
   await page.goto('http://localhost:4173/')
   await page.evaluate(async () => {

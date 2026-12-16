@@ -30,6 +30,7 @@ export function validateImport(data: unknown): asserts data is AppData {
       !t.title.trim() ||
       t.title.length > 140 ||
       (t.date !== undefined && !validDate(t.date)) ||
+      (t.originalDate !== undefined && !validDate(t.originalDate)) ||
       (t.dueDate !== undefined && !validDate(t.dueDate)) ||
       (t.minutes !== undefined &&
         (t.minutes < 1 || t.minutes > 720 || !Number.isInteger(t.minutes))) ||

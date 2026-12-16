@@ -109,8 +109,13 @@ export class AccountRepository {
       if (conflict.remote) s.rows[key] = conflict.remote
       else delete s.rows[key]
       delete s.conflicts[key]
-      if (choice === 'local')
-        this.enqueue(s, latest.kind, latest.recordId, latest.body, latest.deleted)
+      if (choice === 'local') {
+        const body =
+          conflict.priorityFull && latest.body.date === conflict.operation.body.date
+            ? { ...latest.body, priority: false }
+            : latest.body
+        this.enqueue(s, latest.kind, latest.recordId, body, latest.deleted)
+      }
     })
   }
   async sync() {
@@ -127,7 +132,12 @@ export class AccountRepository {
         await this.commit((s) => {
           const key = keyOf(op.kind, op.recordId)
           if (result.status === 'conflict') {
-            s.conflicts[key] = { operation: op, remote: result.record }
+            if (result.record && result.record.owner_id !== s.owner) throw new Error('owner')
+            s.conflicts[key] = {
+              operation: op,
+              remote: result.record,
+              priorityFull: result.priorityFull,
+            }
             return
           }
           if (result.record.owner_id !== s.owner) throw new Error('owner')

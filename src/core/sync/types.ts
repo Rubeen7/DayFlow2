@@ -28,6 +28,7 @@ export interface Operation {
   base: number
 }
 export interface Conflict {
+  priorityFull?: boolean
   operation: Operation
   remote: CloudRow | null
 }
@@ -42,7 +43,8 @@ export interface LocalAccount {
   imported: string[]
 }
 export type ApplyResult =
-  { status: 'ok'; record: CloudRow } | { status: 'conflict'; record: CloudRow | null }
+  | { status: 'ok'; record: CloudRow }
+  | { status: 'conflict'; record: CloudRow | null; priorityFull?: boolean }
 export interface Transport {
   pull(): Promise<{ kind: Kind; row: CloudRow }[]>
   push(op: Operation): Promise<ApplyResult>

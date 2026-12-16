@@ -1,7 +1,7 @@
 import { newId } from '../../core/id'
 import { useState, type SubmitEvent } from 'react'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
-import { dayKey, type Task, type Category, type Subtask } from '../../core/model'
+import { dayKey, originalPlan, type Task, type Category, type Subtask } from '../../core/model'
 import { useStore } from '../../core/store'
 import { Modal, RichNotes } from '../../ui/components'
 export function TaskEditor({
@@ -56,6 +56,8 @@ export function TaskEditor({
     const cleanSubtasks = subtasks
       .map((s) => ({ ...s, title: s.title.trim() }))
       .filter((s) => s.title.length > 0)
+    if (newSubtask.trim() && cleanSubtasks.length < 50)
+      cleanSubtasks.push({ id: newId(), title: newSubtask.trim(), done: false })
     const parsedMinutes = minutes.trim() ? Number(minutes) : undefined
     const parsedActual = actualMinutes.trim() ? Number(actualMinutes) : undefined
     const next: Task = {
@@ -66,6 +68,7 @@ export function TaskEditor({
       demo: false,
       ...(task?.completedAt ? { completedAt: task.completedAt } : {}),
       ...(selectedDate ? { date: selectedDate } : {}),
+      ...originalPlan(task, selectedDate || undefined),
       ...(dueDate ? { dueDate } : {}),
       ...(parsedMinutes !== undefined && Number.isInteger(parsedMinutes)
         ? { minutes: parsedMinutes }
@@ -82,7 +85,7 @@ export function TaskEditor({
   }
   return (
     <Modal title={task ? 'Editar tarea' : 'Nueva tarea'} close={close}>
-      <form onSubmit={submit} className="form-stack">
+      <form onSubmit={submit} className="form-stack task-editor">
         <label>
           ¿Qué quieres hacer?
           <input
@@ -100,6 +103,7 @@ export function TaskEditor({
             <div className="input-with-clear">
               <input
                 type="date"
+                max="9999-12-31"
                 aria-label="Planificada para"
                 value={selectedDate}
                 onChange={(e) => setDate(e.target.value)}
@@ -193,6 +197,7 @@ export function TaskEditor({
           <div className="subtask-add-row">
             <input
               aria-label="Nueva subtarea"
+              disabled={subtasks.length >= 50}
               placeholder="Añadir paso o subtarea…"
               maxLength={140}
               value={newSubtask}
@@ -284,6 +289,7 @@ export function TaskEditor({
                 <div className="input-with-clear">
                   <input
                     type="date"
+                    max="9999-12-31"
                     aria-label="Fecha límite"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}

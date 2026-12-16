@@ -1,10 +1,10 @@
 // Real local Supabase, disposable test accounts only. No hosted target accepted.
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
+import { preview } from 'vite'
 import { createClient } from '@supabase/supabase-js'
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { chromium, webkit, expect } from '@playwright/test'
-import fs from 'node:fs/promises'
 const status = JSON.parse(
   execFileSync(
     process.execPath,
@@ -14,7 +14,7 @@ const status = JSON.parse(
 )
 const url = status.API_URL
 assert.ok(
-  ['127.0.0.1', 'localhost'].includes(new URL(url).hostname),
+  /^http:\/\/(127\.0\.0\.1|localhost):54321\/?$/.test(url),
   'Only a local test stack is allowed',
 )
 const client = () =>
@@ -67,6 +67,8 @@ try {
   assert.equal(minimal.error, null)
   assert.equal(minimal.data.status, 'ok')
   const richTask = {
+    taskVersion: 2,
+    originalDate: '2026-12-10',
     title: 'Con subtareas y límite',
     date: '2026-12-14',
     dueDate: '2026-12-20',
@@ -86,6 +88,27 @@ try {
   })
   assert.equal(rich.error, null)
   assert.equal(rich.data.status, 'ok')
+  assert.deepEqual(rich.data.record.body, richTask)
+  const step = richTask.subtasks[0]
+  for (const invalid of [
+    { subtasks: [{}] },
+    { subtasks: [step, step] },
+    { subtasks: [{ ...step, done: 'false' }] },
+    { dueDate: '2026-02-30' },
+    { originalDate: '2026-13-01' },
+    { actualMinutes: -1 },
+    { minutes: 3.5 },
+  ]) {
+    const rejected = await a.rpc('df_apply_change', {
+      kind: 'tasks',
+      record_id: randomUUID(),
+      operation_id: randomUUID(),
+      expected_version: 0,
+      content: { ...minimalTask, ...invalid },
+      is_deleted: false,
+    })
+    assert.equal(rejected.error?.code, '23514')
+  }
   const invalidPriorityWithoutDate = await a.rpc('df_apply_change', {
     kind: 'tasks',
     record_id: randomUUID(),
@@ -95,7 +118,7 @@ try {
     is_deleted: false,
   })
   assert.ok(invalidPriorityWithoutDate.error, 'Priority without date must be rejected')
-  await a.rpc('df_apply_change', {
+  const removedMinimal = await a.rpc('df_apply_change', {
     kind: 'tasks',
     record_id: minimal.data.record.id,
     operation_id: randomUUID(),
@@ -103,7 +126,7 @@ try {
     content: minimalTask,
     is_deleted: true,
   })
-  await a.rpc('df_apply_change', {
+  const removedRich = await a.rpc('df_apply_change', {
     kind: 'tasks',
     record_id: rich.data.record.id,
     operation_id: randomUUID(),
@@ -111,6 +134,8 @@ try {
     content: richTask,
     is_deleted: true,
   })
+  assert.equal(removedMinimal.data?.record.deleted, true)
+  assert.equal(removedRich.data?.record.deleted, true)
   const task = {
     title: 'Prueba de persistencia',
     date: '2026-12-14',
@@ -131,9 +156,11 @@ try {
   assert.equal(first.error, null)
   assert.equal(first.data.status, 'ok')
   assert.equal(first.data.record.version, 1)
+  assert.deepEqual(first.data.record.body, task, 'Una tarea de 2.5 se conserva sin cambios')
   const replay = await a.rpc('df_apply_change', command)
   assert.deepEqual(replay.data, first.data, 'Lost-response retry must return same receipt')
-  assert.equal((await a.from('df_tasks').select('*')).data.length, 1)
+  assert.equal((await a.from('df_tasks').select('*').eq('deleted', false)).data.length, 1)
+  assert.equal((await a.from('df_tasks').select('*').eq('deleted', true)).data.length, 2)
   assert.deepEqual((await b.from('df_tasks').select('*')).data, [])
   assert.ok((await client().from('df_tasks').select('*')).error)
   assert.ok(
@@ -196,32 +223,29 @@ try {
   )
   const appEnv = {
     ...process.env,
+    DAYFLOW_TEST: '1',
+    VITE_DAYFLOW_LOCAL: '0',
     VITE_SUPABASE_URL: url,
     VITE_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
   }
-  execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build'], {
+  const output = 'artifacts/phase-3.1/sync-build'
+  execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', output], {
     env: appEnv,
-    stdio: 'ignore',
+    stdio: ['ignore', 'ignore', 'inherit'],
     windowsHide: true,
   })
-  server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', '5176'], {
-    env: appEnv,
-    stdio: 'ignore',
-    windowsHide: true,
+  // No interceptar las peticiones del service worker en WebKit.
+  server = await preview({
+    configFile: false,
+    envDir: false,
+    build: { outDir: output },
+    preview: {
+      host: 'localhost',
+      port: 5176,
+      strictPort: true,
+      headers: { 'Content-Security-Policy': `connect-src 'self' ${new URL(url).origin}` },
+    },
   })
-  await expect
-    .poll(
-      async () => {
-        try {
-          return (await fetch('http://localhost:5176')).status
-        } catch {
-          return 0
-        }
-      },
-      { timeout: 20000 },
-    )
-    .toBe(200)
-  await fs.mkdir('artifacts/phase-2.5', { recursive: true })
   for (const [name, engine] of [
     ['chromium', chromium],
     ['webkit', webkit],
@@ -257,7 +281,6 @@ try {
     }
     await p1.goto('http://localhost:5176')
     await p1.getByRole('button', { name: 'Iniciar sesión', exact: true }).waitFor()
-    await p1.screenshot({ path: `artifacts/phase-2.5/${name}-access.png` })
     await login(p1, users[0])
     await login(p2, users[0])
     await p1.evaluate(() =>
@@ -277,6 +300,16 @@ try {
     await ctx1.setOffline(true)
     await p1.getByLabel('Título de tarea rápida').fill(title)
     await p1.getByLabel('Título de tarea rápida').press('Enter')
+    await p1.getByRole('button', { name: `Editar: ${title}`, exact: true }).click()
+    await p1.getByLabel('Nueva subtarea').fill('Comprobar el archivo')
+    await p1.getByLabel('Nueva subtarea').press('Enter')
+    await p1.locator('.editor-details summary').click()
+    await p1.getByLabel('Fecha límite').fill('2031-02-28')
+    await p1.getByLabel('Tiempo real empleado (min)').fill('0')
+    await p1.getByLabel('Notas').fill('https://ejemplo.invalid/archivo')
+    await p1.getByRole('button', { name: 'Guardar cambios' }).click()
+    await p1.getByRole('button', { name: 'Ver subtareas (0/1)' }).click()
+    await p1.getByRole('checkbox', { name: 'Comprobar el archivo' }).click()
     await nav(p1).getByRole('button', { name: 'Más', exact: true }).click()
     await expect(p1.getByText('Sin conexión', { exact: true })).toBeVisible()
     await p1.reload()
@@ -286,6 +319,11 @@ try {
     await sync(p2)
     await nav(p2).getByRole('button', { name: 'Tareas', exact: true }).click()
     await expect(p2.getByText(title, { exact: true })).toBeVisible()
+    await p2.getByRole('button', { name: 'Ver subtareas (1/1)' }).click()
+    await expect(p2.getByRole('checkbox', { name: 'Comprobar el archivo' })).toBeChecked()
+    await expect(p2.getByText('Real: 0 min')).toBeVisible()
+    await expect(p2.getByRole('link', { name: 'https://ejemplo.invalid/archivo' })).toBeVisible()
+    await expect(p2.getByText(/Límite: 28 feb/)).toBeVisible()
     // Both clients start at the same revision; their incompatible edits must be explicit.
     await nav(p1).getByRole('button', { name: 'Tareas', exact: true }).click()
     await ctx1.setOffline(true)
@@ -303,7 +341,6 @@ try {
     await expect(p1.getByRole('heading', { name: 'Conflicto · tasks' })).toBeVisible({
       timeout: 15000,
     })
-    await p1.screenshot({ path: `artifacts/phase-2.5/${name}-conflict.png`, fullPage: true })
     await p1.getByRole('button', { name: 'Usar versión remota', exact: true }).click()
     await sync(p1)
     await nav(p1).getByRole('button', { name: 'Tareas', exact: true }).click()
@@ -316,6 +353,37 @@ try {
     await sync(p2)
     await nav(p2).getByRole('button', { name: 'Tareas', exact: true }).click()
     await expect(p2.getByText(`${title} remoto`, { exact: true })).toHaveCount(0)
+    // Un segundo dispositivo ocupa las tres plazas entre la edición offline y el envío.
+    const date = name === 'chromium' ? '2030-03-01' : '2030-03-02'
+    const fourth = `Prioridad offline ${name}`
+    await ctx1.setOffline(true)
+    await p1.getByRole('button', { name: 'Nueva tarea', exact: true }).click()
+    await p1.getByLabel('¿Qué quieres hacer?').fill(fourth)
+    await p1.getByLabel('Planificada para').fill(date)
+    await p1.getByRole('checkbox', { name: /Una de mis tres prioridades/ }).check()
+    await p1.getByRole('button', { name: 'Crear tarea', exact: true }).click()
+    for (let i = 0; i < 3; i++) {
+      const priority = await a.rpc('df_apply_change', {
+        ...command,
+        record_id: randomUUID(),
+        operation_id: randomUUID(),
+        content: { ...minimalTask, date, priority: true, title: `Prioridad ${i + 1}` },
+      })
+      assert.equal(priority.data?.status, 'ok')
+    }
+    await ctx1.setOffline(false)
+    await nav(p1).getByRole('button', { name: 'Más', exact: true }).click()
+    await p1.getByRole('button', { name: 'Sincronizar ahora' }).click()
+    await expect(p1.getByText(/Ese día ya tiene tres prioridades/)).toBeVisible()
+    await p1.getByRole('button', { name: 'Guardar mi tarea', exact: true }).click()
+    await sync(p1)
+    const plan = await a
+      .from('df_tasks')
+      .select('body')
+      .eq('body->>date', date)
+      .eq('deleted', false)
+    assert.equal(plan.data.filter((row) => row.body.priority).length, 3)
+    assert.equal(plan.data.find((row) => row.body.title === fourth)?.body.priority, false)
     await p1.reload()
     await expect(p1.getByRole('heading', { name: 'Datos y sincronización' })).toBeVisible()
     await ctx1.setOffline(true)
@@ -329,12 +397,12 @@ try {
     await nav(p1).getByRole('button', { name: 'Tareas', exact: true }).click()
     await expect(p1.locator('.task-row')).toHaveCount(0)
     console.log(
-      `REAL LOCAL ${name}: login/session restore, two devices, offline create/edit/delete, conflict resolution, logout and account isolation passed`,
+      `REAL LOCAL ${name}: login/session restore, two devices, offline create/edit/delete, subtasks, notes, deadline, actual time, concurrent priority limit, conflict resolution, logout and account isolation passed`,
     )
     await browser.close()
   }
 } finally {
   for (const browser of browsers) await browser.close()
-  server?.kill()
+  await server?.close()
   for (const user of users) await admin.auth.admin.deleteUser(user.id)
 }

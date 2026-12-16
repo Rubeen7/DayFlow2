@@ -72,7 +72,7 @@ El formulario global recibe una fecha opcional desde Agenda; los accesos de Mi d
 
 Clave `dayflow.local.v1`. Ajustes, tareas, eventos, entrenamientos, sesiones y temporizador activo se guardan tras cambios. Datos independientes por origen, navegador y dispositivo. No hay sincronización entre pestañas; usar una sola pestaña de edición para evitar escrituras concurrentes.
 
-Si una lectura falla, se inicia una vista vacía en memoria y se bloquea la escritura; se puede descargar el original. Si el almacenamiento falla al escribir, se muestra un aviso y se ofrece exportar el estado en memoria. Restablecer requiere confirmación. Exportación JSON sin importación todavía.
+Si una lectura falla, se inicia una vista vacía en memoria y se bloquea la escritura; se puede descargar el original. Si el almacenamiento falla al escribir, se muestra un aviso y se ofrece exportar el estado en memoria. Restablecer requiere confirmación. Desde 2.5 hay importación validada.
 
 Fechas de planificación locales, instantes de completado ISO. Vista diaria refrescada cada 30 segundos. Las tareas anteriores siguen en Pendientes y no se trasladan automáticamente. El temporizador usa `endsAt`, no la suma de ticks: tolera pestañas suspendidas y recargas. La sesión terminada se guarda explícitamente para evitar duplicados. Un cambio manual del reloj puede afectar su duración; no hay servicio de hora externa.
 
@@ -83,6 +83,15 @@ Fechas de planificación locales, instantes de completado ISO. Vista diaria refr
 - **Cola offline idempotente:** `AccountRepository` guarda estado, `outbox` y conflictos en IndexedDB (`dayflow.accounts.v2`) en transacciones atómicas y protege la edición multi-pestaña mediante `navigator.locks`. Las escrituras remotas pasan por `public.df_apply_change` (`dayflow_private.apply_change`), que deriva el propietario de `auth.uid()`, valida cuerpo/prioridades, aplica CAS por versión y guarda recibos por `operation_id`.
 - **Conflictos explícitos:** las divergencias de versión devuelven `status: 'conflict'` y exigen elección manual en **Datos y sincronización**.
 - **Alcance estricto:** el calendario es exclusivamente interno (sin Google Calendar) y el futuro módulo de sueño será manual (sin Apple Health ni Apple Watch). La guía de despliegue remoto está en [SUPABASE_REMOTE.md](SUPABASE_REMOTE.md).
+
+## Fase 3.1 — contrato de tarea
+
+El contenedor local v1, la cuenta IndexedDB v2 y el formato de copia v2 no cambian. Las tareas anteriores sin `taskVersion` se leen tal cual. Al crear o editar, el nuevo cuerpo indica `taskVersion: 2`. No se transforman en bloque los registros, recibos ni operaciones pendientes de 2.5. Las subtareas conservan su propio identificador y su orden dentro de la tarea: la unidad de conflicto sigue siendo la tarea completa.
+
+- `date` es el plan local; `dueDate` es el límite independiente. Al cambiar de plan se conserva la primera fecha en `originalDate`, incluso tras volver a editar. Una fecha límite vencida no planifica la tarea. Solo se ofrecen para reprogramar las no completadas con fecha prevista anterior a hoy.
+- Las estimaciones ausentes no suman minutos. `actualMinutes` admite cero o ausencia y no cambia la carga. Los pasos no añaden XP ni bloquean el completado. Solo el registro principal completado aporta 20 XP.
+- Sin fecha no hay prioridad. Si ya hay tres en el destino se mueve la tarea sin prioridad y se avisa. Si otro dispositivo completa el cupo mientras no hay conexión, la operación se conserva como conflicto explícito; se puede guardar sin prioridad, cambiar de fecha o descartar el cambio. Los demás registros siguen sincronizándose.
+- La [migración incremental](../supabase/migrations/20261214111500_phase31_tasks.sql) valida fechas, minutos, notas y hasta 50 pasos con identificadores únicos. No cambia la interfaz pública de PostgreSQL ni requiere regenerar tipos de tabla.
 
 ## Privacidad
 

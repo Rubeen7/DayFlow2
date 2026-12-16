@@ -151,10 +151,16 @@ export function TaskRow({
                   : formatDate(task.date, { day: 'numeric', month: 'short' })}
             </span>
           )}
+          {showDate && task.originalDate && task.originalDate !== task.date && (
+            <span>
+              Original:{' '}
+              {formatDate(task.originalDate, { day: 'numeric', month: 'short', year: 'numeric' })}
+            </span>
+          )}
           {task.dueDate && (
             <span className={overdueDue ? 'overdue-due' : ''}>
               <CalendarClock size={12} />
-              {overdueDue ? 'Vencida · ' : 'Límite: '}
+              {overdueDue ? <span>Fecha límite vencida</span> : 'Límite: '}
               {task.dueDate === today
                 ? 'Hoy'
                 : formatDate(task.dueDate, { day: 'numeric', month: 'short' })}

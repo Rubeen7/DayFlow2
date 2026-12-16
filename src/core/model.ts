@@ -7,9 +7,12 @@ export interface Subtask {
   done: boolean
 }
 export interface Task {
+  /** Ausente en los registros de fase 2.5. Se actualiza al editar, nunca al leer. */
+  taskVersion?: 2
   id: string
   title: string
   date?: string
+  originalDate?: string
   dueDate?: string
   minutes?: number
   actualMinutes?: number
@@ -92,6 +95,10 @@ export function freedom(tasks: Task[], date: string) {
 }
 export function reschedulableTasks(tasks: Task[], today = dayKey()) {
   return tasks.filter((t) => !t.completedAt && !!t.date && t.date < today)
+}
+export function originalPlan(task: Task | undefined, nextDate?: string) {
+  const originalDate = task?.originalDate ?? (task?.date !== nextDate ? task?.date : undefined)
+  return originalDate ? { originalDate } : {}
 }
 export function isDueOverdue(task: Task, today = dayKey()) {
   return !task.completedAt && !!task.dueDate && task.dueDate < today
