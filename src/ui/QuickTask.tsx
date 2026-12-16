@@ -13,8 +13,6 @@ export function QuickTask({ date = dayKey() }: { date?: string }) {
       id: newId(),
       title: title.trim(),
       date,
-      minutes: 25,
-      category: 'Personal',
       required: true,
       priority: false,
     })

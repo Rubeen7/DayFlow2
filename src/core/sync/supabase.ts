@@ -4,7 +4,8 @@ import { kinds, type ApplyResult, type CloudRow, type Transport } from './types'
 const env = import.meta.env as Record<string, string | undefined>
 const url = env.VITE_SUPABASE_URL ?? ''
 const key = env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''
-export const configured = !!url && key.startsWith('sb_publishable_')
+export const configured =
+  env.VITE_DAYFLOW_LOCAL !== '1' && !!url && key.startsWith('sb_publishable_')
 export const supabase = configured
   ? createClient<Database>(url, key, {
       auth: {

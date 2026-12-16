@@ -277,3 +277,45 @@ test('la importación en cuenta rechaza superar tres prioridades en un día sin 
   })
   expect(result).toEqual({ rejected: true, unchangedOutbox: true, count: 2 })
 })
+test('importación y outbox admiten tareas mínimas, subtareas, notas y tiempo real sin romper v1', async ({
+  page,
+}) => {
+  const result = await page.evaluate(async () => {
+    const repoPath = '/src/core/sync/repository.ts',
+      backupPath = '/src/core/sync/backup.ts',
+      modelPath = '/src/core/model.ts'
+    const { AccountRepository } = await import(repoPath),
+      { prepareImport, exportBackup } = await import(backupPath),
+      { makeInitialData } = await import(modelPath)
+    const sample = makeInitialData(false)
+    sample.tasks = [
+      { id: 'only-title', title: 'Solo nombre', required: true, priority: false },
+      {
+        id: 'rich-task',
+        title: 'Con detalles',
+        date: '2026-12-14',
+        dueDate: '2026-12-18',
+        actualMinutes: 12,
+        notes: 'Ver https://ejemplo.invalid',
+        subtasks: [{ id: 's1', title: 'Paso uno', done: true }],
+        required: false,
+        priority: false,
+      },
+    ]
+    const raw = await exportBackup(sample)
+    const prepared = await prepareImport(raw)
+    const repo = await new AccountRepository(crypto.randomUUID(), {
+      pull: async () => [],
+      push: async () => {
+        throw new Error('offline')
+      },
+    }).open()
+    await repo.importData(prepared.data, prepared.fingerprint)
+    return {
+      count: repo.data.tasks.length,
+      subtasks: repo.data.tasks.find((t) => t.id === 'rich-task')?.subtasks?.length ?? 0,
+      actual: repo.data.tasks.find((t) => t.id === 'rich-task')?.actualMinutes ?? null,
+    }
+  })
+  expect(result).toEqual({ count: 2, subtasks: 1, actual: 12 })
+})

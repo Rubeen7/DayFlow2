@@ -17,12 +17,22 @@ export function isAppData(v: unknown): v is AppData {
         record(t) &&
         str(t.id) &&
         str(t.title) &&
-        date(t.date) &&
-        finite(t.minutes) &&
-        ['Personal', 'Estudios', 'Trabajo', 'Bienestar'].includes(String(t.category)) &&
+        (t.date === undefined || date(t.date)) &&
+        (t.dueDate === undefined || date(t.dueDate)) &&
+        (t.minutes === undefined || finite(t.minutes)) &&
+        (t.actualMinutes === undefined || finite(t.actualMinutes)) &&
+        (t.category === undefined ||
+          ['Personal', 'Estudios', 'Trabajo', 'Bienestar'].includes(String(t.category))) &&
         typeof t.required === 'boolean' &&
         typeof t.priority === 'boolean' &&
-        (t.completedAt === undefined || str(t.completedAt)),
+        (t.notes === undefined || str(t.notes)) &&
+        (t.subtasks === undefined ||
+          (Array.isArray(t.subtasks) &&
+            t.subtasks.every(
+              (s) => record(s) && str(s.id) && str(s.title) && typeof s.done === 'boolean',
+            ))) &&
+        (t.completedAt === undefined || str(t.completedAt)) &&
+        (t.demo === undefined || typeof t.demo === 'boolean'),
     ) &&
     Array.isArray(v.events) &&
     v.events.every(

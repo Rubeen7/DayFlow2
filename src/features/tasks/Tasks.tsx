@@ -1,17 +1,35 @@
 import { useState } from 'react'
-import { Search, X, ListTodo } from 'lucide-react'
-import { dayKey, formatDate, type Task } from '../../core/model'
+import { Search, X, ListTodo, CalendarClock } from 'lucide-react'
+import {
+  addDays,
+  dayKey,
+  formatDate,
+  isDueOverdue,
+  reschedulableTasks,
+  type Task,
+} from '../../core/model'
 import { useStore } from '../../core/store'
-import { Card, Empty, TaskRow } from '../../ui/components'
+import { Card, Empty, SectionTitle, TaskRow } from '../../ui/components'
 import { QuickTask } from '../../ui/QuickTask'
 export function Tasks({ edit }: { edit: (t: Task) => void }) {
-  const { data } = useStore()
+  const { data, rescheduleTask } = useStore()
   const [filter, setFilter] = useState('Pendientes')
   const [kind, setKind] = useState('Todas')
   const [query, setQuery] = useState('')
+  const today = dayKey()
+  const tomorrow = addDays(today, 1)
+  const overdue = reschedulableTasks(data.tasks, today).sort((a, b) =>
+    (a.date ?? '').localeCompare(b.date ?? ''),
+  )
   const matches = (t: Task, f: string) =>
     f === 'Todas' ||
-    (f === 'Hoy' ? t.date === dayKey() : f === 'Completadas' ? !!t.completedAt : !t.completedAt)
+    (f === 'Hoy'
+      ? t.date === today
+      : f === 'Sin fecha'
+        ? !t.date && !t.completedAt
+        : f === 'Completadas'
+          ? !!t.completedAt
+          : !t.completedAt)
   const tasks = data.tasks
     .filter(
       (t) =>
@@ -19,8 +37,12 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
         (kind === 'Todas' || (kind === 'Obligaciones' ? t.required : !t.required)) &&
         t.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
     )
-    .sort((a, b) => a.date.localeCompare(b.date) || Number(b.priority) - Number(a.priority))
-  const dates = [...new Set(tasks.map((t) => t.date))]
+    .sort((a, b) => {
+      if (!a.date && b.date) return 1
+      if (a.date && !b.date) return -1
+      return (a.date ?? '').localeCompare(b.date ?? '') || Number(b.priority) - Number(a.priority)
+    })
+  const groups = [...new Set(tasks.map((t) => t.date ?? ''))]
   return (
     <>
       <header className="page-intro">
@@ -52,7 +74,7 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
           )}
         </label>
         <div className="tabs task-filters" aria-label="Estado de las tareas">
-          {['Pendientes', 'Hoy', 'Completadas', 'Todas'].map((f) => (
+          {['Pendientes', 'Hoy', 'Sin fecha', 'Completadas', 'Todas'].map((f) => (
             <button
               key={f}
               aria-pressed={f === filter}
@@ -65,6 +87,56 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
           ))}
         </div>
       </div>
+      {overdue.length > 0 && (
+        <Card className="reschedule-card">
+          <SectionTitle
+            icon={CalendarClock}
+            title="Pendientes de reprogramar"
+            action={<span className="section-count">{overdue.length}</span>}
+          />
+          <p className="caption">
+            Su fecha prevista ya pasó. Conservan su fecha original y no cuentan en tu libertad de
+            hoy hasta que las reprogrames.
+          </p>
+          <div className="reschedule-list">
+            {overdue.map((t) => (
+              <div key={t.id} className="reschedule-item">
+                <TaskRow task={t} edit={() => edit(t)} showDate />
+                <div className="reschedule-actions">
+                  {isDueOverdue(t, today) && (
+                    <span className="overdue-pill">Fecha límite vencida</span>
+                  )}
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={() => rescheduleTask(t.id, today)}
+                  >
+                    Hoy
+                  </button>
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={() => rescheduleTask(t.id, tomorrow)}
+                  >
+                    Mañana
+                  </button>
+                  <label className="reschedule-date">
+                    <span>Elegir fecha</span>
+                    <input
+                      type="date"
+                      aria-label={`Reprogramar ${t.title} a una fecha`}
+                      defaultValue={today}
+                      onChange={(e) => {
+                        if (e.target.value) rescheduleTask(t.id, e.target.value)
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
       <Card className="task-list-card">
         <div className="list-toolbar">
           <h2>
@@ -85,17 +157,19 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
           </div>
         </div>
         <QuickTask />
-        {dates.length ? (
-          dates.map((date) => (
-            <section key={date} className="task-group">
+        {groups.length ? (
+          groups.map((date) => (
+            <section key={date || 'undated'} className="task-group">
               <h3 className="date-divider">
-                {date === dayKey()
-                  ? 'Hoy'
-                  : formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}
-                {date < dayKey() && <span>Pendientes de otro día</span>}
+                {!date
+                  ? 'Sin fecha prevista'
+                  : date === today
+                    ? 'Hoy'
+                    : formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}
+                {date && date < today && <span>Pendientes de otro día</span>}
               </h3>
               {tasks
-                .filter((t) => t.date === date)
+                .filter((t) => (t.date ?? '') === date)
                 .map((t) => (
                   <TaskRow key={t.id} task={t} edit={() => edit(t)} showDate />
                 ))}

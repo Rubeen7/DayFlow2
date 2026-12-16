@@ -1,14 +1,23 @@
 export type Route = 'today' | 'tasks' | 'calendar' | 'gym' | 'more'
 export type Theme = 'light' | 'dark' | 'system'
 export type Category = 'Personal' | 'Estudios' | 'Trabajo' | 'Bienestar'
+export interface Subtask {
+  id: string
+  title: string
+  done: boolean
+}
 export interface Task {
   id: string
   title: string
-  date: string
-  minutes: number
-  category: Category
+  date?: string
+  dueDate?: string
+  minutes?: number
+  actualMinutes?: number
+  category?: Category
   required: boolean
   priority: boolean
+  notes?: string
+  subtasks?: Subtask[]
   completedAt?: string
   demo?: boolean
 }
@@ -78,7 +87,24 @@ export function freedom(tasks: Task[], date: string) {
     total: required.length,
     done,
     percent: required.length ? Math.round((done / required.length) * 100) : 100,
-    remaining: required.filter((t) => !t.completedAt).reduce((sum, t) => sum + t.minutes, 0),
+    remaining: required.filter((t) => !t.completedAt).reduce((sum, t) => sum + (t.minutes ?? 0), 0),
+  }
+}
+export function reschedulableTasks(tasks: Task[], today = dayKey()) {
+  return tasks.filter((t) => !t.completedAt && !!t.date && t.date < today)
+}
+export function isDueOverdue(task: Task, today = dayKey()) {
+  return !task.completedAt && !!task.dueDate && task.dueDate < today
+}
+export function subtaskStats(task: Task) {
+  const list = task.subtasks ?? []
+  const total = list.length
+  const done = list.filter((s) => s.done).length
+  return {
+    total,
+    done,
+    pending: total - done,
+    percent: total ? Math.round((done / total) * 100) : 0,
   }
 }
 export function earnedXp(data: AppData) {

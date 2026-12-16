@@ -51,6 +51,66 @@ try {
     ).error,
     'Public signups must be disabled',
   )
+  const minimalTask = {
+    title: 'Solo nombre',
+    required: true,
+    priority: false,
+  }
+  const minimal = await a.rpc('df_apply_change', {
+    kind: 'tasks',
+    record_id: randomUUID(),
+    operation_id: randomUUID(),
+    expected_version: 0,
+    content: minimalTask,
+    is_deleted: false,
+  })
+  assert.equal(minimal.error, null)
+  assert.equal(minimal.data.status, 'ok')
+  const richTask = {
+    title: 'Con subtareas y límite',
+    date: '2026-12-14',
+    dueDate: '2026-12-20',
+    actualMinutes: 15,
+    notes: 'Ver https://ejemplo.invalid',
+    subtasks: [{ id: randomUUID(), title: 'Primer paso', done: true }],
+    required: true,
+    priority: false,
+  }
+  const rich = await a.rpc('df_apply_change', {
+    kind: 'tasks',
+    record_id: randomUUID(),
+    operation_id: randomUUID(),
+    expected_version: 0,
+    content: richTask,
+    is_deleted: false,
+  })
+  assert.equal(rich.error, null)
+  assert.equal(rich.data.status, 'ok')
+  const invalidPriorityWithoutDate = await a.rpc('df_apply_change', {
+    kind: 'tasks',
+    record_id: randomUUID(),
+    operation_id: randomUUID(),
+    expected_version: 0,
+    content: { title: 'Sin fecha pero prioridad', required: true, priority: true },
+    is_deleted: false,
+  })
+  assert.ok(invalidPriorityWithoutDate.error, 'Priority without date must be rejected')
+  await a.rpc('df_apply_change', {
+    kind: 'tasks',
+    record_id: minimal.data.record.id,
+    operation_id: randomUUID(),
+    expected_version: 1,
+    content: minimalTask,
+    is_deleted: true,
+  })
+  await a.rpc('df_apply_change', {
+    kind: 'tasks',
+    record_id: rich.data.record.id,
+    operation_id: randomUUID(),
+    expected_version: 1,
+    content: richTask,
+    is_deleted: true,
+  })
   const task = {
     title: 'Prueba de persistencia',
     date: '2026-12-14',

@@ -18,6 +18,7 @@ import {
   formatDate,
   freedom,
   minutesLabel,
+  reschedulableTasks,
   type Route,
   type Task,
 } from '../../core/model'
@@ -42,6 +43,7 @@ export function Today({
   const { data, clearDemo } = useStore()
   const today = dayKey(new Date(now))
   const stats = freedom(data.tasks, today)
+  const reschedulable = reschedulableTasks(data.tasks, today)
   const tasks = data.tasks.filter((t) => t.date === today)
   const priorities = tasks.filter((t) => t.priority)
   const required = tasks.filter((t) => !t.priority && t.required)
@@ -198,6 +200,17 @@ export function Today({
               optional.map((t) => <TaskRow key={t.id} task={t} edit={() => edit(t)} />)
             ) : (
               <p className="inline-empty">Este espacio no necesita llenarse.</p>
+            )}
+            {reschedulable.length > 0 && (
+              <div className="reschedule-notice">
+                <span>
+                  {reschedulable.length} tarea{reschedulable.length === 1 ? '' : 's'} de días
+                  anteriores por reprogramar
+                </span>
+                <button className="text-button" onClick={() => navigate('tasks')}>
+                  Revisar <ArrowRight size={14} />
+                </button>
+              </div>
             )}
           </Card>
           <section className="week-card">

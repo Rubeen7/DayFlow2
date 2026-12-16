@@ -104,8 +104,15 @@ function useStoreState() {
   function toggleTask(id: string) {
     const task = data.tasks.find((t) => t.id === id)
     if (!task) return
+    const pending = (task.subtasks ?? []).filter((s) => !s.done).length
     setUndoTaskId(task.completedAt ? null : id)
-    setToast(task.completedAt ? 'Tarea pendiente de nuevo' : 'Tarea completada · +20 XP')
+    setToast(
+      task.completedAt
+        ? 'Tarea pendiente de nuevo'
+        : pending > 0
+          ? `Tarea completada · +20 XP · Queda${pending === 1 ? '' : 'n'} ${pending} subtarea${pending === 1 ? '' : 's'} pendiente${pending === 1 ? '' : 's'}`
+          : 'Tarea completada · +20 XP',
+    )
     setData((d) => ({
       ...d,
       tasks: d.tasks.map((t) =>
@@ -115,6 +122,50 @@ function useStoreState() {
       ),
     }))
     if (data.settings.haptics && navigator.vibrate) navigator.vibrate(12)
+  }
+  function toggleSubtask(taskId: string, subtaskId: string) {
+    setData((d) => ({
+      ...d,
+      tasks: d.tasks.map((t) =>
+        t.id === taskId && t.subtasks
+          ? {
+              ...t,
+              subtasks: t.subtasks.map((s) => (s.id === subtaskId ? { ...s, done: !s.done } : s)),
+            }
+          : t,
+      ),
+    }))
+  }
+  function recordActualMinutes(taskId: string, actualMinutes?: number) {
+    setData((d) => ({
+      ...d,
+      tasks: d.tasks.map((t) => {
+        if (t.id !== taskId) return t
+        const next = { ...t }
+        if (actualMinutes === undefined) delete next.actualMinutes
+        else next.actualMinutes = actualMinutes
+        return next
+      }),
+    }))
+    setToast(actualMinutes === undefined ? 'Tiempo real retirado' : 'Tiempo real guardado')
+  }
+  function rescheduleTask(taskId: string, nextDate: string) {
+    const task = data.tasks.find((t) => t.id === taskId)
+    if (!task) return
+    const priorityFull =
+      data.tasks.filter((t) => t.priority && t.date === nextDate && t.id !== taskId).length >= 3
+    const droppedPriority = task.priority && priorityFull
+    setData((d) => ({
+      ...d,
+      tasks: d.tasks.map((t) =>
+        t.id === taskId ? { ...t, date: nextDate, priority: t.priority && !priorityFull } : t,
+      ),
+    }))
+    setToast(
+      droppedPriority
+        ? 'Reprogramada · el destino ya tenía tres prioridades'
+        : 'Tarea reprogramada',
+    )
   }
   function undoCompletion() {
     if (!undoTaskId) return
@@ -185,10 +236,14 @@ function useStoreState() {
     }))
     setToast('Ejemplos retirados. Tus datos se conservan.')
   }
+  const canActOnCompleted = !!undoTaskId && toast.startsWith('Tarea completada · +20 XP')
   return {
     data,
     setData,
     toggleTask,
+    toggleSubtask,
+    recordActualMinutes,
+    rescheduleTask,
     upsertTask,
     deleteTask,
     addEvent,
@@ -199,7 +254,8 @@ function useStoreState() {
     storageError,
     toast,
     undoCompletion,
-    canUndo: !!undoTaskId && toast === 'Tarea completada · +20 XP',
+    canUndo: canActOnCompleted,
+    completedTaskId: canActOnCompleted ? undoTaskId : null,
     notify: setToast,
   }
 }

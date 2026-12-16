@@ -36,11 +36,22 @@ function initialRoute(): Route {
   return navigation.some((n) => n.id === hash) ? (hash as Route) : 'today'
 }
 function DayFlow() {
-  const { data, setData, toast, storageError, canUndo, undoCompletion } = useStore()
+  const {
+    data,
+    setData,
+    toast,
+    storageError,
+    canUndo,
+    completedTaskId,
+    recordActualMinutes,
+    undoCompletion,
+  } = useStore()
   const account = useAccount()
   const [, refreshAccount] = useState(0)
   const [route, setRoute] = useState<Route>(initialRoute)
   const [editor, setEditor] = useState<Task | 'new' | null>(null)
+  const [timePromptId, setTimePromptId] = useState<string | null>(null)
+  const [actualInput, setActualInput] = useState('')
   const [focusing, setFocusing] = useState(false)
   const [focusMinutes, setFocusMinutes] = useState(25)
   const [taskDate, setTaskDate] = useState<string | undefined>()
@@ -257,9 +268,68 @@ function DayFlow() {
       {toast && (
         <div className="toast" role="status">
           <Check size={18} />
-          {toast}
+          <span>{toast}</span>
+          {completedTaskId && (
+            <button
+              onClick={() => {
+                const current = data.tasks.find((t) => t.id === completedTaskId)
+                setActualInput(
+                  current?.actualMinutes !== undefined ? String(current.actualMinutes) : '',
+                )
+                setTimePromptId(completedTaskId)
+              }}
+            >
+              Anotar tiempo
+            </button>
+          )}
           {canUndo && <button onClick={undoCompletion}>Deshacer</button>}
         </div>
+      )}
+      {timePromptId && (
+        <Modal title="Tiempo real empleado" close={() => setTimePromptId(null)}>
+          <form
+            className="form-stack"
+            onSubmit={(e) => {
+              e.preventDefault()
+              const parsed = actualInput.trim() ? Number(actualInput) : undefined
+              if (
+                parsed !== undefined &&
+                (!Number.isInteger(parsed) || parsed < 0 || parsed > 1440)
+              )
+                return
+              recordActualMinutes(timePromptId, parsed)
+              setTimePromptId(null)
+            }}
+          >
+            <p className="muted">
+              Opcional: registra cuántos minutos te llevó. Puedes omitirlo o editarlo después.
+            </p>
+            <label>
+              Minutos empleados (opcional)
+              <input
+                data-autofocus
+                type="number"
+                min="0"
+                max="1440"
+                placeholder="Ej. 20"
+                value={actualInput}
+                onChange={(e) => setActualInput(e.target.value)}
+              />
+            </label>
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => setTimePromptId(null)}
+              >
+                Omitir
+              </button>
+              <button type="submit" className="button primary">
+                Guardar tiempo
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
       {editor && (
         <TaskEditor

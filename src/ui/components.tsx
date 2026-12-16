@@ -1,6 +1,26 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { Check, Clock3, Pencil, Plus, X, Flag, CalendarDays, type LucideIcon } from 'lucide-react'
-import { dayKey, formatDate, minutesLabel, type Task } from '../core/model'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import {
+  Check,
+  Clock3,
+  Pencil,
+  Plus,
+  X,
+  Flag,
+  CalendarDays,
+  CalendarClock,
+  ChevronDown,
+  FileText,
+  ListChecks,
+  type LucideIcon,
+} from 'lucide-react'
+import {
+  dayKey,
+  formatDate,
+  isDueOverdue,
+  minutesLabel,
+  subtaskStats,
+  type Task,
+} from '../core/model'
 import { useStore } from '../core/store'
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <section className={`card ${className}`}>{children}</section>
@@ -45,6 +65,22 @@ export function Empty({
     </div>
   )
 }
+export function RichNotes({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s]+)/g)
+  return (
+    <p className="task-notes-text">
+      {parts.map((part, i) =>
+        /^https?:\/\//.test(part) ? (
+          <a key={i} href={part} target="_blank" rel="noopener noreferrer">
+            {part}
+          </a>
+        ) : (
+          part
+        ),
+      )}
+    </p>
+  )
+}
 export function TaskRow({
   task,
   edit,
@@ -54,7 +90,12 @@ export function TaskRow({
   edit?: () => void
   showDate?: boolean
 }) {
-  const { toggleTask } = useStore()
+  const { toggleTask, toggleSubtask } = useStore()
+  const [expanded, setExpanded] = useState(false)
+  const today = dayKey()
+  const stats = subtaskStats(task)
+  const overdueDue = isDueOverdue(task, today)
+  const hasDetails = stats.total > 0 || !!task.notes?.trim()
   return (
     <div
       className={`task-row ${task.completedAt ? 'is-done' : ''} ${task.required ? 'required-task' : 'optional-task'}`}
@@ -77,27 +118,114 @@ export function TaskRow({
               Prioridad
             </span>
           )}
-          <span className="task-category">
-            <span className={`category-dot ${task.category}`} />
-            {task.category}
-          </span>
-          <span>
-            <Clock3 size={12} />
-            {minutesLabel(task.minutes)}
-          </span>
+          {task.category && (
+            <span className="task-category">
+              <span className={`category-dot ${task.category}`} />
+              {task.category}
+            </span>
+          )}
+          {task.minutes !== undefined && (
+            <span>
+              <Clock3 size={12} />
+              {minutesLabel(task.minutes)}
+            </span>
+          )}
+          {task.actualMinutes !== undefined && (
+            <span>
+              <Clock3 size={12} />
+              Real: {minutesLabel(task.actualMinutes)}
+            </span>
+          )}
           <span className={task.required ? 'required-label' : 'optional'}>
             {task.required ? 'Obligación' : 'Opcional'}
           </span>
           {showDate && (
-            <span className={task.date < dayKey() && !task.completedAt ? 'past-date' : ''}>
+            <span
+              className={task.date && task.date < today && !task.completedAt ? 'past-date' : ''}
+            >
               <CalendarDays size={12} />
-              {task.date === dayKey()
+              {!task.date
+                ? 'Sin fecha'
+                : task.date === today
+                  ? 'Hoy'
+                  : formatDate(task.date, { day: 'numeric', month: 'short' })}
+            </span>
+          )}
+          {task.dueDate && (
+            <span className={overdueDue ? 'overdue-due' : ''}>
+              <CalendarClock size={12} />
+              {overdueDue ? 'Vencida · ' : 'Límite: '}
+              {task.dueDate === today
                 ? 'Hoy'
-                : formatDate(task.date, { day: 'numeric', month: 'short' })}
+                : formatDate(task.dueDate, { day: 'numeric', month: 'short' })}
+            </span>
+          )}
+          {stats.total > 0 && (
+            <span className="subtask-count">
+              <ListChecks size={12} />
+              {stats.done}/{stats.total} subtareas
+            </span>
+          )}
+          {task.notes?.trim() && (
+            <span>
+              <FileText size={12} />
+              Notas
             </span>
           )}
           {task.demo && <span className="example-label">Ejemplo</span>}
         </div>
+        {stats.total > 0 && (
+          <div
+            className="subtask-progress"
+            role="progressbar"
+            aria-label={`Subtareas de ${task.title}`}
+            aria-valuenow={stats.percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <span style={{ width: `${stats.percent}%` }} />
+          </div>
+        )}
+        {hasDetails && (
+          <button
+            type="button"
+            className="task-expand"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((v) => !v)}
+          >
+            <ChevronDown size={14} className={expanded ? 'rotated' : ''} />
+            {expanded
+              ? 'Ocultar detalles'
+              : stats.total > 0
+                ? `Ver subtareas (${stats.done}/${stats.total})`
+                : 'Ver notas'}
+          </button>
+        )}
+        {expanded && (
+          <div className="task-inline-details">
+            {task.subtasks && task.subtasks.length > 0 && (
+              <ul className="subtask-inline-list">
+                {task.subtasks.map((s) => (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={s.done}
+                      className={`subtask-inline-item ${s.done ? 'is-done' : ''}`}
+                      onClick={() => toggleSubtask(task.id, s.id)}
+                    >
+                      <span className="check-box small">
+                        {s.done && <Check size={12} strokeWidth={3} />}
+                      </span>
+                      <span>{s.title}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {task.notes?.trim() && <RichNotes text={task.notes.trim()} />}
+          </div>
+        )}
       </div>
       {edit && (
         <button

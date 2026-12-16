@@ -19,8 +19,9 @@ export default defineConfig({
     { name: 'iphone-webkit', use: { ...devices['iPhone 13'], defaultBrowserType: 'webkit' } },
   ],
   webServer: {
-    command: 'npm run dev -- --port 5175',
+    command: 'npm run dev -- --port 5175 --bypass-lock',
     url: 'http://localhost:5175',
     reuseExistingServer: !process.env.CI,
+    env: { VITE_DAYFLOW_LOCAL: '1' },
   },
 })

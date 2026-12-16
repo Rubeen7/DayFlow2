@@ -3205,6 +3205,267 @@ input::placeholder {
     }
   }
 }
+/* Phase 3.1: subtasks, notes, due dates and rescheduling */
+.subtask-progress {
+  margin-top: 8px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+  max-width: 240px;
+}
+.subtask-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  border-radius: inherit;
+  transition: width 0.25s ease-out;
+}
+.overdue-due,
+.overdue-pill {
+  color: var(--rose);
+  background: var(--rose-soft);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-weight: 600;
+}
+.overdue-pill {
+  font-size: 12px;
+  align-self: center;
+}
+.task-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  min-height: 36px;
+  padding: 4px 8px 4px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.task-expand svg {
+  transition: transform 0.2s;
+}
+.task-expand svg.rotated {
+  transform: rotate(180deg);
+}
+.task-inline-details {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.subtask-inline-list,
+.subtask-edit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.subtask-inline-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 4px;
+  text-align: left;
+  font-size: 13px;
+}
+.subtask-inline-item.is-done span:last-child {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.check-box.small {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+.task-notes-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.task-notes-text a {
+  color: var(--primary);
+  text-decoration: underline;
+  word-break: break-word;
+}
+.input-with-clear {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.input-with-clear input {
+  flex: 1;
+  min-width: 0;
+}
+.subtasks-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.subtasks-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+.subtasks-header span {
+  color: var(--muted);
+}
+.subtask-add-row {
+  display: flex;
+  gap: 8px;
+}
+.subtask-add-row input {
+  flex: 1;
+  min-width: 0;
+}
+.subtask-edit-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.subtask-edit-item input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.subtask-edit-item input:not([type='checkbox']) {
+  flex: 1;
+  min-width: 0;
+}
+.subtask-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.editor-details {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+.editor-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.editor-details[open] summary {
+  margin-bottom: 12px;
+}
+.notes-preview {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+.notes-preview small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+.reschedule-card {
+  margin-bottom: 20px;
+}
+.reschedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.reschedule-item {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+.reschedule-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.reschedule-item .task-row {
+  border-bottom: 0;
+}
+.reschedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-left: 52px;
+}
+.reschedule-actions .button {
+  min-height: 44px;
+}
+.reschedule-date {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 550;
+  background: var(--surface);
+  cursor: pointer;
+}
+.reschedule-date input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.reschedule-date:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.reschedule-notice {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 720px) {
+  .reschedule-actions {
+    padding-left: 0;
+  }
+  .subtask-add-row {
+    flex-direction: column;
+  }
+  .task-expand {
+    min-height: 44px;
+  }
+  .toast {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

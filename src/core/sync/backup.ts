@@ -13,27 +13,43 @@ export function validateImport(data: unknown): asserts data is AppData {
   const validDate = (value: string) =>
     /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     new Date(`${value}T12:00:00Z`).toISOString().slice(0, 10) === value
-  for (const list of [data.tasks, data.events, data.sessions]) {
+  for (const list of [data.events, data.sessions]) {
     if (new Set(list.map((r) => r.id)).size !== list.length)
       throw new Error('La copia contiene identificadores duplicados.')
     for (const r of list)
       if (!r.id || r.id.length > 160 || !validDate(r.date))
         throw new Error('La copia contiene registros inválidos.')
   }
+  if (new Set(data.tasks.map((t) => t.id)).size !== data.tasks.length)
+    throw new Error('La copia contiene identificadores duplicados.')
   const counts = new Map<string, number>()
   for (const t of data.tasks) {
     if (
+      !t.id ||
+      t.id.length > 160 ||
       !t.title.trim() ||
       t.title.length > 140 ||
-      t.minutes < 1 ||
-      t.minutes > 720 ||
-      !Number.isInteger(t.minutes) ||
+      (t.date !== undefined && !validDate(t.date)) ||
+      (t.dueDate !== undefined && !validDate(t.dueDate)) ||
+      (t.minutes !== undefined &&
+        (t.minutes < 1 || t.minutes > 720 || !Number.isInteger(t.minutes))) ||
+      (t.actualMinutes !== undefined &&
+        (t.actualMinutes < 0 || t.actualMinutes > 1440 || !Number.isInteger(t.actualMinutes))) ||
+      (t.notes !== undefined && t.notes.length > 2000) ||
       (t.completedAt && !Number.isFinite(Date.parse(t.completedAt)))
     )
       throw new Error('Tarea inválida en la copia.')
+    if (t.subtasks !== undefined) {
+      if (t.subtasks.length > 50 || new Set(t.subtasks.map((s) => s.id)).size !== t.subtasks.length)
+        throw new Error('Subtareas inválidas en la copia.')
+      for (const s of t.subtasks)
+        if (!s.id || s.id.length > 160 || !s.title.trim() || s.title.length > 140)
+          throw new Error('Subtarea inválida en la copia.')
+    }
     if (t.demo !== undefined && typeof t.demo !== 'boolean')
       throw new Error('Marca de ejemplo inválida.')
     if (t.priority) {
+      if (!t.date) throw new Error('Una prioridad diaria necesita fecha prevista.')
       const count = (counts.get(t.date) ?? 0) + 1
       counts.set(t.date, count)
       if (count > 3) throw new Error('La copia supera tres prioridades en un día.')
