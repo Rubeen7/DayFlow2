@@ -57,8 +57,20 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
   await expect(page.locator('.weight-now')).toHaveText('71,5 kg')
   await gymButton('Fotos').click()
   await expect(page.locator('.photo-slots img')).toBeVisible()
+  await page.goto('http://localhost:4173/#mind')
+  await page.getByRole('button', { name: /^Mañana / }).click()
+  await page.getByLabel('Horas dormidas').fill('6')
+  await gymButton('Energía: Normal').click()
+  await gymButton('Guardar check-in').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: /^Mañana / })).toContainText('Registrado')
+  await page.goto('http://localhost:4173/#sleep')
+  await expect(page.locator('.sleep-hours')).toHaveText('6 h')
+  await page.goto('http://localhost:4173/#today')
+  await expect(bar).toHaveAttribute('aria-valuenow', '100')
   console.log(
-    `${name}: standalone manifest, icons, service worker, five routes offline, persisted freedom, weight and photo OK`,
+    `${name}: standalone manifest, service worker, offline routes, freedom, weight, photos, check-in and sleep OK`,
   )
   await browser.close()
 }

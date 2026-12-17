@@ -39,9 +39,8 @@ export function Trend({
         <>
           <div className="plot">
             <span>
-              {max}
-              <br />
-              {min}
+              <b>{max}</b>
+              <b>{min}</b>
             </span>
             <svg
               role="img"

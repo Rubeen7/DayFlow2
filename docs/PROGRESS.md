@@ -2,13 +2,19 @@
 
 Base `1a8cd96`. El usuario confirma el funcionamiento básico del gimnasio y la migración remota `20261217124027`. Pruebas exclusivamente en entornos aislados. Una sola escala de energía; nunca sumar XP ni crear rachas por bienestar.
 
-**5.1.** Modelo privado por registro, check-ins parciales por fecha y turno, omisión, historial y sueño independiente por despertar. Migración [fase 5/6](../supabase/migrations/20261217170000_phase56_wellness.sql) aplicada únicamente en Docker local. 4/4 pruebas específicas, TypeScript y lint correctos. En WebKit se espera la transacción antes de cerrar.
+**5.1 · `6fa2291`.** Modelo privado por registro, check-ins parciales por fecha y turno, omisión, historial y sueño independiente por despertar. Migración [fase 5/6](../supabase/migrations/20261217170000_phase56_wellness.sql) aplicada únicamente en Docker local. 4/4 pruebas específicas, TypeScript y lint correctos. En WebKit se espera la transacción antes de cerrar.
 
-**5.2.** Mente ligera, revisiones y conversión explícita a actividad opcional sin copiar la preocupación. Diario buscable que edita la misma reflexión nocturna. 2/2 pruebas específicas.
+**5.2 · `9f44655`.** Mente ligera, revisiones y conversión explícita a actividad opcional sin copiar la preocupación. Diario buscable que edita la misma reflexión nocturna. 2/2 pruebas específicas.
 
-**5.3.** Siete frases y dos textos iniciales editables. Bajas persistentes de frases base, favoritas, fijación y rotación. Mi día consume un selector independiente para reutilización futura. 2/2 pruebas específicas.
+**5.3 · `82b8b9c`.** Siete frases y dos textos iniciales editables. Bajas persistentes de frases base, favoritas, fijación y rotación. Mi día consume un selector independiente para reutilización futura. 2/2 pruebas específicas.
 
-**6.1.** Sueño manual por fecha de despertar, energía de los dos turnos, historial, gráfica y [orientación local de siesta](WELLNESS.md). 4/4 pruebas específicas.
+**6.1 · `ca358e4`.** Sueño manual por fecha de despertar, energía de los dos turnos, historial, gráfica y [orientación local de siesta](WELLNESS.md). 4/4 pruebas específicas.
+
+**6.2.** Seis indicadores, periodos de 7/30/90 días e historial completo, recordatorios en Mi día y horarios configurables. Los borradores abiertos a medianoche conservan su fecha. La hidratación privada no reescribe tareas sin cambios.
+
+**[Validación local](VERIFICATION.md):** 128/128 Playwright, Supabase local con dos sesiones en ambos motores, PWA offline, revisión visual, build, lint y formato. [Modelo y límites](WELLNESS.md).
+
+**Despliegue pendiente:** revisar y aplicar solo la [migración de fases 5 y 6](../supabase/migrations/20261217170000_phase56_wellness.sql) antes de usar este cliente con Supabase alojado. Verificar en remoto y en iPhone físico. No se ha iniciado la fase 7. Las notificaciones de fondo quedan para la fase 11.
 
 # Fase 4 · Gimnasio
 
@@ -24,7 +30,7 @@ Base `92a3ea1`. Verificación exclusivamente local. No se ha tocado el proyecto 
 
 **[Validación local](VERIFICATION.md):** 108/108 pruebas Playwright, build, lint, formato y PWA offline. Corregidas la inicialización de datos locales y la compatibilidad de las copias anteriores.
 
-**Pendiente de despliegue:** [revisar y aplicar solo el SQL de fase 4](SUPABASE_REMOTE.md) antes de usar este cliente con la cuenta real. Comprobar rutinas y recurrencias en remoto e iPhone físico (Safari, cámara y galería). Sin iniciar fase 5.
+**Actualización:** migración de gimnasio y uso básico confirmados por el usuario. No repetir el SQL de fase 4.
 
 ## Progreso de fase 3.6 · libertad y carga pendiente
 

@@ -2,20 +2,20 @@ export const modules = [
   {
     id: 'mind',
     title: 'Mente',
-    subtitle: 'Un espacio para escucharte',
+    subtitle: 'Check-ins, diario y Mi porqué',
     tone: 'rose',
     icon: 'heart',
     description:
-      'Check-in emocional, descarga mental, visión y antivisión, reflexión semanal y calendario emocional. Siempre independiente de tu productividad.',
+      'Mente ligera, diario, visión y antivisión. Siempre independiente de tu productividad.',
   },
   {
     id: 'sleep',
     title: 'Sueño y recuperación',
-    subtitle: 'Descansar también es avanzar',
+    subtitle: 'Sueño manual, siesta y tendencias',
     tone: 'indigo',
     icon: 'moon',
     description:
-      'Horas de sueño introducidas manualmente, tendencias y orientación de siestas según cansancio, energía y horario habitual. Sin integración con Apple Health ni Apple Watch.',
+      'Horas de sueño introducidas manualmente, tendencias y orientación de siestas según energía y horario habitual.',
   },
   {
     id: 'goals',

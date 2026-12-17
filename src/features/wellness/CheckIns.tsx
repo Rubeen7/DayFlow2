@@ -62,8 +62,12 @@ function Scale({
       </div>
       {name !== 'mood' && (
         <small>
-          <span>{name === 'energy' ? labels[0] : 'Muy bajo'}</span>
-          <span>{name === 'energy' ? labels[4] : 'Muy alto'}</span>
+          <span>
+            {name === 'energy' ? labels[0] : name === 'sadness' ? 'Muy baja' : 'Muy bajo'}
+          </span>
+          <span>
+            {name === 'energy' ? labels[4] : name === 'sadness' ? 'Muy alta' : 'Muy alto'}
+          </span>
         </small>
       )}
     </fieldset>
@@ -93,15 +97,18 @@ export function CheckEditor({
   period,
   date,
   close,
+  afterMorning,
 }: {
   period: Period
   date: string
   close: () => void
+  afterMorning?: () => void
 }) {
   const { data, setData, notify, whenSaved } = useStore()
   const existing = lookup(data, period, date)
   const sleep = lookup(data, 'sleep', date)
   const [answers, set] = useState<Partial<Record<Answer, number>>>({})
+  const [reflectionText, write] = useState<string>()
   const [remove, ask] = useState(false)
   const morning = period === 'morning'
   const fields: Answer[] = morning ? ['energy'] : ['mood', 'energy', 'stress', 'sadness']
@@ -111,7 +118,11 @@ export function CheckEditor({
     if (saving) return
     busy(true)
     setData((d) => updatePersonal(d, ...changes))
-    if (await whenSaved()) notify('Registro actualizado')
+    if (await whenSaved()) {
+      notify('Registro actualizado')
+      if (changes.some((c) => typeof c !== 'string' && c.kind === 'morning' && !c.skipped))
+        afterMorning?.()
+    }
     close()
   }
   return (
@@ -122,7 +133,7 @@ export function CheckEditor({
           e.preventDefault()
           const form = new FormData(e.currentTarget)
           const hours = form.get('hours')
-          const reflection = String(form.get('reflection') ?? '').trim()
+          const reflection = (reflectionText ?? existing?.reflection ?? '').trim()
           const values = Object.fromEntries(
             fields.flatMap((k) => {
               const n = k in answers ? answers[k] : existing?.[k]
@@ -132,7 +143,12 @@ export function CheckEditor({
           const changes: Personal[] = []
           if (hours !== null && hours !== '')
             changes.push({ kind: 'sleep', id: 'sleep:' + date, date, hours: Number(hours) })
-          if (!changes.length && !reflection && !Object.keys(values).length) {
+          if (
+            (!existing || existing.skipped) &&
+            !changes.length &&
+            !reflection &&
+            !Object.keys(values).length
+          ) {
             close()
             return
           }
@@ -161,7 +177,8 @@ export function CheckEditor({
               rows={3}
               maxLength={10000}
               name="reflection"
-              defaultValue={existing?.reflection}
+              value={reflectionText ?? existing?.reflection ?? ''}
+              onChange={(e) => write(e.target.value)}
               placeholder="¿Qué te gustaría recordar?"
             />
           </label>

@@ -238,6 +238,59 @@ try {
     })
     assert.equal(created.data?.status, 'ok')
   }
+  const sampleDate = '2025-01-03'
+  const personal = (id, content) =>
+    a.rpc('df_apply_change', {
+      ...command,
+      kind: 'wellness',
+      record_id: id,
+      operation_id: randomUUID(),
+      content,
+    })
+  for (const [id, body] of [
+    ['vision', { kind: 'vision', text: 'Fixture' }],
+    ['avoid', { kind: 'avoid', text: '' }],
+    ['quote:base-0', { kind: 'quote', favorite: false, hidden: true, text: '' }],
+    ['rotation', { kind: 'rotation', daily: true }],
+    [
+      'reminders',
+      { kind: 'reminders', morning: '10:15', night: '23:00', morningOn: true, nightOn: true },
+    ],
+    ['journal:demo', { kind: 'journal', date: sampleDate, text: 'Fixture' }],
+    [
+      'concern:demo',
+      { kind: 'concern', date: sampleDate, text: 'Fixture', resolved: false, review: sampleDate },
+    ],
+    ['night:' + sampleDate, { kind: 'night', date: sampleDate, skipped: true }],
+  ]) {
+    const result = await personal(id, body)
+    assert.equal(result.data?.status, 'ok', 'wellness fixture ' + body.kind)
+  }
+  for (const bad of [
+    { energy: 0 },
+    { energy: null },
+    { energy: 6 },
+    { mood: 2 },
+    { skipped: true, energy: 1 },
+    { date: '2025-02-29' },
+  ]) {
+    const result = await personal('morning:' + sampleDate, {
+      kind: 'morning',
+      date: sampleDate,
+      ...bad,
+    })
+    assert.equal(result.error?.code, '23514')
+  }
+  assert.ok((await client().from('df_wellness').select('id')).error)
+  assert.equal((await b.from('df_wellness').select('id')).data.length, 0)
+  assert.ok((await a.from('df_wellness').delete().eq('id', 'vision')).error)
+  assert.ok(
+    (
+      await b
+        .from('df_wellness')
+        .insert({ id: 'avoid', owner_id: users[0].id, body: { kind: 'avoid', text: '' } })
+    ).error,
+  )
   const appEnv = {
     ...process.env,
     DAYFLOW_TEST: '1',
@@ -687,6 +740,65 @@ try {
       'REAL LOCAL ' +
         name +
         ': legacy routines intact, gym edits, weight, offline photo, private replacement, removal and workout undo OK',
+    )
+    const wake = name === 'chromium' ? '2026-03-29' : '2026-10-25'
+    const openMind = async (p) => {
+      await nav(p).getByRole('button', { name: 'Más', exact: true }).click()
+      await p.getByRole('button', { name: /^Mente / }).click()
+      await p.getByLabel('Fecha del check-in').fill(wake)
+    }
+    const morning = (p) => p.getByRole('button', { name: /^Mañana / })
+    await openMind(p1)
+    await openMind(p2)
+    await ctx1.setOffline(true)
+    await ctx2.setOffline(true)
+    for (const p of [p1, p2]) {
+      await morning(p).click()
+      await btn(p, p === p1 ? 'Energía: Normal' : 'Energía: Con energía').click()
+      if (p === p1) await p.getByLabel('Horas dormidas').fill('7.5')
+      await btn(p, 'Guardar check-in').click()
+      await expect(p.getByRole('dialog')).toHaveCount(0)
+    }
+    for (const p of [p1, p2]) {
+      await p.getByRole('button', { name: /^Noche / }).click()
+      await btn(p, 'Tristeza: 2').click()
+      await btn(p, 'Guardar check-in').click()
+      await expect(p.getByRole('dialog')).toHaveCount(0)
+    }
+    await p1.reload()
+    await p1.getByLabel('Fecha del check-in').fill(wake)
+    await expect(morning(p1)).toContainText('Registrado')
+    await ctx1.setOffline(false)
+    await sync(p1)
+    await ctx2.setOffline(false)
+    await nav(p2).getByRole('button', { name: 'Más', exact: true }).click()
+    await btn(p2, 'Sincronizar ahora').click()
+    await expect(p2.getByRole('heading', { name: 'Conflicto · Bienestar' })).toBeVisible()
+    await btn(p2, 'Usar versión remota').click()
+    await sync(p2)
+    const daily = await a
+      .from('df_wellness')
+      .select('id')
+      .like('id', '%:' + wake)
+      .eq('deleted', false)
+    assert.equal(daily.data.length, 3)
+    await openMind(p2)
+    await morning(p2).click()
+    await expect(btn(p2, 'Energía: Normal')).toHaveAttribute('aria-pressed', 'true')
+    await expect(p2.getByLabel('Horas dormidas')).toHaveCount(0)
+    await btn(p2, 'Eliminar check-in').click()
+    await btn(p2, 'Confirmar eliminación').click()
+    await expect(p2.getByRole('dialog')).toHaveCount(0)
+    await sync(p2)
+    await sync(p1)
+    await openMind(p1)
+    await expect(morning(p1)).not.toContainText('Registrado')
+    await sync(p1)
+    assert.equal((await b.from('df_wellness').select('id')).data.length, 0)
+    console.log(
+      'REAL LOCAL ' +
+        name +
+        ': wellness RLS, validation, offline checks, sleep, conflict, uniqueness and deletion OK',
     )
     await p1.reload()
     await expect(p1.getByRole('heading', { name: 'Datos y sincronización' })).toBeVisible()

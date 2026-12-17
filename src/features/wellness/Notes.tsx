@@ -119,7 +119,15 @@ function Editor({ initial, close }: { initial: Note; close: () => void }) {
                 <div>
                   <label>
                     Revisar el día (opcional)
-                    <input type="date" value={review} onChange={(e) => change(e.target.value)} />
+                    <input
+                      type="date"
+                      min="0001-01-01"
+                      max="9999-12-31"
+                      value={review}
+                      onChange={(e) => {
+                        if (e.target.validity.valid) change(e.target.value)
+                      }}
+                    />
                   </label>
                   <div className="well-actions">
                     <button className="text-button" onClick={() => change(addDays(dayKey(), 1))}>

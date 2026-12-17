@@ -74,7 +74,14 @@ Sin bandeja independiente: se reutilizan las tareas sin fecha.
 - [x] Rutinas versionadas, registro reversible, integración en Mi día y Agenda.
 - [x] Calendario mensual, rachas por sesión prevista, historial semanal y mensual.
 - [x] Peso con gráfica y correcciones; fotos mensuales privadas y comparación.
-- [ ] Aplicación y verificación remotas del SQL incremental y comprobación en iPhone físico.
+- [x] SQL aplicado y funcionamiento básico verificado por el usuario.
+
+## Fases 5 y 6 — Mente y descanso
+
+- [x] Check-ins por turno, energía unificada, diario privado y Mente ligera.
+- [x] Mi porqué, visión, antivisión y selector de frase en Mi día.
+- [x] Sueño manual, recomendaciones locales, análisis conjunto y recordatorios dentro de la aplicación.
+- [ ] SQL en remoto y comprobación en iPhone físico.
 
 ## Siguiente fase funcional — organización y autonomía
 
@@ -87,9 +94,7 @@ Sin bandeja independiente: se reutilizan las tareas sin fecha.
 ## Fase posterior — bienestar privado y experiencia iOS
 
 - Ver requisitos detallados en [docs/FUTURE.md](FUTURE.md).
-- Mente y Mi porqué: visión/antivisión y reflexión personal sin prometer efectos terapéuticos.
-- Check-in matutino (10:15, sueño manual, cansancio, energía) y nocturno (23:00, emoción, estrés, tristeza, cansancio, energía), horarios configurables y notificaciones pendientes, sin penalizaciones.
-- Análisis conjunto histórico de sueño y bienestar sin diagnóstico, inferencia causal automática ni puntuación global; recomendación orientativa de siestas.
+- [Fase 11: infraestructura de recordatorios](WELLNESS.md#recordatorios-y-fase-11), sin textos sensibles.
 - Capa nativa iOS (decisión Capacitor/React Native), widgets WidgetKit/App Groups, pruebas en iPhone físico y VoiceOver, firma Apple, TestFlight y App Store. Quedan fuera de requisitos Google Calendar, Apple Health y Apple Watch.
 
 No hay fechas prometidas: cerrar cada fase con verificación de los flujos completos y sin eliminar lo anterior.

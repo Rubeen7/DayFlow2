@@ -256,6 +256,9 @@
   --tint: var(--indigo-soft);
   --ink: var(--indigo);
 }
+:root:not([data-theme='dark']) .sleep {
+  --ink: #535c9d;
+}
 .sleep-hours {
   font: 700 clamp(25px, 4vw, 36px) var(--font-display);
   letter-spacing: -0.04em;
@@ -330,4 +333,103 @@
   display: grid;
   gap: 12px;
   margin-bottom: 0;
+}
+.well .page-intro,
+.day-side,
+.check-prompt,
+.well-selector,
+.indicator-list,
+.day-values div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.well .page-intro,
+.day-values div,
+.well-selector {
+  justify-content: space-between;
+}
+.well .page-intro h1 {
+  overflow-wrap: anywhere;
+}
+.well .page-intro .icon-button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.check-prompt {
+  border-radius: 14px;
+  min-height: 44px;
+  background: var(--rose-soft);
+  color: var(--rose);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  padding: 0 12px;
+}
+.well-selector input {
+  flex: 1;
+}
+.indicator-list {
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.indicator-list button {
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+}
+.indicator-list [aria-pressed='true'] {
+  background: var(--violet-soft);
+  color: var(--primary);
+  border-color: currentColor;
+}
+.day-values {
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+.day-values div {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.day-values dd {
+  font-weight: 600;
+  text-align: right;
+  margin: 0;
+}
+.day-values dt {
+  color: var(--muted);
+}
+.insights .well-chart:nth-of-type(even) .plot {
+  color: var(--rose);
+}
+.insights .plot svg {
+  cursor: crosshair;
+}
+@media (max-width: 720px) {
+  .day-side:has(.check-prompt) .day-summary {
+    display: none;
+  }
+  .well .page-intro h1 {
+    font-size: 25px;
+  }
+  .well .well-nav button {
+    min-width: 0;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .well .well-nav {
+    align-items: stretch;
+  }
+  .daily-phrase.compact p {
+    font-size: 15px;
+  }
+}
+@media (max-width: 370px) {
+  .well-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  }
 }

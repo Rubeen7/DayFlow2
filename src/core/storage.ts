@@ -164,13 +164,13 @@ export function isAppData(v: unknown): v is AppData {
         finite(v.focus.total)))
   )
 }
-export function loadData(): { data: AppData; error: string | null } {
+export function loadData(): { data: AppData; error: string | null; raw?: string } {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return { data: makeInitialData(), error: null }
     const parsed: unknown = JSON.parse(raw)
     if (!isAppData(parsed)) throw new Error('schema')
-    return { data: parsed, error: null }
+    return { data: parsed, error: null, raw }
   } catch {
     return {
       data: makeInitialData(false),
@@ -179,9 +179,14 @@ export function loadData(): { data: AppData; error: string | null } {
     }
   }
 }
-export function saveData(data: AppData) {
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({ ...data, wellness: undefined, weights: undefined, photos: undefined }),
-  )
+export function saveData(data: AppData, previous?: string) {
+  const raw = JSON.stringify({
+    ...data,
+    wellness: undefined,
+    weights: undefined,
+    photos: undefined,
+  })
+  // Hidratar o editar IndexedDB privado no debe sobrescribir las tareas de otra pestaña.
+  if (raw !== previous) localStorage.setItem(STORAGE_KEY, raw)
+  return raw
 }

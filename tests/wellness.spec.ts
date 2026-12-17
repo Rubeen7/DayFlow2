@@ -1,4 +1,5 @@
 import { napAdvice } from '../src/core/recovery'
+import AxeBuilder from '@axe-core/playwright'
 import { test, expect, type Page } from '@playwright/test'
 import { makeInitialData, earnedXp } from '../src/core/model'
 import { updatePersonal, validWellness } from '../src/core/wellness'
@@ -94,7 +95,9 @@ test('mente ligera y diario: revisar, convertir explícitamente y compartir una 
   await btn(page, 'Nueva entrada').click()
   await page.getByLabel('Tu reflexión').fill('Nota de prueba')
   await btn(page, 'Guardar texto').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByLabel('Buscar textos').fill('nocturno')
+  await expect(page.getByLabel('Buscar textos')).toHaveValue('nocturno')
   await expect(page.locator('.well-row')).toHaveCount(1)
   await page.locator('.well-row').click()
   await btn(page, 'Eliminar texto').click()
@@ -191,4 +194,122 @@ test('sueño manual: despertar, edición y orientación compartida con la mañan
   await btn(page, 'Guardar horario').click()
   await expect(page.locator('.nap-advice')).toContainText('reservar')
   await expect(page.locator('.well-row').first()).toContainText('Cansado')
+})
+test('recordatorios: configuración, cambio de fecha, omisión y aviso no invasivo', async ({
+  page,
+}) => {
+  await start(page, 'today')
+  const bar = page.getByRole('progressbar', { name: 'Obligaciones completadas' })
+  const before = await bar.getAttribute('aria-valuenow')
+  await btn(page, 'Abrir check-in de mañana').click()
+  await page.getByLabel('Horas dormidas').fill('6')
+  await btn(page, 'Energía: Normal').click()
+  await btn(page, 'Guardar check-in').click()
+  await expect(page.getByRole('dialog', { name: 'Descanso de hoy' })).toBeVisible()
+  await btn(page, 'Cerrar').click()
+  await expect(bar).toHaveAttribute('aria-valuenow', before!)
+  await page.goto('/#mind')
+  await btn(page, 'Recordatorios de check-in').click()
+  await expect(page.getByLabel('Hora de mañana')).toHaveValue('10:15')
+  await expect(page.getByLabel('Hora de noche')).toHaveValue('23:00')
+  await page.getByLabel('Hora de noche').fill('22:15')
+  await page.getByLabel('Recordar por la mañana').uncheck()
+  await btn(page, 'Guardar recordatorios').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.clock.setFixedTime(new Date('2026-03-29T20:20:00Z'))
+  await page.goto('/#today')
+  await page.reload()
+  await btn(page, 'Abrir check-in de noche').click()
+  await btn(page, 'Omitir este registro').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('.check-prompt')).toHaveCount(0)
+  await page.clock.setFixedTime(new Date('2026-03-30T09:10:00Z'))
+  await page.reload()
+  await expect(bar).toBeVisible()
+  await expect(page.locator('.check-prompt')).toHaveCount(0)
+})
+test('análisis: intervalos, huecos, consulta y accesibilidad móvil', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 720 })
+  await start(page)
+  for (const d of ['2026-03-27', date]) {
+    await page.getByLabel('Fecha del check-in').fill(d)
+    await morning(page).click()
+    await page.getByLabel('Horas dormidas').fill('6.5')
+    await btn(page, 'Energía: Normal').click()
+    await btn(page, 'Guardar check-in').click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+  await btn(page, 'Análisis').click()
+  for (const n of [30, 90, 0, 7]) await page.getByLabel('Periodo').selectOption(String(n))
+  await btn(page, 'Estrés').click()
+  await expect(page.locator('.day-values')).toContainText('6,5 h')
+  const line = page.locator('.plot svg').first().locator('path[stroke-width="2"]')
+  expect(await line.getAttribute('d')).not.toContain('L')
+  await btn(page, 'Fecha anterior').click()
+  await expect(page.locator('.day-values dd')).toHaveText(Array(4).fill('Sin registro'))
+  await btn(page, 'Fecha anterior').click()
+  await expect(page.locator('.day-values')).toContainText('Normal')
+  for (const theme of ['dark', 'light'] as const) {
+    await page.emulateMedia({ colorScheme: theme })
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    await page.evaluate(async () => {
+      await Promise.allSettled(document.getAnimations().map((a) => a.finished))
+    })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    ).toBeTruthy()
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+    expect(axe.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([])
+  }
+})
+test('copias privadas: restauración, propietario y borrado de la última respuesta', async ({
+  page,
+}) => {
+  await start(page)
+  await night(page).click()
+  await btn(page, 'Tristeza: 4').click()
+  await btn(page, 'Guardar check-in').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const checks = await page.evaluate(async () => {
+    const path = '/src/core/sync/backup.ts'
+    const { prepareImport, exportBackup } = await import(path)
+    const local = '/src/core/sync/privateFiles.ts'
+    const { readGuest } = await import(local)
+    const raw = JSON.parse(localStorage.getItem('dayflow.local.v1')!)
+    const data = { ...raw, ...(await readGuest()) }
+    const copy = await exportBackup(data, 'fixture-a')
+    const restored = await prepareImport(copy, 'fixture-a')
+    let blocked = false
+    try {
+      await prepareImport(copy, 'fixture-b')
+    } catch {
+      blocked = true
+    }
+    return [!('wellness' in raw), restored.data.wellness?.[0]?.sadness === 4, blocked]
+  })
+  expect(checks).toEqual([true, true, true])
+  await night(page).click()
+  await btn(page, 'Tristeza: 4').click()
+  await btn(page, 'Guardar check-in').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.reload()
+  await night(page).click()
+  await expect(page.locator('dialog [aria-pressed=true]')).toHaveCount(0)
+})
+test('el check-in abierto al pasar medianoche conserva su fecha y su borrador', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-03-29T21:59:30Z') })
+  await page.goto('/#today')
+  await btn(page, 'Abrir check-in de noche').click()
+  await btn(page, 'Energía: Normal').click()
+  await page.clock.fastForward(65000)
+  await expect(page.locator('.today-date time')).toHaveAttribute('datetime', '2026-03-30')
+  await expect(btn(page, 'Energía: Normal')).toHaveAttribute('aria-pressed', 'true')
+  await btn(page, 'Guardar check-in').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.goto('/#mind')
+  await expect(night(page)).not.toContainText('Registrado')
+  await page.getByLabel('Fecha del check-in').fill(date)
+  await expect(night(page)).toContainText('Registrado')
 })

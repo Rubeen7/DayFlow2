@@ -29,6 +29,7 @@ function useStoreState() {
   const repo = useAccount()?.repo
   const [initial] = useState(() => (repo ? { data: repo.data, error: null } : loadData()))
   const [data, updateData] = useState(initial.data)
+  const lastPublic = useRef('raw' in initial ? initial.raw : undefined)
   const [privateReady, ready] = useState(!!repo)
   const [storageError, setStorageError] = useState(initial.error)
   const latest = useRef(data),
@@ -120,7 +121,7 @@ function useStoreState() {
     if (!privateReady || blocked || repo || failed.current) return
     // Persistence is an external system; report failures rather than silently losing changes.
     try {
-      saveData(data)
+      lastPublic.current = saveData(data, lastPublic.current)
       // eslint-disable-next-line react/set-state-in-effect
       setStorageError(null)
     } catch {

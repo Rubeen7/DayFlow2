@@ -168,6 +168,19 @@ export class AccountRepository {
           if (result.status === 'conflict') {
             if (result.record && result.record.owner_id !== s.owner) throw new Error('owner')
             const row = result.record
+            // Dos dispositivos pueden confirmar la misma respuesta sin conexión.
+            // Solo consumir la operación si la siguiente conserva su versión base.
+            if (
+              op.kind === 'wellness' &&
+              row?.id === op.recordId &&
+              row.version === op.base + 1 &&
+              row.deleted === op.deleted &&
+              same(row.body, op.body)
+            ) {
+              s.rows[key] = row
+              s.outbox = s.outbox.filter((o) => o.id !== op.id)
+              return
+            }
             if (
               row &&
               op.kind === 'tasks' &&

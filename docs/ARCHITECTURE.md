@@ -56,7 +56,7 @@ public/                   Identidad e iconos PWA/iOS
 docs/                     Arquitectura, diseño, hoja de ruta, requisitos futuros y guías
 ```
 
-El registro `features/more/modules.ts` es el punto de entrada de Mente, Sueño, Objetivos, Hábitos, Estudios y Proyectos. Sus fichas explican su alcance sin simular datos. Se crearán carpetas de dominio cuando haya funcionalidad, evitando directorios vacíos y abstracciones anticipadas.
+El registro `features/more/modules.ts` es el punto de entrada de Mente, Sueño, Objetivos, Hábitos, Estudios y Proyectos. Mente y Sueño son rutas bajo Más; el resto conserva fichas informativas.
 
 ## Continuidad en fase 2
 
@@ -82,7 +82,7 @@ Fechas civiles de planificación (Madrid desde 3.3), instantes de completado ISO
 - **Copias verificadas (`dayflow-backup-v2`):** exportación con resumen SHA-256 e importación validada que preserva primero el archivo original en el store `backups` de IndexedDB antes de analizar o confirmar cambios.
 - **Cola offline idempotente:** `AccountRepository` guarda estado, `outbox` y conflictos en IndexedDB (`dayflow.accounts.v2`) en transacciones atómicas y protege la edición multi-pestaña mediante `navigator.locks`. Las escrituras remotas pasan por `public.df_apply_change` (`dayflow_private.apply_change`), que deriva el propietario de `auth.uid()`, valida cuerpo/prioridades, aplica CAS por versión y guarda recibos por `operation_id`.
 - **Conflictos explícitos:** las divergencias de versión devuelven `status: 'conflict'` y exigen elección manual en **Datos y sincronización**.
-- **Alcance estricto:** el calendario es exclusivamente interno (sin Google Calendar) y el futuro módulo de sueño será manual (sin Apple Health ni Apple Watch). La guía de despliegue remoto está en [SUPABASE_REMOTE.md](SUPABASE_REMOTE.md).
+- **Alcance estricto:** el calendario es exclusivamente interno (sin Google Calendar) y el registro de sueño es manual (sin Apple Health ni Apple Watch). La guía de despliegue remoto está en [SUPABASE_REMOTE.md](SUPABASE_REMOTE.md).
 
 ## Fase 3.1 — contrato de tarea
 
@@ -124,7 +124,9 @@ Mi día calcula la libertad en cada renderizado con las obligaciones previstas p
 
 Sin analítica, trackers ni recopilación prematura de datos de salud. Las variables del frontend (`VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`) usan únicamente claves publicables; nunca se exponen claves `secret` ni `service_role`. El cliente no cifra el almacenamiento local ni las copias JSON: no afirmar cifrado de extremo a extremo.
 
-Mente y sueño siguen pendientes según [FUTURE.md](FUTURE.md).
+## Fases 5 y 6 — bienestar privado
+
+[Modelo, privacidad y reglas](WELLNESS.md). Los datos sensibles de Mente y Sueño se almacenan en IndexedDB, separados por propietario. El codec incorpora `wellness` al protocolo de sincronización por registro y al formato de copia existente. Las escalas no se combinan con XP o libertad.
 
 ## Fase 4 — gimnasio
 
@@ -146,4 +148,4 @@ Mente y sueño siguen pendientes según [FUTURE.md](FUTURE.md).
 
 El service worker se genera en producción, no en desarrollo. Tras una primera visita online y caché completada, el shell y las fuentes funcionan offline. HTTPS (o `localhost`) es obligatorio para service workers, `crypto.subtle` y `navigator.locks`; una IP LAN con HTTP solo permite comprobar la interfaz local básica. iOS puede suspender pestañas, eliminar almacenamiento bajo presión y no garantiza alarmas web en segundo plano.
 
-Web Push en iOS requiere una app añadida a la pantalla de inicio, versión compatible y permisos, además de servidor de notificaciones. No se implementan push, widgets ni módulos de bienestar en esta fase.
+Web Push en iOS requiere una app añadida a la pantalla de inicio, versión compatible y permisos, además de servidor de notificaciones. No se implementan push ni widgets en esta fase.

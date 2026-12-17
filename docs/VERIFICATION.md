@@ -1,5 +1,16 @@
 # Verificación de DayFlow
 
+## Fases 5 y 6 · Mente y descanso · 17 de diciembre de 2026
+
+Resultado final: **128/128** en 2,5 minutos, 64 Chromium y 64 WebKit con iPhone 13 emulado. Veinte comprobaciones nuevas. Build, lint y formato correctos; persiste el aviso no bloqueante de Vite sobre el tamaño del paquete principal.
+
+- [Pruebas de bienestar](../tests/wellness.spec.ts): escala de energía común, respuestas ausentes, omisión, edición y cambio de fecha, conversión explícita a tarea, diario sin duplicados, frases y visión, sueño, siesta, recordatorios y análisis de datos discontinuos. Se prueban también la compatibilidad con el codec, la restauración de copias privadas, el aislamiento de cuentas y la independencia de XP y libertad.
+- Primera pasada completa: 123/124. En WebKit la prueba de búsqueda intentaba escribir antes de cerrar el diálogo y confirmar IndexedDB. Ahora espera el cierre y verifica el valor buscado. En la siguiente pasada, 125/126: al recargar durante una actualización externa de tareas, la hidratación privada podía volver a escribir una versión antigua del espacio local. Se evitó reescribir datos públicos sin cambios. Se añadió una prueba de borrador de check-in abierto al cruzar la medianoche de Madrid.
+- `npm run test:supabase`: Docker local, cuentas desechables, dos sesiones independientes por motor, con la migración incremental aplicada solo en local. Chromium y WebKit superaron RLS, rechazo de registros malformados y de acceso anónimo o cruzado, alta offline y recarga, sueño y check-ins por turno, convergencia de respuestas iguales, conflicto explícito cuando difieren, ausencia de duplicados y eliminación sincronizada. Se mantuvieron las comprobaciones de fases anteriores. Solo datos sintéticos.
+- Revisión visual puntual y Axe: móvil WebKit en claro a 375 px (también análisis a 320 px), Chromium de escritorio en oscuro a 1250 px. Corregido el contraste de la pestaña activa de Sueño; al repetir, sin desbordamientos ni infracciones detectadas en Mente, check-in nocturno, Mi porqué, Análisis y Sueño. La comprobación de cambio de tema espera a que terminen las transiciones antes de medir contraste.
+- PWA de producción aislada con service worker activo en los dos motores: al desconectar, crear el registro de mañana, recargar, comprobar las horas en Sueño y volver a Mi día sin alterar la barra de libertad. Siguen funcionando las rutas, tareas, peso y fotos.
+- Sin pruebas en el proyecto alojado ni en iPhone físico. No se implementan push, widgets o integraciones con dispositivos. Límites y fuentes en [WELLNESS.md](WELLNESS.md).
+
 ## Fase 4 · Gimnasio · 17 de diciembre de 2026
 
 - Resultado final: `npm test` **108/108** en 2,1 min (54 Chromium y 54 WebKit con iPhone 13 emulado). Compilación, lint y formato correctos. Vite mantiene el aviso no bloqueante de un paquete de más de 500 kB.
@@ -125,4 +136,4 @@ node scripts/visual-check.mjs
 
 ## Lo que estas pruebas no garantizan
 
-Estas pruebas locales no certifican el proyecto alojado. Tampoco se ha probado en iPhone físico, instalado mediante Safari real ni auditado manualmente con VoiceOver. WebKit emulado no equivale a iOS. No se verifican notificaciones de fondo, widgets iOS, Mente ni sueño. El almacenamiento local no está cifrado. Axe no certifica por sí solo accesibilidad completa.
+Estas pruebas locales no certifican el proyecto alojado. Tampoco se ha probado en iPhone físico, instalado mediante Safari real ni auditado manualmente con VoiceOver. WebKit emulado no equivale a iOS. No se verifican notificaciones de fondo ni widgets iOS. El almacenamiento local no está cifrado. Axe no certifica por sí solo accesibilidad completa.

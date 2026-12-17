@@ -8,7 +8,7 @@ Este documento recoge las funcionalidades acordadas para fases posteriores a la 
 - **Sin integración con Google Calendar.**
 - **Sin integración con Apple Health** ni Apple Watch.
 - El descanso no se gana ni se pierde; ningún registro de bienestar ni inactividad genera penalizaciones.
-- Ánimo, estrés, tristeza, cansancio, energía, sueño, peso y fotografías permanecen separados de XP y productividad.
+- Ánimo, estrés, tristeza, energía, sueño, peso y fotografías permanecen separados de XP y productividad.
 
 ## Gimnasio y evolución física · implementado en fase 4
 
@@ -17,15 +17,17 @@ Este documento recoge las funcionalidades acordadas para fases posteriores a la 
 - Registro semanal de peso.
 - Fotografías mensuales privadas almacenadas de forma segura (bucket privado `dayflow-private` en Supabase Storage, con copia independiente y borrado verificable; nunca en `localStorage`).
 
-## Bienestar, Mente y Sueño
+## Bienestar, Mente y Sueño · fases 5 y 6
+
+[Implementación y límites](WELLNESS.md). Energía y cansancio son un único indicador.
 
 - **Mente y Mi porqué:** espacio de reflexión personal, visión/antivisión y registro de preocupaciones orientadas a acciones, sin prometer efectos terapéuticos.
-- **Check-in matutino (10:15, horario configurable):** sueño introducido manualmente, cansancio y energía.
-- **Check-in nocturno (23:00, horario configurable):** estado emocional, estrés, tristeza, cansancio y energía.
+- **Check-in matutino (10:15, horario configurable):** sueño introducido manualmente, energía.
+- **Check-in nocturno (23:00, horario configurable):** estado emocional, estrés, tristeza, energía.
 - Registros separados, rápidos y opcionales para ambos check-ins, sin penalizaciones por omitirlos.
-- **Notificaciones:** avisos pendientes para ambos registros horarios (10:15 y 23:00); no prometer alarmas ni ejecución en segundo plano hasta disponer de soporte fiable.
-- **Análisis conjunto de bienestar:** comparaciones históricas de sueño, cansancio, energía, estrés, tristeza y ánimo, sin diagnóstico médico, sin inferencia causal automática y sin puntuación global de bienestar.
-- **Siestas:** recomendación orientativa (no médica) según cansancio, energía y horario habitual, dando prioridad al descanso nocturno.
+- **Notificaciones:** avisos internos disponibles y push pendiente para ambos registros horarios (10:15 y 23:00); no prometer alarmas ni ejecución en segundo plano hasta disponer de soporte fiable.
+- **Análisis conjunto de bienestar:** comparaciones históricas de sueño, energía, estrés, tristeza y ánimo, sin diagnóstico médico, sin inferencia causal automática y sin puntuación global de bienestar.
+- **Siestas:** recomendación orientativa (no médica) según energía y horario habitual, dando prioridad al descanso nocturno.
 
 ## Plataforma y organización
 

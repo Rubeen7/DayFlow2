@@ -1,6 +1,8 @@
 import { Notes } from './Notes'
 import { useState } from 'react'
-import { ArrowLeft, Heart, CloudSun, BookOpen, Compass } from 'lucide-react'
+import { ArrowLeft, Heart, CloudSun, BookOpen, Compass, ChartSpline } from 'lucide-react'
+import { Insights } from './Insights'
+import { Reminders } from './Reminders'
 import { Purpose } from './Purpose'
 import { CheckIns } from './CheckIns'
 
@@ -16,6 +18,7 @@ export function Mind() {
         <h1>
           Mente<span>.</span>
         </h1>
+        <Reminders />
       </header>
       <nav className="well-nav" aria-label="Mente">
         {(
@@ -24,6 +27,7 @@ export function Mind() {
             ['Ligera', CloudSun],
             ['Diario', BookOpen],
             ['Mi porqué', Compass],
+            ['Análisis', ChartSpline],
           ] as const
         ).map(([label, Icon]) => (
           <button key={label} aria-pressed={tab === label} onClick={() => select(label)}>
@@ -32,7 +36,9 @@ export function Mind() {
           </button>
         ))}
       </nav>
-      {tab === 'Mi porqué' ? (
+      {tab === 'Análisis' ? (
+        <Insights />
+      ) : tab === 'Mi porqué' ? (
         <Purpose />
       ) : tab === 'Ligera' || tab === 'Diario' ? (
         <Notes key={tab} light={tab === 'Ligera'} />

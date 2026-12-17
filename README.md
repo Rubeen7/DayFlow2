@@ -4,7 +4,7 @@
 
 Aplicación personal mobile-first, desarrollada desde Windows como PWA React + TypeScript + Vite. Una base funcional para organizarte con calma, disponible en ordenador y Safari de iPhone.
 
-**Fase 4: Gimnasio.** Hoy, calendario e historial, peso y fotos privadas. Antes de usar esta versión con una cuenta, revisar y aplicar solo la [migración incremental de gimnasio](supabase/migrations/20261217143000_phase4_gym.sql). [Estado del proyecto](docs/PROGRESS.md) · [Requisitos futuros](docs/FUTURE.md).
+**Fases 5 y 6: Mente, Mi porqué, sueño y recuperación.** Antes de usar esta versión con una cuenta, revisar y aplicar solo la [migración incremental de bienestar](supabase/migrations/20261217170000_phase56_wellness.sql). [Estado del proyecto](docs/PROGRESS.md) · [Requisitos futuros](docs/FUTURE.md).
 
 ## Ejecutar en ordenador
 
@@ -58,7 +58,8 @@ El proyecto incluye manifest, iconos PNG, icono Apple y service worker. Safari p
 - **Gimnasio:** rutina semanal editable, sesiones programadas y adicionales, rachas y registro reversible. Peso con gráfica y fotos mensuales con dos modos de comparación. [Privacidad y copias](docs/ARCHITECTURE.md#fase-4--gimnasio).
 - **Concentración:** 5/25/50 minutos o duración personalizada, asociación a tareas, pausa/continuación, persistencia al cerrar y recargar, registro de sesión finalizada y resumen diario.
 - **Más:** módulos agrupados por área, evolución, niveles y logros pendientes, nombre personalizable, temas claro/oscuro/auto, háptica compatible, Datos y sincronización (cuenta opcional, estado de conexión/pendientes, resolución de conflictos, exportación verificada `dayflow-backup-v2`, importación validada y revisión de datos locales previos) y restablecimiento confirmado.
-- **Módulos preparados:** Mente, Sueño, Objetivos, Hábitos, Estudios y Proyectos, con alcance visible y estado «Próximamente» según [los requisitos futuros](docs/FUTURE.md).
+- **[Mente y Sueño](docs/WELLNESS.md):** desde Más, registros opcionales, preocupaciones, diario, frases y visión personal, sueño manual, orientación local de siesta y gráficas independientes. Recordatorios dentro de la app; no hay push.
+- **Módulos preparados:** Objetivos, Hábitos, Estudios y Proyectos, con alcance visible y estado «Próximamente» según [los requisitos futuros](docs/FUTURE.md).
 
 Los ejemplos son exclusivos del espacio local de demostración. **Empezar sin ejemplos** conserva tus entradas. La primera rutina personal sustituye la vista de ejemplo. Las cuentas no cargan el plan de demostración.
 
@@ -94,11 +95,11 @@ Para verificar offline, deja `npm run preview` en otra terminal y ejecuta `node 
 
 - Sin configuración remota (`.env` ausente o sin proyecto Supabase enlazado), la aplicación funciona en modo local por navegador/origen.
 - Las copias verificadas (`crypto.subtle`) y el bloqueo entre pestañas de cuenta (`navigator.locks`) requieren contexto seguro (**HTTPS** o `localhost`); no están disponibles en previsualizaciones HTTP por IP LAN.
-- Datos locales y copias sin cifrar en cliente. El JSON contiene el peso y las referencias de fotos, no los archivos: descarga también cada JPEG desde Fotos y conserva su nombre.
-- Calendario exclusivamente interno y sueño manual futuro: Google Calendar, Apple Health y Apple Watch quedan fuera de requisitos.
+- Datos locales y copias sin cifrar en cliente. El JSON contiene textos privados, respuestas, sueño, peso y referencias de fotos, no los archivos: descarga también cada JPEG desde Fotos y conserva su nombre.
+- Calendario exclusivamente interno y sueño manual: Google Calendar, Apple Health y Apple Watch quedan fuera de requisitos.
 - Notificaciones de fondo y widgets iPhone (WidgetKit) están pendientes de fases posteriores; la futura capa nativa exigirá compilación macOS/Xcode.
 - Sin registro de cargas, series ni repeticiones realizadas por ejercicio.
-- Proyectos, hábitos, estudios, bienestar, informes y logros avanzados están pendientes en [docs/FUTURE.md](docs/FUTURE.md).
+- Proyectos, hábitos, estudios, informes y logros avanzados están pendientes en [docs/FUTURE.md](docs/FUTURE.md).
 - Pruebas WebKit con viewport de iPhone no equivalen a pruebas en iPhone físico ni a certificación VoiceOver.
 
 ## Documentación

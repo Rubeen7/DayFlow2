@@ -28,6 +28,7 @@ import { QuickTask } from '../../ui/QuickTask'
 import { FreedomCard } from './FreedomCard'
 import { Gym } from '../gym/Gym'
 import { DailyPhrase } from '../wellness/Purpose'
+import { CheckPrompt } from '../wellness/Reminders'
 export function Today({
   navigate,
   edit,
@@ -77,10 +78,13 @@ export function Today({
             <span>.</span>
           </h1>
         </div>
-        <span className="day-summary">
-          <Check size={16} />
-          {completed}/{tasks.length} misiones
-        </span>
+        <div className="day-side">
+          <CheckPrompt date={today} now={now} />
+          <span className="day-summary">
+            <Check size={16} />
+            {completed}/{tasks.length} misiones
+          </span>
+        </div>
       </header>
       {data.demo && (
         <div className="demo-banner">

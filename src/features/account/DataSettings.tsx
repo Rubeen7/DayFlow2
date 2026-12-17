@@ -188,7 +188,7 @@ export function DataSettings() {
       {repo &&
         Object.entries(repo.state.conflicts).map(([key, c]) => (
           <article className="sync-conflict" key={key}>
-            <h3>Conflicto · {c.operation.kind}</h3>
+            <h3>Conflicto · {c.operation.kind === 'wellness' ? 'Bienestar' : c.operation.kind}</h3>
             <p>
               {c.priorityFull
                 ? 'Ese día ya tiene tres prioridades. Puedes guardar tu tarea sin prioridad o cambiar su fecha antes de resolver.'

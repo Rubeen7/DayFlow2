@@ -24,7 +24,7 @@
 
 ## Privacidad y datos
 
-- Sin analítica. Peso y fotos solo por decisión del usuario, en IndexedDB separado por propietario y Storage privado para los JPEG de cuentas. Nunca en localStorage, caché pública o XP. Solo conectar al proyecto Supabase configurado; claves publicables en frontend, nunca secret/service_role.
+- Sin analítica. Bienestar, peso y fotos solo por decisión del usuario, en IndexedDB separado por propietario y Storage privado para los JPEG de cuentas. Nunca en localStorage, caché pública o XP. Solo conectar al proyecto Supabase configurado; claves publicables en frontend, nunca secret/service_role.
 - Fuentes e iconos locales. No añadir CDNs por defecto.
 - LocalStorage no está cifrado: no usar para fotografías o registros sensibles.
 - Nunca sobrescribir un archivo corrupto automáticamente. Conservarlo y ofrecer descarga/restablecimiento explícito.
@@ -39,9 +39,9 @@
 
 ## Funcionalidades futuras (no implementar en fase 2.5)
 
-- Preservar el gimnasio de fase 4: planes con vigencia, instantáneas de sesión, descanso fuera de rachas, copias de JPEG independientes. Respetar [los requisitos futuros](docs/FUTURE.md) de Mente y Mi porqué, sueño manual y orientación de siestas.
-- Check-in matutino 10:15 y nocturno 23:00, horarios configurables, registros separados, rápidos y opcionales. Notificaciones pendientes, sin penalizaciones.
-- Comparaciones históricas de sueño, cansancio, energía, estrés, tristeza y ánimo sin diagnóstico, inferencia causal automática ni puntuación global de bienestar.
+- Preservar el gimnasio de fase 4: planes con vigencia, instantáneas de sesión, descanso fuera de rachas, copias de JPEG independientes. Mantener la [privacidad de Mente y Sueño](docs/WELLNESS.md): sin textos personales en logs o informes y sin análisis externo.
+- Check-in matutino 10:15 y nocturno 23:00, horarios configurables, avisos solo en la app, registros separados, rápidos y opcionales. Notificaciones de fondo pendientes, sin penalizaciones.
+- Energía y cansancio son un solo indicador. Comparaciones históricas de sueño, energía por turno, estrés, tristeza y ánimo sin diagnóstico, inferencia causal automática ni puntuación global de bienestar.
 
 ## UI y accesibilidad
 

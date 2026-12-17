@@ -44,7 +44,7 @@ export function Purpose() {
   async function save(...changes: (Personal | string)[]) {
     setData((d) => updatePersonal(d, ...changes))
     if (await whenSaved()) notify('Cambios guardados')
-    close()
+    if (editing) close()
   }
   const rotation = (daily: boolean, pinned?: string): Personal => ({
     kind: 'rotation',
@@ -61,7 +61,7 @@ export function Purpose() {
   return (
     <div className="well-grid">
       <div className="stack">
-        <DailyPhrase date={dayKey()} />
+        <DailyPhrase key={dayKey() + (fixed ?? String(config?.daily))} date={dayKey()} />
         {(['vision', 'avoid'] as const).map((kind) => {
           const row = lookup(data, kind) ?? { id: kind, kind, text: visions[kind] }
           return (
