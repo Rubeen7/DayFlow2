@@ -97,6 +97,11 @@ export function isAppData(v: unknown): v is AppData {
     v.tasks.every(
       (t) =>
         record(t) &&
+        (t.planOrder === undefined ||
+          (record(t.planOrder) &&
+            t.planOrder.version === 1 &&
+            Number.isSafeInteger(t.planOrder.rank) &&
+            calendarDate(t.date))) &&
         (t.seriesId === undefined
           ? (t.taskVersion === undefined || t.taskVersion === 2) &&
             t.generated === undefined &&

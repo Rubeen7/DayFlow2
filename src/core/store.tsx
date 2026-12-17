@@ -11,7 +11,14 @@ import {
 } from 'react'
 import { useAccount } from '../features/account/Account'
 import { dayKey, makeInitialData, originalPlan, type Task, type DayEvent } from './model'
-import { materializeToday, persistTask, putSeries } from './recurrence'
+import {
+  materializeToday,
+  persistTask,
+  priorityLimitReached,
+  putSeries,
+  tasksOn,
+} from './recurrence'
+import { reorderDay } from './planning'
 import type { Series } from './model'
 import { loadData, saveData } from './storage'
 type Store = ReturnType<typeof useStoreState>
@@ -170,11 +177,27 @@ function useStoreState() {
     }))
     setToast(actualMinutes === undefined ? 'Tiempo real retirado' : 'Tiempo real guardado')
   }
+  function reorderTask(date: string, id: string, target: number) {
+    setData((d) => {
+      const changes = reorderDay(tasksOn(d, date), id, target)
+      return changes.reduce(persistTask, d)
+    })
+    setToast('Orden actualizado')
+  }
+  function togglePriority(task: Task) {
+    if (!task.date) return
+    const full = !task.priority && priorityLimitReached(data, task.date, task.id)
+    if (full) {
+      setToast('Ya hay tres prioridades para este día')
+      return
+    }
+    setData((d) => persistTask(d, { ...task, priority: !task.priority }))
+    setToast(task.priority ? 'Prioridad retirada' : 'Prioridad asignada')
+  }
   function rescheduleTask(taskId: string, nextDate: string) {
     const task = data.tasks.find((t) => t.id === taskId)
-    if (!task) return
-    const priorityFull =
-      data.tasks.filter((t) => t.priority && t.date === nextDate && t.id !== taskId).length >= 3
+    if (!task || task.seriesId || task.date === nextDate) return
+    const priorityFull = priorityLimitReached(data, nextDate, taskId)
     const droppedPriority = task.priority && priorityFull
     setData((d) => ({
       ...d,
@@ -183,6 +206,7 @@ function useStoreState() {
           ? {
               ...t,
               taskVersion: 2,
+              planOrder: undefined,
               ...originalPlan(t, nextDate),
               date: nextDate,
               priority: t.priority && !priorityFull,
@@ -272,6 +296,8 @@ function useStoreState() {
     toggleSubtask,
     recordActualMinutes,
     rescheduleTask,
+    reorderTask,
+    togglePriority,
     upsertTask,
     saveSeries,
     deleteTask,

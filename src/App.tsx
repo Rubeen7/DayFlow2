@@ -60,7 +60,11 @@ function DayFlow() {
   const [now, setNow] = useState(Date.now)
   useEffect(() => account?.repo?.subscribe(() => refreshAccount((v) => v + 1)), [account?.repo])
   useEffect(() => {
-    const change = () => setRoute(initialRoute())
+    const change = () => {
+      const next = initialRoute()
+      if (next !== 'calendar') setTaskDate(undefined)
+      setRoute(next)
+    }
     window.addEventListener('hashchange', change)
     return () => window.removeEventListener('hashchange', change)
   }, [])
@@ -202,12 +206,7 @@ function DayFlow() {
             >
               <CircleHelp size={18} />
             </button>
-            <AddButton
-              onClick={() => {
-                setTaskDate(undefined)
-                setEditor('new')
-              }}
-            />
+            <AddButton onClick={() => setEditor('new')} />
           </div>
         </header>
         {storageError && (
@@ -225,10 +224,7 @@ function DayFlow() {
                 now={now}
                 navigate={navigate}
                 edit={setEditor}
-                add={() => {
-                  setTaskDate(undefined)
-                  setEditor('new')
-                }}
+                add={() => setEditor('new')}
                 focus={(minutes = 25) => {
                   setFocusMinutes(minutes)
                   setFocusing(true)
@@ -239,10 +235,9 @@ function DayFlow() {
             ) : route === 'calendar' ? (
               <Calendar
                 edit={setEditor}
-                add={(date) => {
-                  setTaskDate(date)
-                  setEditor('new')
-                }}
+                selected={taskDate}
+                setSelected={setTaskDate}
+                add={() => setEditor('new')}
               />
             ) : route === 'gym' ? (
               <Gym />
@@ -333,7 +328,7 @@ function DayFlow() {
       )}
       {editor && (
         <TaskEditor
-          date={taskDate}
+          date={route === 'calendar' ? taskDate : undefined}
           task={editor === 'new' ? undefined : editor}
           close={() => setEditor(null)}
         />

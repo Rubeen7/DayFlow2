@@ -51,12 +51,23 @@ Sin categorías personalizadas: Personal, Estudios, Trabajo y Bienestar.
 
 - [x] Recurrencias diarias, semanales y mensuales; inicio y fin opcional, excepciones, pausa, reanudación y cancelación.
 - [x] Generación por fecha sin atrasos, historial, copias, conflictos, prioridad con cupo y validación local.
-- [ ] Aplicar y verificar por separado la [migración 3.3 en remoto](SUPABASE_REMOTE.md).
+- [x] [Migración 3.3 en remoto](SUPABASE_REMOTE.md) aplicada y validada según el usuario.
+- [ ] Comprobación manual de recurrencias desde la aplicación con el proyecto alojado.
+
+## Fase 3.4 — descartada
+
+Sin bandeja independiente: se reutilizan las tareas sin fecha.
+
+## Fase 3.5 — planificación diaria y semanal
+
+- [x] Mi semana en Agenda, acceso desde Mi día, carga comparativa, eventos y resumen de jornada.
+- [x] Creación contextual, asignación de pendientes, orden táctil y arrastre en escritorio, prioridades y edición de apariciones.
+- [x] Orden persistente por tarea, copias, conflictos y verificación offline con sincronización local.
 
 ## Siguiente fase funcional — organización y autonomía
 
 - Prioridades más detalladas.
-- Planificación rápida, edición de eventos y conflictos de agenda interna (sin Google Calendar).
+- Edición de eventos y conflictos de agenda interna (sin Google Calendar).
 - Rutinas personalizadas, cargas, rachas y adherencia que excluya descansos; historial de concentración completo.
 - Objetivos, hitos y proyectos vinculados a tareas; hábitos y Estudios.
 - Personalización del dashboard, logros e informes semanales/mensuales.

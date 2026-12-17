@@ -101,6 +101,14 @@ El contenedor local v1, la cuenta IndexedDB v2 y el formato de copia v2 no cambi
 - Las ediciones de plantilla no sustituyen registros guardados. La fecha del cambio conserva la aparición actual al pausar o cancelar, y excluye del plan las excepciones futuras no completadas que ya no correspondan. Una baja de aparición queda guardada aunque la fecha solo existiera como previsión.
 - Cada serie y cada aparición tienen versión de sincronización propia. La generación automática lleva `generated: true` hasta la primera edición. Ante otro dispositivo que ya creó la misma fecha, se acepta su registro confirmado o su baja, nunca se suman dos veces los XP. Los cambios manuales incompatibles exigen elección explícita. El orden de claves JSON no determina conflictos; el orden de subtareas sí. Ver [despliegue de la migración](SUPABASE_REMOTE.md).
 
+## Fase 3.5 — planificación
+
+Agenda calcula de lunes a domingo con fechas civiles. Cada jornada consulta las tareas y previsiones existentes sin materializar la semana. El selector escala sus barras con el máximo de minutos conocidos de la semana visible, sin cuota diaria. Distingue pendientes obligatorias y opcionales, minutos ya completados y eventos. Los totales por tipo incluyen las completadas. No se asignan minutos a tareas sin estimación. Los eventos se recortan a cada jornada y se unen sus intervalos solapados para sumar tiempo, sin duplicar registros.
+
+El campo opcional `planOrder: { version: 1, rank: number }` pertenece a la tarea con fecha, no a la serie. Solo admite enteros seguros. Las copias anteriores sin el campo conservan el orden inicial. Al organizar se espacian posiciones de 1024 en 1024; los movimientos siguientes aprovechan huecos o redistribuyen si se agotan. Las posiciones iguales se desempatan por identificador. Se evita guardar previsiones finales que no necesitan posición.
+
+El rango viaja con la tarea por la cola, la RPC y las copias existentes, sin migración SQL. Si dos dispositivos editan la misma tarea, se mantiene la resolución explícita por versión del registro completo, no una fusión silenciosa de atributos. Cambiar de jornada retira la posición, no la fecha original ni el vencimiento. Las apariciones mantienen su identidad por serie y fecha: se organizan individualmente y los cambios de calendario requieren editar expresamente la serie.
+
 ## Privacidad
 
 Sin analítica, trackers ni recopilación prematura de datos de salud. Las variables del frontend (`VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`) usan únicamente claves publicables; nunca se exponen claves `secret` ni `service_role`. El cliente no cifra el almacenamiento local ni las copias JSON: no afirmar cifrado de extremo a extremo.

@@ -1,5 +1,14 @@
 # Verificación de DayFlow
 
+## Fase 3.5 · 17 de diciembre de 2026
+
+- `npm test`: 88/88 (44 en Chromium de escritorio y 44 en WebKit con iPhone 13 emulado; 14 nuevas en total). `npm run build`, `npm run lint` y `npm run format:check` correctos. Cobertura: cambio de año, navegación, alta en la jornada elegida, eventos solapados y nocturnos, tareas sin duración, reprogramación con fechas independientes, prioridades, orden, copias, edición, XP y apariciones sin duplicados.
+- En pasadas intermedias se detectaron dos lecturas prematuras: la previsión de una serie se mostraba antes de terminar el guardado y axe podía medir un color intermedio durante la transición de tema. Las pruebas ahora esperan la escritura y la paleta final, sin excluir comprobaciones. Se verifica también la fecha de la nueva aparición en año bisiesto.
+- Revisión puntual en móvil (375 px) y escritorio (1366 px), controles táctiles, teclado y arrastre en escritorio. Pruebas de ambos temas, ancho del documento y axe. Sin repetir la galería. No sustituye una prueba en iPhone físico.
+- `npm run test:supabase`: con Docker local, dos sesiones en ambos motores. Ordenar offline, recargar, reconectar, recuperar orden y resolver un conflicto entre edición y ordenación. Reprogramación, límites concurrentes, RLS, aislamiento, recibos, bajas, recurrencias y Storage privado correctos.
+- Build de producción con configuración aislada: manifest standalone, iconos, service worker activo, navegación por los cinco destinos sin red y tarea persistida en Chromium y WebKit. Aviso no bloqueante de Vite por el paquete JS de más de 500 kB.
+- Ninguna operación contra Supabase alojado. No se requiere SQL adicional.
+
 ## Fase 3.3 · 16 de diciembre de 2026
 
 - `npm test`: 74/74 (37 Chromium de escritorio y 37 WebKit con iPhone 13 emulado; 60 anteriores y 14 nuevas). Una ejecución previa dio 73/74 al no reflejar WebKit el cambio a movimiento reducido dentro del plazo. La suite completa pasó al repetirla por separado, sin modificar la aserción. `npm run build`, `npm run lint` y `npm run format:check` correctos. Se mantiene el aviso de Vite sobre el tamaño del bloque principal (>500 kB minificado).
@@ -9,7 +18,7 @@
 - PostgreSQL local de Docker: solo la migración incremental 3.3; seis tareas anteriores, cero incompatibles con el nuevo CHECK. El comprobador de seguridad de Supabase local no devolvió incidencias. Ninguna interacción de pruebas con el proyecto alojado.
 - [Prueba de sincronización](../scripts/supabase-test.mjs) con API local real: sesiones independientes, RLS, aislamiento, rechazo de reglas e identificadores inválidos, repetición de una operación, cuarta prioridad sin bloqueo, alta sin red, recarga tras confirmar IndexedDB, lectura desde otro dispositivo, eliminación offline y cancelación. Se eliminó una navegación duplicada que interfería con el registro del service worker en WebKit.
 - Build de producción con configuración aislada: manifest, iconos, las cinco rutas y persistencia sin red en Chromium y WebKit. Revisión visual puntual del editor y gestión de series en móvil claro y escritorio oscuro; sin repetir la galería. WebKit emulado no equivale a iPhone físico.
-- Falta aplicar y verificar [la migración de 3.3 en remoto](SUPABASE_REMOTE.md) antes de utilizar esta versión con el proyecto alojado.
+- Actualización: el usuario confirma [la validación remota de 3.3](SUPABASE_REMOTE.md). Queda el recorrido manual desde la aplicación conectada al proyecto alojado.
 
 ## Fase 3.1 · 16 de diciembre de 2026
 

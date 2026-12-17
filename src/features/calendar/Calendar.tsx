@@ -1,15 +1,28 @@
 import { newId } from '../../core/id'
 import { useState, type SubmitEvent } from 'react'
-import { ChevronLeft, ChevronRight, CalendarDays, Plus, Trash2, ListTodo } from 'lucide-react'
-import { addDays, dayKey, dateFromKey, formatDate, type Task } from '../../core/model'
+import { ChevronLeft, ChevronRight, CalendarDays, Plus, Trash2 } from 'lucide-react'
+import { addDays, dayKey, dateFromKey, formatDate, minutesLabel, type Task } from '../../core/model'
 import { useStore } from '../../core/store'
 import { tasksOn } from '../../core/recurrence'
-import { Card, Empty, Modal, SectionTitle, TaskRow } from '../../ui/components'
-export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: string) => void }) {
-  const { data, addEvent, setData, notify } = useStore()
-  const [selected, setSelected] = useState(dayKey())
+import { dayLoad, eventsOn, clockLabel } from '../../core/planning'
+import { PlanTasks, PlanningShelf } from './PlanTasks'
+import { WeekStrip, DaySummary } from './WeekPlan'
+import { Card, Empty, Modal, SectionTitle } from '../../ui/components'
+export function Calendar({
+  edit,
+  add,
+  selected = dayKey(),
+  setSelected,
+}: {
+  edit: (t: Task) => void
+  add: () => void
+  selected?: string
+  setSelected: (date: string) => void
+}) {
+  const { data, addEvent, setData, notify, rescheduleTask } = useStore()
   const [view, setView] = useState('Semana')
   const [adding, setAdding] = useState(false)
+  const [drag, setDrag] = useState<Task>()
   const d = dateFromKey(selected)
   const first = dayKey(new Date(d.getFullYear(), d.getMonth(), 1))
   const start =
@@ -37,27 +50,27 @@ export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: s
     })
     setAdding(false)
   }
-  const events = data.events
-    .filter((e) => e.date === selected)
-    .sort((a, b) => a.time.localeCompare(b.time))
+  const events = eventsOn(data.events, selected)
   const today = dayKey()
   const tasks = tasksOn(data, selected, today)
-  function endTime(time: string, duration: number) {
-    const [h, m] = time.split(':').map(Number)
-    const end = h * 60 + m + duration
-    return `${String(Math.floor(end / 60) % 24).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}${end >= 1440 ? ' (+1 día)' : ''}`
-  }
+  const load = dayLoad(tasks, events)
+  const week = view === 'Semana'
   return (
     <>
       <header className="page-intro">
         <div>
           <span className="eyebrow">PLANIFICACIÓN</span>
           <h1>
-            Tu agenda<span>.</span>
+            {week ? 'Mi semana' : 'Tu agenda'}
+            <span>.</span>
           </h1>
-          <p>Eventos con hora. Tareas con espacio.</p>
         </div>
-        <BadgeLocal />
+        {week && (
+          <span className="week-range">
+            {formatDate(start, { day: 'numeric', month: 'short' })} –{' '}
+            {formatDate(addDays(start, 6), { day: 'numeric', month: 'short' })}
+          </span>
+        )}
       </header>
       <Card className="calendar-card">
         <div className="calendar-toolbar">
@@ -93,19 +106,31 @@ export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: s
             Hoy
           </button>
         </div>
-        {view !== 'Día' && (
+        {week && (
+          <WeekStrip
+            data={data}
+            start={start}
+            today={today}
+            selected={selected}
+            select={setSelected}
+            dragging={!!drag && !drag.seriesId}
+            drop={(date) => {
+              if (drag && !drag.seriesId) rescheduleTask(drag.id, date)
+              setDrag(undefined)
+            }}
+          />
+        )}
+        {view === 'Mes' && (
           <>
-            {view === 'Mes' && (
-              <div className="calendar-weekdays" aria-hidden="true">
-                {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((n) => (
-                  <span key={n}>{n}</span>
-                ))}
-              </div>
-            )}
-            <div className={view === 'Mes' ? 'month-grid' : 'week-strip'}>
-              {Array.from({ length: view === 'Mes' ? 42 : 7 }, (_, i) => {
+            <div className="calendar-weekdays" aria-hidden="true">
+              {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((n) => (
+                <span key={n}>{n}</span>
+              ))}
+            </div>
+            <div className="month-grid">
+              {Array.from({ length: 42 }, (_, i) => {
                 const date = addDays(start, i)
-                const eventCount = data.events.filter((e) => e.date === date).length
+                const eventCount = eventsOn(data.events, date).length
                 const taskCount = tasksOn(data, date, today).length
                 return (
                   <button
@@ -116,9 +141,6 @@ export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: s
                     aria-label={`${formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}: ${eventCount} eventos, ${taskCount} tareas`}
                     onClick={() => setSelected(date)}
                   >
-                    {view !== 'Mes' && (
-                      <span>{formatDate(date, { weekday: 'short' }).replace('.', '')}</span>
-                    )}
                     <strong>{dateFromKey(date).getDate()}</strong>
                     <span className="date-markers" aria-hidden="true">
                       <i className={`event-marker ${eventCount ? '' : 'invisible'}`} />
@@ -131,16 +153,25 @@ export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: s
           </>
         )}
         <div className="calendar-bottom">
-          <div className="calendar-legend">
-            <span>
-              <i className="event-marker" />
-              Eventos
-            </span>
-            <span>
-              <i className="task-marker" />
-              Tareas
-            </span>
-          </div>
+          {week ? (
+            <div className="week-legend">
+              <span>Obligaciones</span>
+              <span>Opcionales</span>
+              <span>Eventos</span>
+              <span>Hechas</span>
+            </div>
+          ) : (
+            <div className="calendar-legend">
+              <span>
+                <i className="event-marker" />
+                Eventos
+              </span>
+              <span>
+                <i className="task-marker" />
+                Tareas
+              </span>
+            </div>
+          )}
           <label className="date-jump">
             Ir a fecha
             <input
@@ -160,10 +191,27 @@ export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: s
           {formatDate(selected, { weekday: 'long', day: 'numeric', month: 'long' })}
         </h2>
         <span>
-          {events.length} eventos · {tasks.length} tareas
+          {load.total
+            ? minutesLabel(load.total) + ' previstos'
+            : tasks.length
+              ? 'Sin estimación'
+              : 'Sin planes'}
         </span>
       </div>
-      <div className="agenda-layout">
+      <DaySummary load={load} />
+      <div className="agenda-layout daily-plan">
+        <div className="day-work">
+          <PlanTasks
+            key={selected}
+            date={selected}
+            tasks={tasks}
+            edit={edit}
+            add={add}
+            drag={drag}
+            setDrag={setDrag}
+          />
+          <PlanningShelf date={selected} today={today} edit={edit} />
+        </div>
         <section className="timeline-panel">
           <SectionTitle
             icon={CalendarDays}
@@ -177,16 +225,20 @@ export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: s
           />
           {events.length ? (
             <ol className="event-list">
-              {events.map((e) => (
+              {events.map(({ event: e, from, to, continues }) => (
                 <li className="event-row" key={e.id}>
                   <div className="event-time">
-                    <time>{e.time}</time>
-                    <small>{endTime(e.time, e.duration)}</small>
+                    <time>{clockLabel(from)}</time>
+                    <small>{clockLabel(to)}</small>
                   </div>
                   <div className="event-content">
-                    <span className="event-kind">Evento{e.demo ? ' · Ejemplo' : ''}</span>
+                    <span className="event-kind">
+                      Evento
+                      {e.date !== selected ? ' · Desde ayer' : continues ? ' · Hasta mañana' : ''}
+                      {e.demo ? ' · Ejemplo' : ''}
+                    </span>
                     <strong>{e.title}</strong>
-                    <p>{e.duration} min</p>
+                    <p>{minutesLabel(to - from)}</p>
                   </div>
                   <button
                     className="icon-button"
@@ -216,33 +268,10 @@ export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: s
             />
           )}
         </section>
-        <Card className="agenda-tasks">
-          <SectionTitle
-            icon={ListTodo}
-            title="Sin hora fija"
-            action={
-              <button className="text-button" onClick={() => add(selected)}>
-                <Plus size={16} />
-                Tarea
-              </button>
-            }
-          />
-          {tasks.length ? (
-            tasks.map((t) => <TaskRow key={t.id} task={t} edit={() => edit(t)} />)
-          ) : (
-            <Empty
-              title="Sin tareas planificadas"
-              text="Añade una tarea solo si la necesitas."
-              action={
-                <button className="text-button" onClick={() => add(selected)}>
-                  Planificar una tarea
-                </button>
-              }
-            />
-          )}
-        </Card>
       </div>
-      <p className="page-note">Calendario interno de DayFlow.</p>
+      <p className="page-note">
+        Los tiempos incluyen las tareas hechas. Los eventos que coinciden solo cuentan una vez.
+      </p>
       {adding && (
         <Modal title="Nuevo evento" close={() => setAdding(false)}>
           <form className="form-stack" onSubmit={submit}>
@@ -283,13 +312,5 @@ export function Calendar({ edit, add }: { edit: (t: Task) => void; add: (date: s
         </Modal>
       )}
     </>
-  )
-}
-function BadgeLocal() {
-  return (
-    <span className="local-badge">
-      <span />
-      En este dispositivo
-    </span>
   )
 }

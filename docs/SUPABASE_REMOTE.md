@@ -1,19 +1,16 @@
-# Supabase remoto — actualización 3.3 pendiente
+# Supabase remoto — historial de DayFlow
 
-Proyecto DayFlow `jhqfagwfwscddtmucqpd`. **No repetir las migraciones anteriores ni igualar los historiales por la fuerza.** La fase 3.1 y la sincronización de subtareas ya están verificadas según el usuario.
+Proyecto DayFlow `jhqfagwfwscddtmucqpd`. **No repetir migraciones ni igualar los historiales por la fuerza.** Aplicación y validación remotas confirmadas por el usuario.
 
 | Fase | Local          | Remota         |
 | ---- | -------------- | -------------- |
 | 2.5  | 20261214082929 | 20261214093528 |
 | 3.1  | 20261214111500 | 20261216082309 |
-| 3.3  | 20261216083433 | Pendiente      |
+| 3.3  | 20261216083433 | 20261216125809 |
 
-## Único cambio previsto para DayFlow
+La fase 3.5 no necesita SQL nuevo: el orden opcional viaja en el JSONB de la tarea con la misma RPC, control de versión y RLS. Las pruebas se ejecutan contra Docker local, nunca contra el proyecto alojado.
 
-1. Antes de desplegar el cliente 3.3, comprobar el proyecto, la copia recuperable y que existe el CHECK `public.df_tasks.df_tasks_body_check` de la base anterior. No usar un envío masivo de migraciones. No sustituir el archivo de entorno.
-2. ChatGPT revisará y aplicará **solo** [20261216083433_phase33_recurring_tasks.sql](../supabase/migrations/20261216083433_phase33_recurring_tasks.sql) como migración registrada en una transacción. No se ha aplicado al proyecto alojado durante el desarrollo. El cliente 3.3 consulta `df_series` al sincronizar; antes del cambio, usar el modo local o mantener el cliente anterior.
-3. El SQL crea la tabla de series con lectura propia por RLS y sin escrituras REST directas. Revalida el CHECK de tareas, incluidas las bajas, conservando el validador 3.1. Amplía la función privada de la RPC con la misma firma, propietario autenticado, control de versión, recibos y bloqueo por cuenta. No reescribe tareas ni cambia Storage o la vista de XP.
-4. Después, verificar acceso a registros anteriores y aislamiento entre cuentas, una serie y sus pasos entre dos sesiones, reserva de tres prioridades, eliminación sin reaparición y conflicto de edición. Registrar la versión remota real. No borrar la cola local ante errores ni editar recurrencias con clientes antiguos.
+Queda pendiente la comprobación manual de recurrencias desde la aplicación conectada al proyecto alojado: revisar una serie entre dos sesiones, prioridad, edición individual y eliminación sin reaparición. No borrar la cola local ante errores ni editar recurrencias con clientes anteriores a 3.3.
 
 ## Referencia para instalaciones nuevas y vacías exclusivamente
 

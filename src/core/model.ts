@@ -9,6 +9,7 @@ export interface Subtask {
 export interface Task {
   /** Ausente en los registros de fase 2.5. Se actualiza al editar, nunca al leer. */
   taskVersion?: 2 | 3
+  planOrder?: { version: 1; rank: number }
   seriesId?: string
   generated?: true
   id: string

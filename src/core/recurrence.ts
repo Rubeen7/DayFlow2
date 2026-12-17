@@ -1,4 +1,5 @@
 import { addDays, dayKey, type AppData, type Schedule, type Series, type Task } from './model'
+import { comparePlan } from './planning'
 
 export const weekLabels = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
 export const occurrenceId = (id: string, date: string) => 'repeat:' + id + ':' + date
@@ -63,7 +64,7 @@ export function inPlan(data: AppData, t: Task, today: string) {
 }
 export function tasksOn(data: AppData, date: string, today = dayKey()) {
   const stored = data.tasks.filter((t) => t.date === date && inPlan(data, t, today))
-  if (date < today || !data.series?.length) return stored
+  if (date < today || !data.series?.length) return stored.sort(comparePlan)
   const reserved = new Set([...stored.map((t) => t.id), ...(data.omitted ?? [])])
   // También cuentan las excepciones persistidas fuera del plan visible:
   // conservan su prioridad histórica y el servidor aplica el cupo por fecha.
@@ -79,7 +80,14 @@ export function tasksOn(data: AppData, date: string, today = dayKey()) {
     if (priority) available--
     stored.push(occurrence(s, date, priority))
   }
-  return stored
+  return stored.sort(comparePlan)
+}
+// El cupo incluye excepciones guardadas de series pausadas y previsiones aún virtuales.
+export function priorityLimitReached(data: AppData, date: string, exceptId?: string) {
+  const reserved = new Set(data.tasks.filter((t) => t.date === date && t.priority).map((t) => t.id))
+  for (const t of tasksOn(data, date)) if (t.priority) reserved.add(t.id)
+  if (exceptId) reserved.delete(exceptId)
+  return reserved.size >= 3
 }
 export function materializeToday(data: AppData, today = dayKey()): AppData {
   if (!data.series?.length) return data
@@ -125,6 +133,7 @@ export function putSeries(data: AppData, series: Series, source?: Task, today = 
       date: first,
       seriesId: series.id,
     }
+    if (source.date !== first) delete converted.planOrder
     if (source.date && source.date !== first)
       converted.originalDate = source.originalDate ?? source.date
     return materializeToday(persistTask(next, converted), today)

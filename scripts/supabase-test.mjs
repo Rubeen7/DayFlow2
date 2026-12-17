@@ -228,7 +228,7 @@ try {
     VITE_SUPABASE_URL: url,
     VITE_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
   }
-  const output = 'artifacts/phase-3.3/sync-build'
+  const output = 'artifacts/phase-3.5/sync-build'
   execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', output], {
     env: appEnv,
     stdio: ['ignore', 'ignore', 'inherit'],
@@ -382,6 +382,66 @@ try {
       .eq('deleted', false)
     assert.equal(plan.data.filter((row) => row.body.priority).length, 3)
     assert.equal(plan.data.find((row) => row.body.title === fourth)?.body.priority, false)
+    // Reordenación con la PWA sin conexión y lectura del mismo plan en otra sesión.
+    const agenda = async (p, day = date) => {
+      await nav(p).getByRole('button', { name: 'Agenda', exact: true }).click()
+      await p.getByLabel('Ir a fecha').fill(day)
+    }
+    const names = (p) => p.locator('.plan-row .task-name')
+    await agenda(p1)
+    await ctx1.setOffline(true)
+    await expect(names(p1)).toHaveCount(4)
+    const order = await names(p1).allTextContents()
+    const moved = order[1]
+    await p1.getByRole('button', { name: 'Organizar: ' + moved, exact: true }).click()
+    await p1.getByRole('button', { name: 'Subir: ' + moved, exact: true }).click()
+    const ordered = [moved, order[0], ...order.slice(2)]
+    await expect(names(p1)).toHaveText(ordered)
+    await nav(p1).getByRole('button', { name: 'Más', exact: true }).click()
+    await expect(p1.getByText('Sin conexión', { exact: true })).toBeVisible()
+    await p1.reload()
+    await agenda(p1)
+    await expect(names(p1)).toHaveText(ordered)
+    await ctx1.setOffline(false)
+    await sync(p1)
+    await sync(p2)
+    await agenda(p2)
+    await expect(names(p2)).toHaveText(ordered)
+    // Un cambio de orden y una edición de la misma fila no se pisan.
+    await agenda(p1)
+    await ctx1.setOffline(true)
+    await p1.getByRole('button', { name: 'Organizar: ' + moved, exact: true }).click()
+    await p1.getByRole('button', { name: 'Bajar: ' + moved, exact: true }).click()
+    await edit(p2, moved, moved + ' editada')
+    await sync(p2)
+    await ctx1.setOffline(false)
+    await nav(p1).getByRole('button', { name: 'Más', exact: true }).click()
+    await p1.getByRole('button', { name: 'Sincronizar ahora' }).click()
+    await expect(p1.getByRole('heading', { name: 'Conflicto · tasks' })).toBeVisible()
+    await p1.getByRole('button', { name: 'Usar versión remota', exact: true }).click()
+    await sync(p1)
+    await agenda(p1)
+    await expect(names(p1).first()).toHaveText(moved + ' editada')
+    const toMove = moved === fourth ? moved + ' editada' : fourth
+    await p1.getByRole('button', { name: 'Organizar: ' + toMove, exact: true }).click()
+    await p1.getByRole('button', { name: 'Mover', exact: true }).click()
+    const destination = name === 'chromium' ? '2031-02-01' : '2031-02-02'
+    await p1.getByLabel('Nueva fecha prevista').fill(destination)
+    await p1.getByRole('button', { name: 'Mover tarea', exact: true }).click()
+    await sync(p1)
+    await sync(p2)
+    await agenda(p2, destination)
+    await expect(names(p2)).toHaveText([toMove])
+    const transferred = await a
+      .from('df_tasks')
+      .select('body')
+      .eq('body->>date', destination)
+      .single()
+    assert.equal(transferred.data?.body.originalDate, date)
+    assert.equal(transferred.data?.body.planOrder, undefined)
+    console.log(
+      'REAL LOCAL ' + name + ': offline week order, two sessions, conflict and rescheduling passed',
+    )
     // Serie creada sin red, guardada en IndexedDB e importada por otra sesión.
     const seriesTitle = 'Serie offline ' + name
     await nav(p1).getByRole('button', { name: 'Tareas', exact: true }).click()

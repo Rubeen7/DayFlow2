@@ -217,7 +217,11 @@ export function Today({
           <section className="week-card">
             <SectionTitle
               title="Tu semana, paso a paso"
-              action={<span className="caption">Sin rachas que perder</span>}
+              action={
+                <button className="text-button" onClick={() => navigate('calendar')}>
+                  Mi semana <ArrowRight size={15} />
+                </button>
+              }
             />
             <div className="week-activity">
               {Array.from({ length: 7 }, (_, i) => {

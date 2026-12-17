@@ -5,6 +5,7 @@ import { useStore } from '../../core/store'
 import { Card, Empty, Modal, SectionTitle, TaskRow } from '../../ui/components'
 import { QuickTask } from '../../ui/QuickTask'
 import { isPending, inPlan } from '../../core/recurrence'
+import { comparePlan } from '../../core/planning'
 import { SeriesManager } from './SeriesControls'
 import { TaskEditor } from './TaskEditor'
 import type { Series } from '../../core/model'
@@ -37,7 +38,11 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
     .sort((a, b) => {
       if (!a.date && b.date) return 1
       if (a.date && !b.date) return -1
-      return (a.date ?? '').localeCompare(b.date ?? '') || Number(b.priority) - Number(a.priority)
+      return (
+        (a.date ?? '').localeCompare(b.date ?? '') ||
+        comparePlan(a, b) ||
+        Number(b.priority) - Number(a.priority)
+      )
     })
   const overdue = reschedulableTasks(filtered, today)
   const selected = overdue.find((t) => t.id === choosingDate)

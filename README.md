@@ -4,7 +4,7 @@
 
 Aplicación personal mobile-first, desarrollada desde Windows como PWA React + TypeScript + Vite. Una base funcional para organizarte con calma, disponible en ordenador y Safari de iPhone.
 
-**Fase 3.3: tareas recurrentes.** La fase 3.1 está verificada en remoto. Para sincronizar esta versión, primero hay que revisar y aplicar la [migración incremental de 3.3](docs/SUPABASE_REMOTE.md). El modo local no la necesita. [Estado del proyecto](docs/PROGRESS.md) · [Requisitos futuros](docs/FUTURE.md).
+**Fase 3.5: planificación diaria y semanal.** La migración de 3.3 ya está aplicada y validada en remoto según el usuario. La planificación no necesita SQL adicional. [Estado del proyecto](docs/PROGRESS.md) · [Requisitos futuros](docs/FUTURE.md).
 
 ## Ejecutar en ordenador
 
@@ -51,7 +51,9 @@ El proyecto incluye manifest, iconos PNG, icono Apple y service worker. Safari p
 - **Mi día:** saludo personalizado, prioridades cerca del inicio, obligaciones separadas de opcionales, libertad y carga pendiente, nivel/XP, acceso a cinco minutos, actividad semanal, eventos y entrenamiento del día.
 - **Tareas:** basta el nombre. La entrada rápida propone hoy; el editor permite dejar la fecha en blanco, elegir obligación u opcional, añadir categoría, estimación, tiempo real, límite independiente, notas con enlaces y subtareas ordenables. Hasta tres prioridades por fecha. Es posible completar con pasos pendientes, deshacer y anotar el tiempo después. Las atrasadas conservan su fecha en **Pendientes de reprogramar** hasta que elijas hoy, mañana u otra fecha.
 - **Recurrencias:** en Nueva tarea o Editar, pulsa **Repetir tarea**. Elige cada día, varios días de la semana o un día del mes y, si quieres, una fecha de fin inclusiva. Si no existe el día, se usa el último del mes. Desde **Tareas → Mis series** puedes cambiar la plantilla, pausar, reanudar o cancelar. Editar o eliminar una aparición afecta solo a esa fecha. Las omitidas no se acumulan ni dan XP; las guardadas siguen en Todas y Agenda.
-- **Agenda:** día, semana y mes; marcadores distintos para eventos y tareas, salto a fecha, navegación de periodos, tareas sin hora, eventos con inicio/fin, alta de tarea en la fecha seleccionada.
+- **Agenda:** entra desde Mi día → Mi semana o Agenda → Semana. Selecciona una jornada, navega por semanas o vuelve con Hoy. También hay vistas de día y mes, salto a fecha y eventos con inicio/fin.
+- **Planificación:** crea una tarea en el día seleccionado o asígnale una desde Sin fecha o Pendientes de reprogramar. Usa Organizar para cambiar el orden, la prioridad o la fecha; en escritorio también puedes arrastrar a otra fila o jornada. El orden y la prioridad de una repetición solo afectan a esa aparición; para cambiar el calendario utiliza la edición de serie.
+- **Carga semanal:** las barras comparan los tiempos conocidos de la semana visible, no un objetivo. Las tareas sin estimación cuentan sin añadir minutos. Los eventos solapados solo ocupan una vez el tiempo compartido.
 - **Gimnasio:** rutina semanal de ejemplo, ejercicios/series/repeticiones, registro reversible y calendario real de constancia; descanso sin penalización. Evolución física y fotografías tienen secciones pendientes explícitas.
 - **Concentración:** 5/25/50 minutos o duración personalizada, asociación a tareas, pausa/continuación, persistencia al cerrar y recargar, registro de sesión finalizada y resumen diario.
 - **Más:** módulos agrupados por área, evolución, niveles y logros pendientes, nombre personalizable, temas claro/oscuro/auto, háptica compatible, Datos y sincronización (cuenta opcional, estado de conexión/pendientes, resolución de conflictos, exportación verificada `dayflow-backup-v2`, importación validada y revisión de datos locales previos) y restablecimiento confirmado.

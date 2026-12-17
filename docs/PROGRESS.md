@@ -1,17 +1,22 @@
-# Progreso de fase 3.3 · 16 de diciembre de 2026
+# Progreso de fase 3.5 · planificación diaria y semanal
 
-**Implementada y verificada en local; pendiente de aplicación y verificación remotas.** Punto de partida: `caa80b6`. La fase 3.2 se descarta: se mantienen Personal, Estudios, Trabajo y Bienestar.
+**Implementada sobre `e0d1928`.** Mi semana se abre desde Mi día y Agenda. Selección de lunes a domingo, vuelta a hoy, alta contextual desde la cabecera y la jornada, estimaciones por tipo y eventos sin tiempos duplicados. Las tareas sin estimación no reciben minutos inventados.
 
-La fase 3.1 ya está integrada y verificada en remoto por ChatGPT según el usuario, incluidas las subtareas entre sesiones. Historial local/remoto: base `20261214082929` / `20261214093528`; fase 3.1 `20261214111500` / `20261216082309`. No repetirlas. Solo probar 3.3 en local; su SQL queda para revisión independiente.
+- Orden por arrastre en escritorio y controles táctiles o de teclado. Asignación directa de tareas sin fecha o atrasadas. Mover conserva el primer día previsto y el vencimiento; la serie solo cambia al editarla explícitamente.
+- El orden opcional viaja en cada tarea; se conserva en copias y sincronización. Sin cambios en RLS ni migración SQL. El cupo de tres prioridades incluye previsiones y excepciones guardadas aunque la serie esté pausada.
+- Validación final: 88/88 pruebas Playwright (74 anteriores y 14 específicas), sincronización contra Supabase local en dos motores, PWA offline de producción, build, lint y formato. Se comprobó el conflicto entre ordenar y editar la misma tarea desde dos sesiones.
+- Descartadas 3.2 (se conservan Personal, Estudios, Trabajo y Bienestar) y 3.4 (sin bandeja separada). La barra de libertad no cambia; no se inicia 3.6.
+
+[Resultados y límites](VERIFICATION.md) · [Historial de migraciones](SUPABASE_REMOTE.md). No repetir migraciones. Las pruebas de desarrollo son locales.
 
 ## Estado recuperable de 3.3
 
 - Editor opcional diario, semanal y mensual, límites inclusivos, pausa, reanudación, cancelación y excepciones en Tareas → Mis series y Agenda. Los meses cortos usan su último día. El día se calcula en Europe/Madrid.
 - Solo se genera el día abierto; las previsiones de Agenda se guardan al actuar. Las omitidas no se acumulan ni dan XP. Se respetan avances y registros completados. Las bajas persistentes y los identificadores por serie y fecha impiden la regeneración. La cuarta prioridad recurrente se degrada sin bloquear la cola.
-- Persistencia, copias, validación y conflictos por cuenta actualizados. La migración 3.3 solo se instaló en Docker (127.0.0.1:54322). Tipos regenerados, seis tareas anteriores compatibles y comprobador de seguridad local sin incidencias.
+- Persistencia, copias, validación y conflictos por cuenta actualizados. Durante el desarrollo, la migración 3.3 solo se instaló en Docker (127.0.0.1:54322). Tipos regenerados, seis tareas anteriores compatibles y comprobador de seguridad local sin incidencias.
 - [Validación](VERIFICATION.md): 74/74 Playwright, sincronización real local, comprobación offline de producción en ambos motores, build, lint y formato. No se repitió la galería.
 
-**Siguiente paso:** ChatGPT revisará y aplicará solo [20261216083433_phase33_recurring_tasks.sql](../supabase/migrations/20261216083433_phase33_recurring_tasks.sql) y comprobará el proyecto alojado según [SUPABASE_REMOTE.md](SUPABASE_REMOTE.md). No desplegar el cliente con cuenta antes de ese cambio. No se ha iniciado 3.4.
+Según el usuario, ChatGPT ya aplicó y validó la migración 3.3 en remoto como `20261216125809`. No repetirla. Pendiente la comprobación manual de recurrencias en la aplicación conectada al proyecto alojado. Las pruebas de desarrollo son solo locales.
 
 ## Histórico · recuperación 3.1
 

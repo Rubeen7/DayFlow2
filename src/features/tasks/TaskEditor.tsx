@@ -1,7 +1,7 @@
 import { newId } from '../../core/id'
 import { useState, type SubmitEvent } from 'react'
 import { RepeatFields } from './SeriesControls'
-import { nextDate, templateOf, tasksOn } from '../../core/recurrence'
+import { nextDate, templateOf, priorityLimitReached } from '../../core/recurrence'
 import { addDays, type Schedule, type Series } from '../../core/model'
 import { Repeat2, ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { dayKey, originalPlan, type Task, type Category, type Subtask } from '../../core/model'
@@ -50,9 +50,7 @@ function TaskForm({
   const [newSubtask, setNewSubtask] = useState('')
   const [deleting, setDeleting] = useState(false)
   const priorityFull =
-    !rule &&
-    (!selectedDate ||
-      tasksOn(data, selectedDate).filter((t) => t.priority && t.id !== task?.id).length >= 3)
+    !rule && (!selectedDate || priorityLimitReached(data, selectedDate, task?.id))
   const hasAdvanced = !!task?.dueDate || !!task?.notes?.trim() || task?.actualMinutes !== undefined
   const doneCount = subtasks.filter((s) => s.done).length
   const subtaskPercent = subtasks.length ? Math.round((doneCount / subtasks.length) * 100) : 0
@@ -91,6 +89,7 @@ function TaskForm({
       demo: false,
       ...(task?.completedAt ? { completedAt: task.completedAt } : {}),
       ...(selectedDate ? { date: selectedDate } : {}),
+      ...(task?.planOrder && task.date === selectedDate ? { planOrder: task.planOrder } : {}),
       ...originalPlan(task, selectedDate || undefined),
       ...(dueDate ? { dueDate } : {}),
       ...(parsedMinutes !== undefined && Number.isInteger(parsedMinutes)
