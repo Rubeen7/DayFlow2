@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Advice } from './Advice'
 import { ChevronRight, Moon, Sun, CalendarDays } from 'lucide-react'
 import { dayKey, formatDate } from '../../core/model'
 import {
@@ -237,6 +238,9 @@ export function CheckIns() {
             </button>
           )
         })}
+        {date === today &&
+          lookup(data, 'morning', date) &&
+          !lookup(data, 'morning', date)?.skipped && <Advice />}
       </Card>
       <Card>
         <SectionTitle title="Historial" icon={CalendarDays} />

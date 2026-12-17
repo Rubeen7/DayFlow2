@@ -252,3 +252,82 @@
 .phrase-edit:hover {
   color: var(--primary);
 }
+.sleep {
+  --tint: var(--indigo-soft);
+  --ink: var(--indigo);
+}
+.sleep-hours {
+  font: 700 clamp(25px, 4vw, 36px) var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 12px 0 18px;
+}
+.nap-advice {
+  border-radius: 16px;
+  background: var(--indigo-soft);
+  padding: 16px;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.nap-advice > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.nap-advice h3 {
+  margin: 11px 0 6px;
+  font-size: 17px;
+}
+.nap-advice p {
+  margin: 0 0 8px;
+}
+.nap-advice small {
+  font-size: 13px;
+}
+.well-chart {
+  margin: 22px 0 0;
+  min-width: 0;
+}
+.well-chart figcaption,
+.plot-dates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 650;
+  gap: 5px;
+}
+.well-chart figcaption span,
+.plot-dates,
+.plot span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.plot {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  margin: 10px 0;
+  color: var(--primary);
+}
+.plot svg {
+  height: 110px;
+  width: 100%;
+  display: block;
+}
+.plot span {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100px;
+}
+.plot-dates {
+  margin-left: 24px;
+}
+.sleep .well-date {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 0;
+}

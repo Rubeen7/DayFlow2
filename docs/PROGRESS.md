@@ -8,6 +8,8 @@ Base `1a8cd96`. El usuario confirma el funcionamiento básico del gimnasio y la 
 
 **5.3.** Siete frases y dos textos iniciales editables. Bajas persistentes de frases base, favoritas, fijación y rotación. Mi día consume un selector independiente para reutilización futura. 2/2 pruebas específicas.
 
+**6.1.** Sueño manual por fecha de despertar, energía de los dos turnos, historial, gráfica y [orientación local de siesta](WELLNESS.md). 4/4 pruebas específicas.
+
 # Fase 4 · Gimnasio
 
 Base `92a3ea1`. Verificación exclusivamente local. No se ha tocado el proyecto alojado ni se deben volver a insertar `routine-1`, `routine-2` o `routine-4`.

@@ -1,3 +1,4 @@
+import { napAdvice } from '../src/core/recovery'
 import { test, expect, type Page } from '@playwright/test'
 import { makeInitialData, earnedXp } from '../src/core/model'
 import { updatePersonal, validWellness } from '../src/core/wellness'
@@ -152,4 +153,42 @@ test('mi porqué: favoritas, fijación, rotación, visión y bajas persistentes'
   await expect(page.getByLabel('Rotación diaria')).toBeChecked()
   await expect(page.getByText('Texto de prueba', { exact: true })).toBeVisible()
   await expect(page.locator('.phrase-edit')).toHaveCount(7)
+})
+test('siesta prudente: ausencia, ventana, medianoche y descanso nocturno', () => {
+  expect(napAdvice(undefined, 1, '10:15').title).toContain('Faltan')
+  expect(napAdvice(5, undefined, '10:15').duration).toBeUndefined()
+  expect(napAdvice(6, 2, '10:15', '00:30').duration).toBe('10–20 min')
+  expect(napAdvice(0, 2, '14:00').duration).toBeDefined()
+  expect(napAdvice(6, 1, '13:00', '18:00').duration).toBeUndefined()
+  expect(napAdvice(6, 1, '14:55').duration).toBeUndefined()
+  expect(napAdvice(5, 1, '01:00').duration).toBeUndefined()
+  expect(napAdvice(8, 5, '13:00').title).toContain('No parece')
+})
+test('sueño manual: despertar, edición y orientación compartida con la mañana', async ({
+  page,
+}) => {
+  await start(page, 'sleep')
+  await expect(page.locator('.nap-advice')).toContainText('Faltan datos')
+  await btn(page, 'Registrar sueño').click()
+  await page.getByLabel('Horas dormidas').fill('6')
+  await btn(page, 'Guardar sueño').click()
+  await btn(page, 'Registrar otra fecha').click()
+  await page.getByLabel('Horas dormidas').fill('7')
+  await btn(page, 'Guardar sueño').click()
+  await expect(page.locator('.well-row')).toHaveCount(2)
+  await page.locator('.well-row').last().click()
+  await page.getByLabel('Horas dormidas').fill('8')
+  await btn(page, 'Guardar sueño').click()
+  await expect(page.locator('.well-row').last()).toContainText('8 h')
+  await page.goto('/#mind')
+  await morning(page).click()
+  await expect(page.getByLabel('Horas dormidas')).toHaveCount(0)
+  await btn(page, 'Energía: Cansado').click()
+  await btn(page, 'Guardar check-in').click()
+  await expect(page.locator('.nap-advice')).toContainText('10–20 min')
+  await page.goto('/#sleep')
+  await page.getByLabel('Hora habitual de acostarte').fill('17:00')
+  await btn(page, 'Guardar horario').click()
+  await expect(page.locator('.nap-advice')).toContainText('reservar')
+  await expect(page.locator('.well-row').first()).toContainText('Cansado')
 })

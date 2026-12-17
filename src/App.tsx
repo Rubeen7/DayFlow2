@@ -1,4 +1,5 @@
 import { Mind } from './features/wellness/Mind'
+import { Sleep } from './features/wellness/Sleep'
 import { useEffect, useRef, useState } from 'react'
 import {
   CalendarDays,
@@ -34,7 +35,9 @@ const navigation = [
 ] as const
 function initialRoute(): Route {
   const hash = location.hash.slice(1)
-  return hash === 'mind' || navigation.some((n) => n.id === hash) ? (hash as Route) : 'today'
+  return hash === 'sleep' || hash === 'mind' || navigation.some((n) => n.id === hash)
+    ? (hash as Route)
+    : 'today'
 }
 function DayFlow() {
   const {
@@ -50,8 +53,13 @@ function DayFlow() {
   const account = useAccount()
   const [, refreshAccount] = useState(0)
   const [route, setRoute] = useState<Route>(initialRoute)
-  const active = route === 'mind' ? 'more' : route
-  const heading = route === 'mind' ? 'Mente' : navigation.find((n) => n.id === active)?.label
+  const active = route === 'mind' || route === 'sleep' ? 'more' : route
+  const heading =
+    route === 'sleep'
+      ? 'Sueño y recuperación'
+      : route === 'mind'
+        ? 'Mente'
+        : navigation.find((n) => n.id === active)?.label
   const [editor, setEditor] = useState<Task | 'new' | null>(null)
   const [timePromptId, setTimePromptId] = useState<string | null>(null)
   const [actualInput, setActualInput] = useState('')
@@ -246,6 +254,8 @@ function DayFlow() {
               />
             ) : route === 'gym' ? (
               <Gym />
+            ) : route === 'sleep' ? (
+              <Sleep />
             ) : route === 'mind' ? (
               <Mind />
             ) : (

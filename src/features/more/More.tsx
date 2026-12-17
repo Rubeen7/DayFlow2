@@ -88,7 +88,9 @@ export function More() {
                         className="directory-row"
                         key={m.id}
                         onClick={() =>
-                          m.id === 'mind' ? (location.hash = 'mind') : setModuleId(m.id)
+                          m.id === 'mind' || m.id === 'sleep'
+                            ? (location.hash = m.id)
+                            : setModuleId(m.id)
                         }
                       >
                         <span className={`tile-icon ${m.tone}`}>
@@ -98,7 +100,9 @@ export function More() {
                           <strong>{m.title}</strong>
                           <small>{m.subtitle}</small>
                         </span>
-                        {m.id !== 'mind' && <span className="pending-label">Pendiente</span>}
+                        {m.id !== 'mind' && m.id !== 'sleep' && (
+                          <span className="pending-label">Pendiente</span>
+                        )}
                         <ChevronRight size={17} />
                       </button>
                     )
