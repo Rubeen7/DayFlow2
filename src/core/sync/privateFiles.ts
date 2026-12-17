@@ -1,6 +1,7 @@
+import { validWellness } from '../wellness'
 import type { AppData } from '../model'
 import { validGym } from '../gym'
-type PrivateData = Pick<AppData, 'weights' | 'photos'>
+type PrivateData = Pick<AppData, 'weights' | 'photos' | 'wellness'>
 // Área independiente del localStorage y del caché del service worker.
 function transaction<T>(action: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -24,14 +25,18 @@ function transaction<T>(action: (store: IDBObjectStore) => IDBRequest<T>): Promi
 export async function readGuest(): Promise<PrivateData> {
   const stored = await transaction((s) => s.get('guest'))
   if (stored === undefined) return {}
-  if (stored?.version !== 1 || !validGym(stored)) throw new Error('Datos privados incompatibles')
-  return { weights: stored.weights, photos: stored.photos }
+  if (![1, 2].includes(stored?.version) || !validGym(stored) || !validWellness(stored.wellness))
+    throw new Error('Datos privados incompatibles')
+  return { wellness: stored.wellness, weights: stored.weights, photos: stored.photos }
 }
 export function saveGuest(before: PrivateData, after: PrivateData) {
   return transaction((s) => {
     for (const p of before.photos ?? [])
       if (!after.photos?.some((q) => q.file === p.file)) s.delete(['guest', p.file])
-    return s.put({ version: 1, weights: after.weights, photos: after.photos }, 'guest')
+    return s.put(
+      { version: 2, wellness: after.wellness, weights: after.weights, photos: after.photos },
+      'guest',
+    )
   })
 }
 // WebKit en sesiones privadas no permite guardar Blob en IndexedDB.

@@ -8,6 +8,7 @@ import './styles/account.css'
 import './styles/recurrence.css'
 import './styles/planning.css'
 import './styles/gym.css'
+import './styles/wellness.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

@@ -152,6 +152,7 @@ export function mergeLocal(current: AppData, incoming: AppData): AppData {
     omitted: [...new Set([...(current.omitted ?? []), ...(incoming.omitted ?? [])])],
     events: merge(current.events, incoming.events),
     sessions: merge(current.sessions, incoming.sessions),
+    wellness: merge(current.wellness ?? [], incoming.wellness ?? []),
     weights: merge(current.weights ?? [], incoming.weights ?? []),
     photos: merge(current.photos ?? [], incoming.photos ?? []),
     routines: merge(current.routines ?? [], incoming.routines ?? []),
@@ -161,8 +162,8 @@ export function mergeLocal(current: AppData, incoming: AppData): AppData {
     ).map(({ date, routine, gymVersion }) => ({ date, routine, gymVersion })),
     workouts: [...new Set([...current.workouts, ...incoming.workouts])],
   }
-  // El codec no crea colecciones vacías cuando no hay registros de gimnasio.
-  for (const key of ['weights', 'photos', 'routines', 'workoutDetails'] as const)
+  // El codec no crea colecciones vacías cuando no hay registros privados o de gimnasio.
+  for (const key of ['weights', 'photos', 'routines', 'workoutDetails', 'wellness'] as const)
     if (!data[key]?.length) delete data[key]
   validateImport(data)
   return data

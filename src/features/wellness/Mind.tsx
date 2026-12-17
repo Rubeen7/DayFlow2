@@ -1,0 +1,29 @@
+import { useState } from 'react'
+import { ArrowLeft, Heart } from 'lucide-react'
+import { CheckIns } from './CheckIns'
+
+export function Mind() {
+  const [tab, select] = useState('Check-ins')
+  return (
+    <div className="well">
+      <a href="#more" className="well-back">
+        <ArrowLeft size={16} />
+        Más
+      </a>
+      <header className="page-intro">
+        <h1>
+          Mente<span>.</span>
+        </h1>
+      </header>
+      <nav className="well-nav" aria-label="Mente">
+        {[['Check-ins', Heart] as const].map(([label, Icon]) => (
+          <button key={label} aria-pressed={tab === label} onClick={() => select(label)}>
+            <Icon size={18} />
+            {label}
+          </button>
+        ))}
+      </nav>
+      <CheckIns />
+    </div>
+  )
+}

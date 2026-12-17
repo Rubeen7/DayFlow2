@@ -1,4 +1,5 @@
-export type Route = 'today' | 'tasks' | 'calendar' | 'gym' | 'more'
+import type { Personal } from './wellness'
+export type Route = 'today' | 'tasks' | 'calendar' | 'gym' | 'more' | 'mind' | 'sleep'
 export type Theme = 'light' | 'dark' | 'system'
 export type Category = 'Personal' | 'Estudios' | 'Trabajo' | 'Bienestar'
 export interface Subtask {
@@ -95,6 +96,7 @@ export interface ProgressPhoto {
   gymVersion: 1
 }
 export interface AppData {
+  wellness?: Personal[]
   version: 1
   tasks: Task[]
   series?: Series[]

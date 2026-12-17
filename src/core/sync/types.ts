@@ -10,6 +10,7 @@ export const kinds = [
   'routines',
   'weights',
   'photos',
+  'wellness',
 ] as const
 export type Kind = (typeof kinds)[number]
 export type Body = Record<string, unknown>

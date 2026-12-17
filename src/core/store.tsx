@@ -74,7 +74,13 @@ function useStoreState() {
       if (before === after) return
       latest.current = after
       updateData(after)
-      if (!repo && before.weights === after.weights && before.photos === after.photos) return
+      if (
+        !repo &&
+        before.wellness === after.wellness &&
+        before.weights === after.weights &&
+        before.photos === after.photos
+      )
+        return
       pending.current++
       writes.current = writes.current
         .then(async () => {
@@ -314,6 +320,7 @@ function useStoreState() {
   return {
     data,
     privateReady,
+    whenSaved: () => writes.current.then(() => !failed.current),
     setData,
     toggleTask,
     toggleSubtask,

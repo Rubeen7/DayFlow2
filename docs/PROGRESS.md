@@ -1,3 +1,9 @@
+# Fases 5 y 6 · Mente y descanso
+
+Base `1a8cd96`. El usuario confirma el funcionamiento básico del gimnasio y la migración remota `20261217124027`. Pruebas exclusivamente en entornos aislados. Una sola escala de energía; nunca sumar XP ni crear rachas por bienestar.
+
+**5.1.** Modelo privado por registro, check-ins parciales por fecha y turno, omisión, historial y sueño independiente por despertar. Migración [fase 5/6](../supabase/migrations/20261217170000_phase56_wellness.sql) aplicada únicamente en Docker local. 4/4 pruebas específicas, TypeScript y lint correctos. En WebKit se espera la transacción antes de cerrar.
+
 # Fase 4 · Gimnasio
 
 Base `92a3ea1`. Verificación exclusivamente local. No se ha tocado el proyecto alojado ni se deben volver a insertar `routine-1`, `routine-2` o `routine-4`.

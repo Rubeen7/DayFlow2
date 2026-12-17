@@ -87,7 +87,9 @@ export function More() {
                       <button
                         className="directory-row"
                         key={m.id}
-                        onClick={() => setModuleId(m.id)}
+                        onClick={() =>
+                          m.id === 'mind' ? (location.hash = 'mind') : setModuleId(m.id)
+                        }
                       >
                         <span className={`tile-icon ${m.tone}`}>
                           <Icon size={20} />
@@ -96,7 +98,7 @@ export function More() {
                           <strong>{m.title}</strong>
                           <small>{m.subtitle}</small>
                         </span>
-                        <span className="pending-label">Pendiente</span>
+                        {m.id !== 'mind' && <span className="pending-label">Pendiente</span>}
                         <ChevronRight size={17} />
                       </button>
                     )
@@ -344,7 +346,8 @@ export function More() {
         <Modal title="¿Empezar de nuevo?" close={() => setResetting(false)}>
           <div className="form-stack">
             <p>
-              Se eliminarán tareas, eventos, sesiones, rutinas, entrenamientos, mediciones y fotos{' '}
+              Se eliminarán tareas, eventos, sesiones, rutinas, entrenamientos, mediciones, fotos y
+              registros privados de bienestar{' '}
               {repo ? 'de tu cuenta y sus dispositivos al sincronizar' : 'de este navegador'}.
               Descarga las fotos por separado. Tus ajustes se conservarán. Esta acción no se puede
               deshacer.

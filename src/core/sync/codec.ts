@@ -31,7 +31,7 @@ export function entries(data: AppData) {
       const { id, ...body } = item
       add(kind, id, body)
     }
-  for (const kind of ['weights', 'photos'] as const)
+  for (const kind of ['weights', 'photos', 'wellness'] as const)
     for (const { id, ...body } of data[kind] ?? []) add(kind, id, body)
   for (const { id, ...body } of data.routines ?? []) add('routines', id, body)
   for (const date of data.workouts)
@@ -71,7 +71,7 @@ export function project(state: LocalAccount): AppData {
     }
     if (kind === 'profiles') data.settings.name = String(r.body.name)
     else if (kind === 'preferences') Object.assign(data.settings, r.body)
-    else if (kind === 'weights' || kind === 'photos') {
+    else if (kind === 'weights' || kind === 'photos' || kind === 'wellness') {
       const records: unknown[] = (data[kind] ??= [])
       records.push({ ...r.body, id: r.id })
     } else if (kind === 'routines') {

@@ -1,3 +1,4 @@
+import { Mind } from './features/wellness/Mind'
 import { useEffect, useRef, useState } from 'react'
 import {
   CalendarDays,
@@ -33,7 +34,7 @@ const navigation = [
 ] as const
 function initialRoute(): Route {
   const hash = location.hash.slice(1)
-  return navigation.some((n) => n.id === hash) ? (hash as Route) : 'today'
+  return hash === 'mind' || navigation.some((n) => n.id === hash) ? (hash as Route) : 'today'
 }
 function DayFlow() {
   const {
@@ -49,6 +50,8 @@ function DayFlow() {
   const account = useAccount()
   const [, refreshAccount] = useState(0)
   const [route, setRoute] = useState<Route>(initialRoute)
+  const active = route === 'mind' ? 'more' : route
+  const heading = route === 'mind' ? 'Mente' : navigation.find((n) => n.id === active)?.label
   const [editor, setEditor] = useState<Task | 'new' | null>(null)
   const [timePromptId, setTimePromptId] = useState<string | null>(null)
   const [actualInput, setActualInput] = useState('')
@@ -70,9 +73,9 @@ function DayFlow() {
     return () => window.removeEventListener('hashchange', change)
   }, [])
   useEffect(() => {
-    document.title = `${navigation.find((n) => n.id === route)?.label} · DayFlow`
+    document.title = `${heading} · DayFlow`
     window.scrollTo(0, 0)
-  }, [route])
+  }, [route, heading])
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30000)
     return () => clearInterval(id)
@@ -109,12 +112,12 @@ function DayFlow() {
             <button
               key={n.id}
               onClick={() => navigate(n.id)}
-              className={`nav-item ${route === n.id ? 'active' : ''}`}
-              aria-current={route === n.id ? 'page' : undefined}
+              className={`nav-item ${active === n.id ? 'active' : ''}`}
+              aria-current={active === n.id ? 'page' : undefined}
             >
               <n.icon size={20} />
               <span>{n.label}</span>
-              {route === n.id && <span className="nav-dot" />}
+              {active === n.id && <span className="nav-dot" />}
             </button>
           ))}
         </nav>
@@ -145,7 +148,7 @@ function DayFlow() {
           <div className="breadcrumb">
             <span>Mi espacio</span>
             <ChevronRight size={14} />
-            <strong>{navigation.find((n) => n.id === route)?.label}</strong>
+            <strong>{heading}</strong>
           </div>
           <a href="#today" className="brand mobile-brand">
             <span className="brand-mark">
@@ -243,6 +246,8 @@ function DayFlow() {
               />
             ) : route === 'gym' ? (
               <Gym />
+            ) : route === 'mind' ? (
+              <Mind />
             ) : (
               <More />
             )}
@@ -254,8 +259,8 @@ function DayFlow() {
           <button
             key={n.id}
             onClick={() => navigate(n.id)}
-            aria-current={route === n.id ? 'page' : undefined}
-            className={route === n.id ? 'active' : ''}
+            aria-current={active === n.id ? 'page' : undefined}
+            className={active === n.id ? 'active' : ''}
           >
             <n.icon size={21} />
             <span>{n.label}</span>

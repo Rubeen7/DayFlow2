@@ -1,3 +1,4 @@
+import { validWellness } from './wellness'
 import { validGym } from './gym'
 import { makeInitialData, type AppData } from './model'
 import { calendarDate, occurrenceId, seriesIdPattern } from './recurrence'
@@ -152,6 +153,7 @@ export function isAppData(v: unknown): v is AppData {
     Array.isArray(v.workouts) &&
     v.workouts.every(date) &&
     new Set(v.workouts).size === v.workouts.length &&
+    validWellness(v.wellness) &&
     validGym(v as unknown as AppData) &&
     Array.isArray(v.sessions) &&
     v.sessions.every((s) => record(s) && str(s.id) && date(s.date) && finite(s.minutes)) &&
@@ -180,6 +182,6 @@ export function loadData(): { data: AppData; error: string | null } {
 export function saveData(data: AppData) {
   localStorage.setItem(
     STORAGE_KEY,
-    JSON.stringify({ ...data, weights: undefined, photos: undefined }),
+    JSON.stringify({ ...data, wellness: undefined, weights: undefined, photos: undefined }),
   )
 }

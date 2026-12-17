@@ -3,6 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      df_wellness: Database['public']['Tables']['df_routines']
       df_photos: Database['public']['Tables']['df_routines']
       df_weights: Database['public']['Tables']['df_routines']
       df_events: {

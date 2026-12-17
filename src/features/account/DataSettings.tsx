@@ -181,8 +181,8 @@ export function DataSettings() {
       <p className="caption">
         Las copias son archivos sin cifrar. La sincronización no sustituye una copia independiente.
         Las fotos no se incluyen en el JSON. Descárgalas desde Gimnasio → Fotos y conserva los
-        nombres de los JPEG. Para trasladar también el peso y las fotos del espacio local, exporta
-        allí la copia verificada y luego impórtala en tu cuenta.
+        nombres de los JPEG. Para trasladar también los registros privados y las fotos del espacio
+        local, exporta allí la copia verificada y luego impórtala en tu cuenta.
       </p>
       <p role="status">{message}</p>
       {repo &&
@@ -252,7 +252,7 @@ export function DataSettings() {
             <p>
               {prepared.data.routines?.length ?? 0} versiones de rutina,{' '}
               {prepared.data.weights?.length ?? 0} mediciones y {prepared.data.photos?.length ?? 0}{' '}
-              fotos.
+              fotos. Registros privados de bienestar: {prepared.data.wellness?.length ?? 0}.
             </p>
             {!!prepared.data.photos?.length && (
               <label>
