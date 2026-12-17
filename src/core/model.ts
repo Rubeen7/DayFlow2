@@ -61,6 +61,13 @@ export interface Routine {
   minutes: number
   exercises: Exercise[]
 }
+export interface RoutinePlan extends Routine {
+  id: string
+  weekday: number
+  since: string
+  rest?: boolean
+  gymVersion?: 1
+}
 export interface FocusSession {
   id: string
   date: string
@@ -80,6 +87,8 @@ export interface AppData {
   omitted?: string[]
   events: DayEvent[]
   workouts: string[]
+  routines?: RoutinePlan[]
+  workoutDetails?: { date: string; routine: Routine | null; gymVersion: 1 }[]
   sessions: FocusSession[]
   focus: ActiveFocus | null
   settings: { name: string; theme: Theme; haptics: boolean }

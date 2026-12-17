@@ -1,3 +1,4 @@
+import { recordWorkout } from './gym'
 import { newId } from './id'
 import {
   createContext,
@@ -251,12 +252,7 @@ function useStoreState() {
         ? 'Entrenamiento desmarcado'
         : 'Entrenamiento registrado · +40 XP',
     )
-    setData((d) => ({
-      ...d,
-      workouts: d.workouts.includes(date)
-        ? d.workouts.filter((w) => w !== date)
-        : [...d.workouts, date],
-    }))
+    setData((d) => recordWorkout(d, date))
   }
   function completeFocus() {
     setData((d) =>

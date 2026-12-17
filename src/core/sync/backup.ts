@@ -147,6 +147,11 @@ export function mergeLocal(current: AppData, incoming: AppData): AppData {
     omitted: [...new Set([...(current.omitted ?? []), ...(incoming.omitted ?? [])])],
     events: merge(current.events, incoming.events),
     sessions: merge(current.sessions, incoming.sessions),
+    routines: merge(current.routines ?? [], incoming.routines ?? []),
+    workoutDetails: merge(
+      (current.workoutDetails ?? []).map((w) => ({ ...w, id: w.date })),
+      (incoming.workoutDetails ?? []).map((w) => ({ ...w, id: w.date })),
+    ).map(({ date, routine, gymVersion }) => ({ date, routine, gymVersion })),
     workouts: [...new Set([...current.workouts, ...incoming.workouts])],
   }
   validateImport(data)

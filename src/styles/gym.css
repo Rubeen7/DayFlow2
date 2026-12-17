@@ -1,0 +1,67 @@
+.agenda-training,
+.exercise-editor {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.agenda-training {
+  margin-bottom: 20px;
+  color: var(--peach);
+  background: var(--peach-soft);
+  font-size: 14px;
+}
+.agenda-training strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.routine-form {
+  margin-top: 16px;
+}
+.exercise-editor label:first-child {
+  width: 100%;
+}
+.exercise-editor label:nth-child(2) {
+  flex: 1;
+  min-width: 135px;
+}
+.exercise-editor > div {
+  align-self: flex-end;
+}
+.exercise-list strong,
+.exercise-dose,
+.workout-title h2,
+.workout-title p,
+.gym-preview h3 {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.exercise-dose {
+  max-width: 110px;
+}
+.gym-heading .button {
+  flex-shrink: 0;
+}
+@media (max-width: 720px) {
+  .gym-nav {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .gym-nav > button {
+    flex-direction: column;
+    min-width: 0;
+    padding: 6px 0;
+    font-size: 12px;
+  }
+  .gym-heading {
+    gap: 10px;
+  }
+  .gym-heading h1 {
+    font-size: 24px;
+  }
+  .gym-heading .eyebrow {
+    display: none;
+  }
+}

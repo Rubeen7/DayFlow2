@@ -1,4 +1,4 @@
-import { makeInitialData, type AppData } from '../model'
+import { planningDay, makeInitialData, type AppData } from '../model'
 import { isAppData } from '../storage'
 import { keyOf, type Body, type Kind, type LocalAccount } from './types'
 type Entry = { kind: Kind; id: string; body: Body; deleted?: true }
@@ -31,7 +31,9 @@ export function entries(data: AppData) {
       const { id, ...body } = item
       add(kind, id, body)
     }
-  for (const date of data.workouts) add('workouts', date, { date })
+  for (const { id, ...body } of data.routines ?? []) add('routines', id, body)
+  for (const date of data.workouts)
+    add('workouts', date, { ...(data.workoutDetails?.find((w) => w.date === date) ?? { date }) })
   return result
 }
 export function project(state: LocalAccount): AppData {
@@ -67,8 +69,17 @@ export function project(state: LocalAccount): AppData {
     }
     if (kind === 'profiles') data.settings.name = String(r.body.name)
     else if (kind === 'preferences') Object.assign(data.settings, r.body)
-    else if (kind === 'workouts') data.workouts.push(String(r.body.date))
-    else if (kind === 'tasks' || kind === 'events' || kind === 'sessions')
+    else if (kind === 'routines') {
+      const since = r.body.since ?? planningDay(new Date(state.rows[key].created_at))
+      ;(data.routines ??= []).push({ ...r.body, since, id: r.id } as NonNullable<
+        AppData['routines']
+      >[number])
+    } else if (kind === 'workouts') {
+      if (r.id !== r.body.date) throw new Error('Fecha de entrenamiento incompatible.')
+      data.workouts.push(r.id)
+      if (r.body.gymVersion !== undefined)
+        (data.workoutDetails ??= []).push(r.body as NonNullable<AppData['workoutDetails']>[number])
+    } else if (kind === 'tasks' || kind === 'events' || kind === 'sessions')
       (data[kind] as unknown[]).push({ ...r.body, id: r.id })
   }
   data.focus = state.focus

@@ -1,3 +1,4 @@
+import { validGym } from './gym'
 import { makeInitialData, type AppData } from './model'
 import { calendarDate, occurrenceId, seriesIdPattern } from './recurrence'
 export const STORAGE_KEY = 'dayflow.local.v1'
@@ -150,6 +151,8 @@ export function isAppData(v: unknown): v is AppData {
     ) &&
     Array.isArray(v.workouts) &&
     v.workouts.every(date) &&
+    new Set(v.workouts).size === v.workouts.length &&
+    validGym(v as unknown as AppData) &&
     Array.isArray(v.sessions) &&
     v.sessions.every((s) => record(s) && str(s.id) && date(s.date) && finite(s.minutes)) &&
     (v.focus === null ||

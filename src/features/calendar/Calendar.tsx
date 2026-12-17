@@ -1,3 +1,5 @@
+import { workoutOn } from '../../core/gym'
+import { Dumbbell } from 'lucide-react'
 import { newId } from '../../core/id'
 import { useState, type SubmitEvent } from 'react'
 import { ChevronLeft, ChevronRight, CalendarDays, Plus, Trash2 } from 'lucide-react'
@@ -50,6 +52,7 @@ export function Calendar({
     })
     setAdding(false)
   }
+  const training = workoutOn(data, selected)
   const events = eventsOn(data.events, selected)
   const today = dayKey()
   const tasks = tasksOn(data, selected, today)
@@ -213,6 +216,14 @@ export function Calendar({
           <PlanningShelf date={selected} today={today} edit={edit} />
         </div>
         <section className="timeline-panel">
+          {(training || data.workouts.includes(selected)) && (
+            <div className="agenda-training">
+              <Dumbbell size={18} />
+              <strong>{training?.title ?? 'Entrenamiento adicional'}</strong>
+              {training && minutesLabel(training.minutes)}
+              {data.workouts.includes(selected) && ' · Hecho'}
+            </div>
+          )}
           <SectionTitle
             icon={CalendarDays}
             title="Con hora"
