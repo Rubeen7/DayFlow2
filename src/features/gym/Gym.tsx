@@ -1,3 +1,4 @@
+import { Weight } from './Weight'
 import { TrainingCalendar } from './Calendar'
 import { useState } from 'react'
 import {
@@ -228,6 +229,8 @@ export function Gym({ compact = false, open }: { compact?: boolean; open?: () =>
         </div>
       ) : section === 'Calendario' ? (
         <TrainingCalendar />
+      ) : section === 'Peso' ? (
+        <Weight />
       ) : null}
     </>
   )

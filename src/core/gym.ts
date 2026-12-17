@@ -41,6 +41,37 @@ export function validGym(data: AppData) {
   const plans = data.routines,
     details = data.workoutDetails
   return (
+    (data.weights === undefined ||
+      (Array.isArray(data.weights) &&
+        data.weights.every(
+          (m) =>
+            m &&
+            typeof m.id === 'string' &&
+            m.id.length > 0 &&
+            m.id.length <= 160 &&
+            calendarDate(m.date) &&
+            m.gymVersion === 1 &&
+            typeof m.kg === 'number' &&
+            m.kg > 0 &&
+            m.kg <= 1000 &&
+            Object.keys(m).length === 4,
+        ) &&
+        new Set(data.weights.map((m) => m.id)).size === data.weights.length)) &&
+    (data.photos === undefined ||
+      (Array.isArray(data.photos) &&
+        data.photos.every(
+          (p) =>
+            p &&
+            p.gymVersion === 1 &&
+            calendarDate(p.month + '-01') &&
+            ['front', 'side', 'back'].includes(p.view) &&
+            p.id === p.month + ':' + p.view &&
+            typeof p.file === 'string' &&
+            /^[a-f0-9]{8}-([a-f0-9]{4}-){3}[a-f0-9]{12}\.jpg$/.test(p.file) &&
+            Object.keys(p).length === 5,
+        ) &&
+        new Set(data.photos.map((p) => p.id)).size === data.photos.length &&
+        new Set(data.photos.map((p) => p.file)).size === data.photos.length)) &&
     (plans === undefined ||
       (Array.isArray(plans) &&
         plans.every(

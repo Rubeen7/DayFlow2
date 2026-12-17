@@ -80,6 +80,20 @@ export interface ActiveFocus {
   total: number
   taskId?: string
 }
+export interface Measurement {
+  id: string
+  date: string
+  kg: number
+  gymVersion: 1
+}
+export type View = 'front' | 'side' | 'back'
+export interface ProgressPhoto {
+  id: string
+  month: string
+  view: View
+  file: string
+  gymVersion: 1
+}
 export interface AppData {
   version: 1
   tasks: Task[]
@@ -87,6 +101,8 @@ export interface AppData {
   omitted?: string[]
   events: DayEvent[]
   workouts: string[]
+  weights?: Measurement[]
+  photos?: ProgressPhoto[]
   routines?: RoutinePlan[]
   workoutDetails?: { date: string; routine: Routine | null; gymVersion: 1 }[]
   sessions: FocusSession[]

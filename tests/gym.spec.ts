@@ -79,3 +79,32 @@ test('configurar, reordenar, registrar, consultar y corregir una sesión', async
   await expect(button(page, '2025-12-28 · Extra')).toBeVisible()
   await expect(page.locator('.gym-stats strong').first()).toHaveText('0')
 })
+test('peso privado: altas, gráfico, edición, recarga y eliminación', async ({ page }) => {
+  await gym(page)
+  await button(page, 'Peso').click()
+  for (const [date, value] of [
+    ['2025-12-20', '73.5'],
+    [monday, '74'],
+  ]) {
+    await button(page, 'Registrar peso').click()
+    await page.getByLabel('Peso (kg)').fill(value)
+    await page.getByLabel('Fecha de medición').fill(date)
+    await button(page, 'Guardar medición').click()
+  }
+  await expect(page.locator('.weight-chart')).toBeVisible()
+  await expect(page.locator('.weight-changes strong').first()).toHaveText('+0,5 kg')
+  await page.locator('.history-group button').first().click()
+  await page.getByLabel('Peso (kg)').fill('73')
+  await button(page, 'Guardar medición').click()
+  await expect(page.locator('.weight-now')).toHaveText('73 kg')
+  await page.reload()
+  await button(page, 'Peso').click()
+  await expect(page.locator('.weight-now')).toHaveText('73 kg')
+  expect(await page.evaluate(() => localStorage.getItem('dayflow.local.v1'))).not.toContain(
+    'weights',
+  )
+  await page.locator('.history-group button').first().click()
+  await button(page, 'Eliminar medición').click()
+  await button(page, 'Confirmar eliminación').click()
+  await expect(page.locator('.weight-now')).toHaveText('73,5 kg')
+})

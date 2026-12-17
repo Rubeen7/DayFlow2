@@ -8,6 +8,8 @@ export const kinds = [
   'sessions',
   'workouts',
   'routines',
+  'weights',
+  'photos',
 ] as const
 export type Kind = (typeof kinds)[number]
 export type Body = Record<string, unknown>

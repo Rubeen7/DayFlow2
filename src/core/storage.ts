@@ -178,5 +178,8 @@ export function loadData(): { data: AppData; error: string | null } {
   }
 }
 export function saveData(data: AppData) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({ ...data, weights: undefined, photos: undefined }),
+  )
 }

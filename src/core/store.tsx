@@ -1,3 +1,4 @@
+import { readGuest, saveGuest } from './sync/privateFiles'
 import { recordWorkout } from './gym'
 import { newId } from './id'
 import {
@@ -28,11 +29,33 @@ function useStoreState() {
   const repo = useAccount()?.repo
   const [initial] = useState(() => (repo ? { data: repo.data, error: null } : loadData()))
   const [data, updateData] = useState(initial.data)
+  const [privateReady, ready] = useState(!!repo)
   const [storageError, setStorageError] = useState(initial.error)
   const latest = useRef(data),
     pending = useRef(0),
     failed = useRef(false)
   const writes = useRef(Promise.resolve())
+  useEffect(() => {
+    if (repo) return
+    let active = true
+    readGuest()
+      .then((fields) => {
+        if (!active) return
+        latest.current = { ...latest.current, ...fields }
+        updateData(latest.current)
+        ready(true)
+      })
+      .catch(() => {
+        if (active) {
+          failed.current = true
+          setStorageError('No se pudieron leer los datos privados. No se modificarán.')
+          ready(true)
+        }
+      })
+    return () => {
+      active = false
+    }
+  }, [repo])
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
       if (pending.current || failed.current) {
@@ -51,10 +74,13 @@ function useStoreState() {
       if (before === after) return
       latest.current = after
       updateData(after)
-      if (!repo) return
+      if (!repo && before.weights === after.weights && before.photos === after.photos) return
       pending.current++
       writes.current = writes.current
-        .then(() => repo.edit(before, after))
+        .then(async () => {
+          if (repo) await repo.edit(before, after)
+          else await saveGuest(before, after)
+        })
         .catch(() => {
           failed.current = true
           setStorageError(
@@ -63,7 +89,7 @@ function useStoreState() {
         })
         .finally(() => {
           pending.current--
-          if (!pending.current && !failed.current) {
+          if (repo && !pending.current && !failed.current) {
             latest.current = repo.data
             updateData(repo.data)
           }
@@ -85,7 +111,7 @@ function useStoreState() {
     [repo],
   )
   useEffect(() => {
-    if (blocked || repo) return
+    if (blocked || repo || failed.current) return
     // Persistence is an external system; report failures rather than silently losing changes.
     try {
       saveData(data)
@@ -287,6 +313,7 @@ function useStoreState() {
   const canActOnCompleted = !!undoTaskId && toast.startsWith('Tarea completada · +20 XP')
   return {
     data,
+    privateReady,
     setData,
     toggleTask,
     toggleSubtask,
@@ -311,7 +338,8 @@ function useStoreState() {
   }
 }
 export function StoreProvider({ children }: { children: ReactNode }) {
-  return <Context.Provider value={useStoreState()}>{children}</Context.Provider>
+  const store = useStoreState()
+  return <Context.Provider value={store}>{store.privateReady ? children : null}</Context.Provider>
 }
 // Store and provider are colocated intentionally; consumers share this single state boundary.
 // eslint-disable-next-line react/only-export-components

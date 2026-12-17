@@ -31,6 +31,8 @@ export function entries(data: AppData) {
       const { id, ...body } = item
       add(kind, id, body)
     }
+  for (const kind of ['weights', 'photos'] as const)
+    for (const { id, ...body } of data[kind] ?? []) add(kind, id, body)
   for (const { id, ...body } of data.routines ?? []) add('routines', id, body)
   for (const date of data.workouts)
     add('workouts', date, { ...(data.workoutDetails?.find((w) => w.date === date) ?? { date }) })
@@ -69,7 +71,10 @@ export function project(state: LocalAccount): AppData {
     }
     if (kind === 'profiles') data.settings.name = String(r.body.name)
     else if (kind === 'preferences') Object.assign(data.settings, r.body)
-    else if (kind === 'routines') {
+    else if (kind === 'weights' || kind === 'photos') {
+      const records: unknown[] = (data[kind] ??= [])
+      records.push({ ...r.body, id: r.id })
+    } else if (kind === 'routines') {
       const since = r.body.since ?? planningDay(new Date(state.rows[key].created_at))
       ;(data.routines ??= []).push({ ...r.body, since, id: r.id } as NonNullable<
         AppData['routines']

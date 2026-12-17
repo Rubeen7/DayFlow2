@@ -6,6 +6,8 @@ Base `92a3ea1`. En desarrollo: rutinas con vigencias y registro por fecha. Conse
 
 **4.2.** Calendario, rachas sobre días previstos, historial por semana y corrección de sesiones. 4/4 pruebas específicas en Chromium y WebKit. Siguiente: peso y archivos privados.
 
+**4.3.** Peso, gráfica, variaciones y correcciones sin XP. 2/2 pruebas específicas. IndexedDB privado también para el modo local. [Migración incremental](../supabase/migrations/20261217143000_phase4_gym.sql) para peso y metadatos de fotos aplicada solo en PostgreSQL de Docker local. Pendiente completar y validar el ciclo de archivos.
+
 ## Progreso de fase 3.6 · libertad y carga pendiente
 
 **Implementada sobre `1c6a327`.** Las obligaciones visibles de hoy alimentan la [barra ponderada](ARCHITECTURE.md#fase-36--libertad). Se distinguen pendientes, minutos previstos restantes y obligaciones sin estimación. El icono de información explica el cálculo con datos del día. Día libre y obligaciones completadas tienen estados distintos.
