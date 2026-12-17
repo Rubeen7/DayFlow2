@@ -4,6 +4,8 @@ Base `1a8cd96`. El usuario confirma el funcionamiento básico del gimnasio y la 
 
 **5.1.** Modelo privado por registro, check-ins parciales por fecha y turno, omisión, historial y sueño independiente por despertar. Migración [fase 5/6](../supabase/migrations/20261217170000_phase56_wellness.sql) aplicada únicamente en Docker local. 4/4 pruebas específicas, TypeScript y lint correctos. En WebKit se espera la transacción antes de cerrar.
 
+**5.2.** Mente ligera, revisiones y conversión explícita a actividad opcional sin copiar la preocupación. Diario buscable que edita la misma reflexión nocturna. 2/2 pruebas específicas.
+
 # Fase 4 · Gimnasio
 
 Base `92a3ea1`. Verificación exclusivamente local. No se ha tocado el proyecto alojado ni se deben volver a insertar `routine-1`, `routine-2` o `routine-4`.

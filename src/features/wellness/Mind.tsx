@@ -1,5 +1,6 @@
+import { Notes } from './Notes'
 import { useState } from 'react'
-import { ArrowLeft, Heart } from 'lucide-react'
+import { ArrowLeft, Heart, CloudSun, BookOpen } from 'lucide-react'
 import { CheckIns } from './CheckIns'
 
 export function Mind() {
@@ -16,14 +17,24 @@ export function Mind() {
         </h1>
       </header>
       <nav className="well-nav" aria-label="Mente">
-        {[['Check-ins', Heart] as const].map(([label, Icon]) => (
+        {(
+          [
+            ['Check-ins', Heart],
+            ['Ligera', CloudSun],
+            ['Diario', BookOpen],
+          ] as const
+        ).map(([label, Icon]) => (
           <button key={label} aria-pressed={tab === label} onClick={() => select(label)}>
             <Icon size={18} />
             {label}
           </button>
         ))}
       </nav>
-      <CheckIns />
+      {tab === 'Ligera' || tab === 'Diario' ? (
+        <Notes key={tab} light={tab === 'Ligera'} />
+      ) : (
+        <CheckIns />
+      )}
     </div>
   )
 }
