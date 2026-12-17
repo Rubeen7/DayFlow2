@@ -127,3 +127,40 @@ export function recordWorkout(data: AppData, date: string): AppData {
     workoutDetails,
   }
 }
+
+export function trainingStats(data: AppData, month: string, today = dayKey()) {
+  const dates = data.workouts.filter((d) => d <= today).sort()
+  const done = new Set(dates)
+  const first = month + '-01'
+  const start =
+    data.routines?.map((p) => p.since).sort()[0] ?? (data.demo ? (dates[0] ?? today) : undefined)
+  let streak = 0,
+    best = 0,
+    expected = 0,
+    kept = 0
+  // Hasta la primera sesión no hay racha que romper. No reconstruir faltas antes del plan.
+  const begin = dates[0] && dates[0] < first ? dates[0] : first
+  const actualStart = start && start < begin ? begin : start
+  if (actualStart)
+    for (let date = actualStart; date <= today; date = addDays(date, 1)) {
+      if (!workoutOn(data, date)) continue
+      if (date.startsWith(month)) {
+        expected++
+        if (done.has(date)) kept++
+      }
+      if (done.has(date)) {
+        streak++
+        best = Math.max(best, streak)
+      } else if (date < today) streak = 0
+    }
+  const monthly = dates.filter((d) => d.startsWith(month))
+  return {
+    start,
+    streak,
+    best,
+    monthly,
+    expected,
+    kept,
+    consistency: expected ? Math.round((100 * kept) / expected) : null,
+  }
+}

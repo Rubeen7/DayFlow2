@@ -1,3 +1,4 @@
+import { TrainingCalendar } from './Calendar'
 import { useState } from 'react'
 import {
   ArrowUpRight,
@@ -220,11 +221,13 @@ export function Gym({ compact = false, open }: { compact?: boolean; open?: () =>
               </div>
               <p className="caption">Los descansos no rompen tu racha.</p>
               <button className="text-button" onClick={() => setSection('Calendario')}>
-                Ver calendario <ArrowUpRight size={16} />
+                Calendario e historial <ArrowUpRight size={16} />
               </button>
             </Card>
           </div>
         </div>
+      ) : section === 'Calendario' ? (
+        <TrainingCalendar />
       ) : null}
     </>
   )

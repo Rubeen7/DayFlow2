@@ -4,6 +4,8 @@ Base `92a3ea1`. En desarrollo: rutinas con vigencias y registro por fecha. Conse
 
 **4.1.** Rutinas reales por fecha de vigencia, sin reescribir filas iniciales. Historial con instantánea en `df_workouts`, días extra, configuración y Agenda. TypeScript y lint correctos. Pendiente validación integrada.
 
+**4.2.** Calendario, rachas sobre días previstos, historial por semana y corrección de sesiones. 4/4 pruebas específicas en Chromium y WebKit. Siguiente: peso y archivos privados.
+
 ## Progreso de fase 3.6 · libertad y carga pendiente
 
 **Implementada sobre `1c6a327`.** Las obligaciones visibles de hoy alimentan la [barra ponderada](ARCHITECTURE.md#fase-36--libertad). Se distinguen pendientes, minutos previstos restantes y obligaciones sin estimación. El icono de información explica el cálculo con datos del día. Día libre y obligaciones completadas tienen estados distintos.
