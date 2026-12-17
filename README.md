@@ -4,7 +4,7 @@
 
 Aplicación personal mobile-first, desarrollada desde Windows como PWA React + TypeScript + Vite. Una base funcional para organizarte con calma, disponible en ordenador y Safari de iPhone.
 
-**Fase 3.6: barra de libertad y carga pendiente.** El progreso de hoy combina duración y recuento sin inventar minutos. No requiere migraciones nuevas. [Estado del proyecto](docs/PROGRESS.md) · [Requisitos futuros](docs/FUTURE.md).
+**Fase 4: Gimnasio.** Hoy, calendario e historial, peso y fotos privadas. Antes de usar esta versión con una cuenta, revisar y aplicar solo la [migración incremental de gimnasio](supabase/migrations/20261217143000_phase4_gym.sql). [Estado del proyecto](docs/PROGRESS.md) · [Requisitos futuros](docs/FUTURE.md).
 
 ## Ejecutar en ordenador
 
@@ -55,12 +55,12 @@ El proyecto incluye manifest, iconos PNG, icono Apple y service worker. Safari p
 - **Agenda:** entra desde Mi día → Mi semana o Agenda → Semana. Selecciona una jornada, navega por semanas o vuelve con Hoy. También hay vistas de día y mes, salto a fecha y eventos con inicio/fin.
 - **Planificación:** crea una tarea en el día seleccionado o asígnale una desde Sin fecha o Pendientes de reprogramar. Usa Organizar para cambiar el orden, la prioridad o la fecha; en escritorio también puedes arrastrar a otra fila o jornada. El orden y la prioridad de una repetición solo afectan a esa aparición; para cambiar el calendario utiliza la edición de serie.
 - **Carga semanal:** las barras comparan los tiempos conocidos de la semana visible, no un objetivo. Las tareas sin estimación cuentan sin añadir minutos. Los eventos solapados solo ocupan una vez el tiempo compartido.
-- **Gimnasio:** rutina semanal de ejemplo, ejercicios/series/repeticiones, registro reversible y calendario real de constancia; descanso sin penalización. Evolución física y fotografías tienen secciones pendientes explícitas.
+- **Gimnasio:** rutina semanal editable, sesiones programadas y adicionales, rachas y registro reversible. Peso con gráfica y fotos mensuales con dos modos de comparación. [Privacidad y copias](docs/ARCHITECTURE.md#fase-4--gimnasio).
 - **Concentración:** 5/25/50 minutos o duración personalizada, asociación a tareas, pausa/continuación, persistencia al cerrar y recargar, registro de sesión finalizada y resumen diario.
 - **Más:** módulos agrupados por área, evolución, niveles y logros pendientes, nombre personalizable, temas claro/oscuro/auto, háptica compatible, Datos y sincronización (cuenta opcional, estado de conexión/pendientes, resolución de conflictos, exportación verificada `dayflow-backup-v2`, importación validada y revisión de datos locales previos) y restablecimiento confirmado.
 - **Módulos preparados:** Mente, Sueño, Objetivos, Hábitos, Estudios y Proyectos, con alcance visible y estado «Próximamente» según [los requisitos futuros](docs/FUTURE.md).
 
-Los datos iniciales son ejemplos identificados. **Empezar sin ejemplos** elimina solo las tareas y eventos de demostración; conserva tus entradas. La rutina de gimnasio sigue marcada como ejemplo hasta que se implemente su editor.
+Los ejemplos son exclusivos del espacio local de demostración. **Empezar sin ejemplos** conserva tus entradas. La primera rutina personal sustituye la vista de ejemplo. Las cuentas no cargan el plan de demostración.
 
 ## Estructura
 
@@ -94,10 +94,10 @@ Para verificar offline, deja `npm run preview` en otra terminal y ejecuta `node 
 
 - Sin configuración remota (`.env` ausente o sin proyecto Supabase enlazado), la aplicación funciona en modo local por navegador/origen.
 - Las copias verificadas (`crypto.subtle`) y el bloqueo entre pestañas de cuenta (`navigator.locks`) requieren contexto seguro (**HTTPS** o `localhost`); no están disponibles en previsualizaciones HTTP por IP LAN.
-- Datos locales y copias JSON sin cifrar en cliente (no afirmar cifrado de extremo a extremo). No se recogen aún check-ins de bienestar, emociones, sueño, peso ni fotografías privadas.
+- Datos locales y copias sin cifrar en cliente. El JSON contiene el peso y las referencias de fotos, no los archivos: descarga también cada JPEG desde Fotos y conserva su nombre.
 - Calendario exclusivamente interno y sueño manual futuro: Google Calendar, Apple Health y Apple Watch quedan fuera de requisitos.
 - Notificaciones de fondo y widgets iPhone (WidgetKit) están pendientes de fases posteriores; la futura capa nativa exigirá compilación macOS/Xcode.
-- Rutina de gimnasio fija de ejemplo; sin cargas, personalización ni galería todavía.
+- Sin registro de cargas, series ni repeticiones realizadas por ejercicio.
 - Proyectos, hábitos, estudios, bienestar, informes y logros avanzados están pendientes en [docs/FUTURE.md](docs/FUTURE.md).
 - Pruebas WebKit con viewport de iPhone no equivalen a pruebas en iPhone físico ni a certificación VoiceOver.
 

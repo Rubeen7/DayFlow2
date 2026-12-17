@@ -67,19 +67,16 @@ test('agenda selecciona fecha, anuncia indicadores y crea tarea en esa fecha', a
   await page.getByRole('button', { name: 'Crear tarea', exact: true }).click()
   await expect(page.getByText('Plan del día bisiesto', { exact: true })).toBeVisible()
 })
-test('gimnasio distingue historial real, descanso y módulos pendientes', async ({ page }) => {
+test('gimnasio distingue calendario, fotos y peso sin inventar historial', async ({ page }) => {
   await nav(page).getByRole('button', { name: 'Gimnasio', exact: true }).click()
-  await page
-    .getByRole('navigation', { name: 'Secciones de gimnasio' })
-    .getByRole('button', { name: 'Constancia', exact: true })
-    .click()
-  await expect(page.locator('.training-heatmap>div')).toHaveCount(28)
+  await page.getByRole('button', { name: 'Calendario', exact: true }).click()
+  expect(await page.locator('.streak-grid button').count()).toBeGreaterThanOrEqual(28)
   await expect(page.getByText(/Aún no has registrado entrenamientos/)).toBeVisible()
-  await page.getByRole('button', { name: 'Fotografías', exact: true }).click()
-  await expect(page.getByText(/Todavía no se almacenan fotografías/)).toBeVisible()
-  await expect(page.locator('input[type=file]')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Evolución física', exact: true }).click()
-  await expect(page.getByText(/No se recogen datos de salud/)).toBeVisible()
+  await page.getByRole('button', { name: 'Fotos', exact: true }).click()
+  await expect(page.getByText('Fotos privadas')).toBeVisible()
+  await expect(page.locator('.photo-slots img')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Peso', exact: true }).click()
+  await expect(page.getByText('Sin mediciones todavía.')).toBeVisible()
 })
 test('v1 conserva íntegros todos los registros al navegar y recargar', async ({ page }) => {
   const legacy = makeInitialData(false)

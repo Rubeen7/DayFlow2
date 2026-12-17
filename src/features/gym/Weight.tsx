@@ -140,7 +140,8 @@ export function Weight() {
               const f = new FormData(e.currentTarget)
               save({
                 gymVersion: 1,
-                id: current?.id ?? newId(),
+                // Mantener el orden de registro si hay varias mediciones en una fecha.
+                id: current?.id ?? Date.now() + ':' + newId(),
                 date: String(f.get('date')),
                 kg: Number(f.get('kg')),
               })

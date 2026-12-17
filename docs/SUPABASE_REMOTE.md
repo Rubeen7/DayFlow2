@@ -8,6 +8,8 @@ Proyecto DayFlow `jhqfagwfwscddtmucqpd`. **No repetir migraciones ni igualar los
 | 3.1  | 20261214111500 | 20261216082309 |
 | 3.3  | 20261216083433 | 20261216125809 |
 
+**Fase 4 pendiente en remoto:** revisar y aplicar únicamente [20261217143000_phase4_gym.sql](../supabase/migrations/20261217143000_phase4_gym.sql) antes de desplegar el cliente, que lee también `df_weights` y `df_photos`. No volver a insertar rutinas ni repetir las tres migraciones. El SQL amplía la RPC y crea las dos tablas, no siembra datos ni cambia Storage. Confirmar que `dayflow-private` sigue privado y con políticas por propietario. Después, verificar en la app las rutinas existentes de lunes, martes y jueves, sin insertar ejemplos, y comprobar la sincronización de dos sesiones.
+
 La fase 3.5 no necesita SQL nuevo: el orden opcional viaja en el JSONB de la tarea con la misma RPC, control de versión y RLS. Las pruebas se ejecutan contra Docker local, nunca contra el proyecto alojado.
 
 Queda pendiente la comprobación manual de recurrencias desde la aplicación conectada al proyecto alojado: revisar una serie entre dos sesiones, prioridad, edición individual y eliminación sin reaparición. No borrar la cola local ante errores ni editar recurrencias con clientes anteriores a 3.3.

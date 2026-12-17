@@ -124,7 +124,23 @@ Mi día calcula la libertad en cada renderizado con las obligaciones previstas p
 
 Sin analítica, trackers ni recopilación prematura de datos de salud. Las variables del frontend (`VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`) usan únicamente claves publicables; nunca se exponen claves `secret` ni `service_role`. El cliente no cifra el almacenamiento local ni las copias JSON: no afirmar cifrado de extremo a extremo.
 
-Mente, sueño y fotos requieren consentimiento, borrado verificable y separación de puntuación/XP antes de implementarse según [FUTURE.md](FUTURE.md).
+Mente y sueño siguen pendientes según [FUTURE.md](FUTURE.md).
+
+## Fase 4 — gimnasio
+
+- Los registros de gimnasio nuevos usan `gymVersion: 1`. Se mantienen la envoltura local anterior y las copias v2. Los campos nuevos son opcionales para leer versiones previas. En cuentas no hay rutinas de muestra. El día semanal es el de JS (domingo 0); la semana visual empieza el lunes.
+- `df_routines` conserva los registros iniciales sin sobrescribir. Sin `since`, su vigencia empieza en la fecha de creación en Europe/Madrid. El editor guarda una versión por día semanal y vigencia (`plan:<weekday>:<since>`), también para descanso explícito. Rige desde hoy o desde mañana si ya se registró la sesión de hoy. Para cada fecha se escoge la última versión aplicable, con preferencia sobre la original en empates.
+- `df_workouts` mantiene un registro por fecha. La instantánea `routine` contiene la sesión prevista al registrar o `null` si fue extra. Para filas antiguas con solo fecha se consulta el plan vigente si existe. El historial no presupone entrenamientos previos a la vigencia del plan. La agenda no crea tareas ni eventos duplicados.
+- La racha cuenta sesiones programadas consecutivas. Solo se corta al terminar un día programado sin registro. La constancia del mes es el porcentaje redondeado de previstas realizadas sobre previstas hasta hoy inclusive; sin denominador se muestra «Sin datos». Los extras cuentan como sesiones, no para el porcentaje o la racha. Cada fecha registrada aporta 40 XP derivados, reversibles; peso y fotos no intervienen.
+- `df_weights`: identificación independiente por medición, fecha y kg. `df_photos`: una referencia por `AAAA-MM:front|side|back`. Los bytes se guardan en IndexedDB por propietario y nombre, nunca en JSON ni en localStorage. En el espacio sin cuenta, también mediciones y referencias viven en IndexedDB. No hay cifrado local: cerrar sesión no borra el dispositivo. Evitar equipos compartidos.
+- La app decodifica JPEG/PNG/WebP (hasta 20 MB, 55 MP), dibuja los píxeles sin copiar EXIF y codifica JPEG al 88 %, lado máximo 1920 px, hasta 10 MB. En cuenta usa `dayflow-private/<uid>/gym/<uuid>.jpg` mediante el cliente autenticado y URL de objeto temporal en memoria. Para ver una foto offline en otro dispositivo hay que haberla abierto allí con conexión.
+- Primero se guarda el archivo local, después se encola la referencia; se sube sin sobrescritura antes de la RPC. Esta verifica el objeto JPEG del propietario. Las bajas y sustituciones conservan el archivo anterior hasta confirmación; la limpieza se reintenta tras comprobar referencias activas. Conflictos por versión requieren elección. Storage y PostgreSQL no forman una transacción única: no purgar la cola ni borrar archivos a mano ante interrupciones. Las bajas lógicas y recibos conservan metadatos; no equivalen a borrado forense.
+
+### Copia y restauración
+
+1. En Más → Datos y sincronización, exportar la copia verificada. Incluye mediciones y referencias, **no los JPEG**. En Gimnasio → Fotos, abrir cada perspectiva de cada mes y elegir «Descargar copia». Mantener cada nombre UUID original junto al JSON, en un lugar protegido.
+2. Desde la misma cuenta (o desde una copia local que se decida importar), seleccionar el JSON, revisar el destino y adjuntar los JPEG por nombre si faltan. Confirmar solo tras revisar el resumen. No se publica una referencia sin archivo. Revisar conflictos y sincronización antes de descartar cualquier copia. Las copias anteriores sin propietario siguen siendo legibles.
+3. La copia no está cifrada. La suma de verificación detecta alteraciones accidentales, no acredita autoría. Revisar datos locales anteriores solo lee el formato antiguo; para incluir peso y fotos exportar desde el espacio local.
 
 ## PWA e iOS
 

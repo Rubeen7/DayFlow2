@@ -85,17 +85,21 @@ export function validateImport(data: unknown): asserts data is AppData {
   )
     throw new Error('Entrenamientos inválidos en la copia.')
 }
-export async function prepareImport(raw: string) {
+export async function prepareImport(raw: string, owner = 'guest') {
   if (raw.length > 10_000_000) throw new Error('La copia supera el límite de 10 MB.')
   const fingerprint = await digest(raw)
   await saveOriginal(fingerprint, raw) // Preserve even a corrupt source; never overwrite it.
   const parsed: unknown = JSON.parse(raw)
   let data: unknown = parsed
   if (typeof parsed === 'object' && parsed !== null && 'format' in parsed) {
-    const envelope = parsed as { format: unknown; data: unknown; checksum: unknown }
+    const envelope = parsed as { format: unknown; data: unknown; checksum: unknown; owner?: string }
+    if (envelope.owner && envelope.owner !== 'guest' && envelope.owner !== owner)
+      throw new Error('Esta copia pertenece a otra cuenta.')
     if (
       envelope.format !== 'dayflow-backup-v2' ||
-      (await digest(JSON.stringify(envelope.data))) !== envelope.checksum
+      (await digest(
+        JSON.stringify(envelope.owner ? [envelope.owner, envelope.data] : envelope.data),
+      )) !== envelope.checksum
     )
       throw new Error('La integridad de la copia no coincide.')
     data = envelope.data
@@ -107,12 +111,13 @@ export async function prepareImport(raw: string) {
     examples: data.tasks.filter((t) => t.demo).length + data.events.filter((e) => e.demo).length,
   }
 }
-export async function exportBackup(data: AppData) {
+export async function exportBackup(data: AppData, owner = 'guest') {
   return JSON.stringify(
     {
       format: 'dayflow-backup-v2',
       exportedAt: new Date().toISOString(),
-      checksum: await digest(JSON.stringify(data)),
+      owner,
+      checksum: await digest(JSON.stringify([owner, data])),
       data,
     },
     null,
@@ -140,7 +145,7 @@ export function mergeLocal(current: AppData, incoming: AppData): AppData {
     }
     return [...items.values()]
   }
-  const data = {
+  const data: AppData = {
     ...current,
     tasks: merge(current.tasks, incoming.tasks),
     series: merge(current.series ?? [], incoming.series ?? []),
@@ -156,6 +161,9 @@ export function mergeLocal(current: AppData, incoming: AppData): AppData {
     ).map(({ date, routine, gymVersion }) => ({ date, routine, gymVersion })),
     workouts: [...new Set([...current.workouts, ...incoming.workouts])],
   }
+  // El codec no crea colecciones vacías cuando no hay registros de gimnasio.
+  for (const key of ['weights', 'photos', 'routines', 'workoutDetails'] as const)
+    if (!data[key]?.length) delete data[key]
   validateImport(data)
   return data
 }

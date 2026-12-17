@@ -1,12 +1,18 @@
 # Fase 4 · Gimnasio
 
-Base `92a3ea1`. En desarrollo: rutinas con vigencias y registro por fecha. Conservar `routine-1`, `routine-2` y `routine-4` sin sembrar ni modificar el proyecto alojado. Verificación exclusivamente local.
+Base `92a3ea1`. Verificación exclusivamente local. No se ha tocado el proyecto alojado ni se deben volver a insertar `routine-1`, `routine-2` o `routine-4`.
 
-**4.1.** Rutinas reales por fecha de vigencia, sin reescribir filas iniciales. Historial con instantánea en `df_workouts`, días extra, configuración y Agenda. TypeScript y lint correctos. Pendiente validación integrada.
+**4.1 · `a841dc2`.** Rutinas reales por fecha de vigencia, sin reescribir filas iniciales. Historial con instantánea en `df_workouts`, días extra, configuración, Mi día y Agenda.
 
-**4.2.** Calendario, rachas sobre días previstos, historial por semana y corrección de sesiones. 4/4 pruebas específicas en Chromium y WebKit. Siguiente: peso y archivos privados.
+**4.2 · `e3fdca8`.** Calendario, rachas sobre sesiones previstas, historial por semana y corrección de registros. 4/4 pruebas iniciales en Chromium y WebKit.
 
-**4.3.** Peso, gráfica, variaciones y correcciones sin XP. 2/2 pruebas específicas. IndexedDB privado también para el modo local. [Migración incremental](../supabase/migrations/20261217143000_phase4_gym.sql) para peso y metadatos de fotos aplicada solo en PostgreSQL de Docker local. Pendiente completar y validar el ciclo de archivos.
+**4.3 · `0c3a28f`.** Peso, gráfica, variaciones y correcciones sin XP. 2/2 pruebas específicas. IndexedDB privado también para el modo local. [Migración incremental](../supabase/migrations/20261217143000_phase4_gym.sql) para peso y metadatos de fotos aplicada solo en PostgreSQL de Docker local.
+
+**4.4.** Cámara/galería, almacenamiento privado por cuenta, compresión JPEG, comparador y [copias separadas](ARCHITECTURE.md#copia-y-restauración). Integración real con Supabase de Docker superada en Chromium y WebKit: dos sesiones, plan legado, cambios offline, peso, conflicto de sustituciones, eliminación de objetos, aislamiento RLS y deshacer entrenamiento.
+
+**[Validación local](VERIFICATION.md):** 108/108 pruebas Playwright, build, lint, formato y PWA offline. Corregidas la inicialización de datos locales y la compatibilidad de las copias anteriores.
+
+**Pendiente de despliegue:** [revisar y aplicar solo el SQL de fase 4](SUPABASE_REMOTE.md) antes de usar este cliente con la cuenta real. Comprobar rutinas y recurrencias en remoto e iPhone físico (Safari, cámara y galería). Sin iniciar fase 5.
 
 ## Progreso de fase 3.6 · libertad y carga pendiente
 

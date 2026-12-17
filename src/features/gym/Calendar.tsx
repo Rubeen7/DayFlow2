@@ -154,7 +154,8 @@ export function TrainingCalendar() {
                 <div className="history-group" key={w}>
                   <h3>
                     Semana del {formatDate(w, { day: 'numeric', month: 'short' })} ·{' '}
-                    {records.length}
+                    {data.workouts.filter((d) => d >= w && d <= addDays(w, 6) && d <= today).length}{' '}
+                    en la semana
                   </h3>
                   {records.map((d) => (
                     <button key={d} onClick={() => show(d)}>

@@ -1,3 +1,5 @@
+import { compress, photoBlob } from '../gym/photoFiles'
+import { storeFile } from '../../core/sync/privateFiles'
 import { useEffect, useState } from 'react'
 import { useAccount } from './Account'
 import { useStore } from '../../core/store'
@@ -16,10 +18,14 @@ export function DataSettings() {
     [busy, setBusy] = useState(false),
     [signingOut, setSigningOut] = useState(false)
   const repo = account.repo
+  const owner = repo?.owner ?? 'guest'
+  const [images, attach] = useState<File[]>([])
   useEffect(() => repo?.subscribe(() => refresh((v) => v + 1)), [repo])
   async function prepare(raw: string) {
     try {
-      setPrepared(await prepareImport(raw))
+      attach([])
+      setMessage('')
+      setPrepared(await prepareImport(raw, owner))
       setIncludeExamples(false)
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'No se pudo leer la copia.')
@@ -27,7 +33,7 @@ export function DataSettings() {
   }
   async function download() {
     try {
-      const blob = new Blob([await exportBackup(data)], { type: 'application/json' })
+      const blob = new Blob([await exportBackup(data, owner)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
@@ -43,6 +49,15 @@ export function DataSettings() {
     setBusy(true)
     try {
       const incoming = includeExamples ? prepared.data : withoutExamples(prepared.data)
+      for (const p of incoming.photos ?? []) {
+        try {
+          await photoBlob(repo, p.file)
+        } catch {
+          const source = images.find((f) => f.name === p.file)
+          if (!source) throw new Error('Adjunta la copia de ' + p.file + ' antes de importar.')
+          await storeFile(owner, p.file, await compress(source))
+        }
+      }
       if (repo) {
         await repo.importData(incoming, prepared.fingerprint + String(includeExamples))
         setMessage(
@@ -62,7 +77,7 @@ export function DataSettings() {
       setBusy(false)
     }
   }
-  const pending = repo?.state.outbox.length ?? 0
+  const pending = (repo?.state.outbox.length ?? 0) + (repo?.state.retiredPhotos?.length ?? 0)
   async function resolve(key: string, choice: 'local' | 'remote') {
     try {
       await repo?.resolve(key, choice)
@@ -165,7 +180,9 @@ export function DataSettings() {
       </div>
       <p className="caption">
         Las copias son archivos sin cifrar. La sincronización no sustituye una copia independiente.
-        El temporizador activo permanece en cada dispositivo.
+        Las fotos no se incluyen en el JSON. Descárgalas desde Gimnasio → Fotos y conserva los
+        nombres de los JPEG. Para trasladar también el peso y las fotos del espacio local, exporta
+        allí la copia verificada y luego impórtala en tu cuenta.
       </p>
       <p role="status">{message}</p>
       {repo &&
@@ -232,6 +249,23 @@ export function DataSettings() {
                 ? `Se importará en ${account.email}. Las diferencias con registros existentes se resolverán como conflictos.`
                 : 'Se añadirán registros; los identificadores incompatibles impedirán la importación sin cambiar nada.'}
             </p>
+            <p>
+              {prepared.data.routines?.length ?? 0} versiones de rutina,{' '}
+              {prepared.data.weights?.length ?? 0} mediciones y {prepared.data.photos?.length ?? 0}{' '}
+              fotos.
+            </p>
+            {!!prepared.data.photos?.length && (
+              <label>
+                Adjuntar JPEG de la copia si no están disponibles
+                <input
+                  type="file"
+                  multiple
+                  accept="image/jpeg"
+                  onChange={(e) => attach(Array.from(e.target.files ?? []))}
+                />
+              </label>
+            )}
+            {message && <p role="alert">{message}</p>}
             <button className="button primary" disabled={busy} onClick={() => void confirmImport()}>
               Confirmar importación
             </button>

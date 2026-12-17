@@ -69,18 +69,24 @@ Sin bandeja independiente: se reutilizan las tareas sin fecha.
 - [x] Progreso ponderado sin minutos ficticios, desglose accesible y estados separados de día libre y obligaciones completadas.
 - [x] Accesos a obligaciones fuera de hoy y progreso derivado de las tareas, también offline y al sincronizar.
 
+## Fase 4 — gimnasio
+
+- [x] Rutinas versionadas, registro reversible, integración en Mi día y Agenda.
+- [x] Calendario mensual, rachas por sesión prevista, historial semanal y mensual.
+- [x] Peso con gráfica y correcciones; fotos mensuales privadas y comparación.
+- [ ] Aplicación y verificación remotas del SQL incremental y comprobación en iPhone físico.
+
 ## Siguiente fase funcional — organización y autonomía
 
 - Prioridades más detalladas.
 - Edición de eventos y conflictos de agenda interna (sin Google Calendar).
-- Rutinas personalizadas, cargas, rachas y adherencia que excluya descansos; historial de concentración completo.
+- Historial de concentración completo.
 - Objetivos, hitos y proyectos vinculados a tareas; hábitos y Estudios.
 - Personalización del dashboard, logros e informes semanales/mensuales.
 
 ## Fase posterior — bienestar privado y experiencia iOS
 
 - Ver requisitos detallados en [docs/FUTURE.md](FUTURE.md).
-- Gimnasio con peso semanal y fotografías mensuales privadas en Storage privado, con copia independiente y borrado verificable.
 - Mente y Mi porqué: visión/antivisión y reflexión personal sin prometer efectos terapéuticos.
 - Check-in matutino (10:15, sueño manual, cansancio, energía) y nocturno (23:00, emoción, estrés, tristeza, cansancio, energía), horarios configurables y notificaciones pendientes, sin penalizaciones.
 - Análisis conjunto histórico de sueño y bienestar sin diagnóstico, inferencia causal automática ni puntuación global; recomendación orientativa de siestas.

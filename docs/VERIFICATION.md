@@ -1,5 +1,16 @@
 # Verificación de DayFlow
 
+## Fase 4 · Gimnasio · 17 de diciembre de 2026
+
+- Resultado final: `npm test` **108/108** en 2,1 min (54 Chromium y 54 WebKit con iPhone 13 emulado). Compilación, lint y formato correctos. Vite mantiene el aviso no bloqueante de un paquete de más de 500 kB.
+
+- Primera pasada completa: 105/108. Se corrigió una carrera de escritura local al cargar IndexedDB y se evitó añadir listas vacías de gimnasio al importar copias antiguas. No se relajaron las aserciones.
+- Nuevas pruebas en [gym.spec.ts](../tests/gym.spec.ts): plan anterior, edición por vigencias, orden, XP, cambio de año, rachas y descansos, extras, corrección, peso, dos meses de fotos, deslizador, archivo inválido y restauración con JPEG separado.
+- `npm run test:supabase`: cuentas desechables, solo Docker local, Chromium y WebKit. Se leyeron tres rutinas de prueba de formato anterior y se comprobó que conservaban la versión 1. Dos sesiones sincronizaron plan, entrenamiento, peso y foto creada sin red. Se rechazó el acceso desde otra cuenta y la publicación de una referencia ajena. Dos sustituciones concurrentes produjeron un conflicto; tras elegir la remota solo quedó el archivo elegido. Al eliminar se comprobó que dejaba de estar descargable.
+- Revisión visual puntual de las cuatro vistas con datos aislados. WebKit a 375 px en claro y Chromium a 1280 px en oscuro: sin desbordamiento horizontal ni infracciones de los criterios WCAG A/AA analizados por Axe. Se acortaron los meses del comparador móvil para mostrar el año.
+- PWA de producción, service worker activo en ambos motores: navegación sin conexión, recarga de tarea y barra de libertad, medición y foto locales recuperadas sin red. Los archivos de prueba son iconos, no imágenes personales.
+- No se ha contactado con Supabase alojado. Faltan la aplicación y validación remotas del SQL, y la prueba en iPhone físico con permisos reales de cámara y galería. No se garantiza soporte de originales HEIC: la entrada debe ser JPEG, PNG o WebP.
+
 ## Fase 3.6 · 17 de diciembre de 2026
 
 - Resultado final: `npm test` 98/98 en 1,8 min (49 Chromium y 49 WebKit con iPhone 13 emulado). `npm run build`, `npm run lint` y `npm run format:check` correctos.
@@ -114,4 +125,4 @@ node scripts/visual-check.mjs
 
 ## Lo que estas pruebas no garantizan
 
-Estas pruebas locales no certifican el proyecto alojado. El usuario verificó por separado la conexión de 2.5 antes de 3.1. Tampoco se ha probado en iPhone físico, instalado mediante Safari real ni auditado manualmente con VoiceOver. WebKit emulado no equivale a iOS. No se verifican notificaciones de fondo, widgets iOS, módulos de bienestar/fotos ni cifrado de almacenamiento local: quedan fuera del alcance actual según [docs/FUTURE.md](FUTURE.md). Axe no certifica por sí solo accesibilidad completa.
+Estas pruebas locales no certifican el proyecto alojado. Tampoco se ha probado en iPhone físico, instalado mediante Safari real ni auditado manualmente con VoiceOver. WebKit emulado no equivale a iOS. No se verifican notificaciones de fondo, widgets iOS, Mente ni sueño. El almacenamiento local no está cifrado. Axe no certifica por sí solo accesibilidad completa.

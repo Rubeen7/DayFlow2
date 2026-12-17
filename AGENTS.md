@@ -24,7 +24,7 @@
 
 ## Privacidad y datos
 
-- No analítica ni datos de salud en esta fase. Solo conectar al proyecto Supabase configurado; claves publicables en frontend, nunca secret/service_role.
+- Sin analítica. Peso y fotos solo por decisión del usuario, en IndexedDB separado por propietario y Storage privado para los JPEG de cuentas. Nunca en localStorage, caché pública o XP. Solo conectar al proyecto Supabase configurado; claves publicables en frontend, nunca secret/service_role.
 - Fuentes e iconos locales. No añadir CDNs por defecto.
 - LocalStorage no está cifrado: no usar para fotografías o registros sensibles.
 - Nunca sobrescribir un archivo corrupto automáticamente. Conservarlo y ofrecer descarga/restablecimiento explícito.
@@ -39,7 +39,7 @@
 
 ## Funcionalidades futuras (no implementar en fase 2.5)
 
-- Respetar [los requisitos futuros](docs/FUTURE.md): gimnasio personalizable, peso semanal y fotografías mensuales privadas; Mente y Mi porqué; sueño manual y orientación de siestas.
+- Preservar el gimnasio de fase 4: planes con vigencia, instantáneas de sesión, descanso fuera de rachas, copias de JPEG independientes. Respetar [los requisitos futuros](docs/FUTURE.md) de Mente y Mi porqué, sueño manual y orientación de siestas.
 - Check-in matutino 10:15 y nocturno 23:00, horarios configurables, registros separados, rápidos y opcionales. Notificaciones pendientes, sin penalizaciones.
 - Comparaciones históricas de sueño, cansancio, energía, estrés, tristeza y ánimo sin diagnóstico, inferencia causal automática ni puntuación global de bienestar.
 

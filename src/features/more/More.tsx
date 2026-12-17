@@ -1,3 +1,5 @@
+import { useAccount } from '../account/Account'
+import { exportBackup } from '../../core/sync/backup'
 import { useState } from 'react'
 import {
   ArrowUpRight,
@@ -44,11 +46,12 @@ export function More() {
   const [resetting, setResetting] = useState(false)
   const [progress, setProgress] = useState('')
   const selected = modules.find((m) => m.id === moduleId)
-  function download(raw = false) {
+  const repo = useAccount()?.repo
+  async function download(raw = false) {
     try {
       const content = raw
         ? (localStorage.getItem(STORAGE_KEY) ?? '{}')
-        : JSON.stringify(data, null, 2)
+        : await exportBackup(data, repo?.owner)
       const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }))
       const a = document.createElement('a')
       a.href = url
@@ -341,8 +344,10 @@ export function More() {
         <Modal title="¿Empezar de nuevo?" close={() => setResetting(false)}>
           <div className="form-stack">
             <p>
-              Se eliminarán las tareas, eventos, entrenamientos y sesiones de este navegador. Tus
-              ajustes se conservarán. Esta acción no se puede deshacer.
+              Se eliminarán tareas, eventos, sesiones, rutinas, entrenamientos, mediciones y fotos{' '}
+              {repo ? 'de tu cuenta y sus dispositivos al sincronizar' : 'de este navegador'}.
+              Descarga las fotos por separado. Tus ajustes se conservarán. Esta acción no se puede
+              deshacer.
             </p>
             <button className="button secondary" onClick={() => download()}>
               <Download size={16} />

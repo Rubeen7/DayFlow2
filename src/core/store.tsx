@@ -111,7 +111,7 @@ function useStoreState() {
     [repo],
   )
   useEffect(() => {
-    if (blocked || repo || failed.current) return
+    if (!privateReady || blocked || repo || failed.current) return
     // Persistence is an external system; report failures rather than silently losing changes.
     try {
       saveData(data)
@@ -123,7 +123,7 @@ function useStoreState() {
         'El navegador no permite guardar los cambios. Exporta una copia desde Ajustes antes de salir.',
       )
     }
-  }, [data, blocked, repo])
+  }, [data, blocked, repo, privateReady])
   useEffect(() => {
     if (!toast) return
     const timeout = setTimeout(() => {

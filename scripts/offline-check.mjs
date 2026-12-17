@@ -42,8 +42,23 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     await page.goto(`http://localhost:4173/#${route}`)
     await page.getByRole('heading', { level: 1 }).waitFor()
   }
+  await page.goto('http://localhost:4173/#gym')
+  const gymButton = (label) => page.getByRole('button', { name: label, exact: true })
+  await gymButton('Peso').click()
+  await gymButton('Registrar peso').click()
+  await page.getByLabel('Peso (kg)').fill('71.5')
+  await gymButton('Guardar medición').click()
+  await gymButton('Fotos').click()
+  await gymButton('Frontal').click()
+  await page.locator('dialog input[type=file]').last().setInputFiles('public/icon-192.png')
+  await expect(page.locator('.photo-slots img')).toBeVisible()
+  await page.reload()
+  await gymButton('Peso').click()
+  await expect(page.locator('.weight-now')).toHaveText('71,5 kg')
+  await gymButton('Fotos').click()
+  await expect(page.locator('.photo-slots img')).toBeVisible()
   console.log(
-    `${name}: standalone manifest, icons, service worker, five routes offline and persisted freedom OK`,
+    `${name}: standalone manifest, icons, service worker, five routes offline, persisted freedom, weight and photo OK`,
   )
   await browser.close()
 }

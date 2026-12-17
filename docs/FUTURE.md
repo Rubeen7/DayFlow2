@@ -10,9 +10,9 @@ Este documento recoge las funcionalidades acordadas para fases posteriores a la 
 - El descanso no se gana ni se pierde; ningún registro de bienestar ni inactividad genera penalizaciones.
 - Ánimo, estrés, tristeza, cansancio, energía, sueño, peso y fotografías permanecen separados de XP y productividad.
 
-## Gimnasio y evolución física
+## Gimnasio y evolución física · implementado en fase 4
 
-- Rutinas personalizables (editor de días, ejercicios, series y repeticiones) y registro de cargas.
+- Rutinas personalizables (editor de días, ejercicios, series y repeticiones previstas). No se registran cargas ni series o repeticiones realizadas por ejercicio.
 - Rachas y constancia/adherencia real que excluyan los días de descanso de penalizaciones.
 - Registro semanal de peso.
 - Fotografías mensuales privadas almacenadas de forma segura (bucket privado `dayflow-private` en Supabase Storage, con copia independiente y borrado verificable; nunca en `localStorage`).

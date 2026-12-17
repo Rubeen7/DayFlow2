@@ -221,6 +221,23 @@ try {
   console.log(
     'REAL LOCAL: Auth, blocked signup, RLS read/write/owner protection, CAS conflicts, idempotency, tombstones and private Storage passed',
   )
+  // Solo fixtures de las cuentas desechables de Docker, con el contrato anterior.
+  for (const weekday of [1, 2, 4]) {
+    const created = await a.rpc('df_apply_change', {
+      ...command,
+      record_id: 'routine-' + weekday,
+      kind: 'routines',
+      operation_id: randomUUID(),
+      content: {
+        weekday,
+        title: 'Plan ' + weekday,
+        subtitle: 'Torso',
+        minutes: 45,
+        exercises: [{ name: 'Press', sets: '4 × 8-12' }],
+      },
+    })
+    assert.equal(created.data?.status, 'ok')
+  }
   const appEnv = {
     ...process.env,
     DAYFLOW_TEST: '1',
@@ -228,7 +245,7 @@ try {
     VITE_SUPABASE_URL: url,
     VITE_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
   }
-  const output = 'artifacts/phase-3.6/sync-build'
+  const output = 'artifacts/phase-4/sync-build'
   execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', output], {
     env: appEnv,
     stdio: ['ignore', 'ignore', 'inherit'],
@@ -556,6 +573,120 @@ try {
       'REAL LOCAL ' +
         name +
         ': series, RLS, SQL validation, priority downgrade, offline deletion and cancellation passed',
+    )
+    const gym = async (p) => nav(p).getByRole('button', { name: 'Gimnasio', exact: true }).click()
+    const btn = (p, label) => p.getByRole('button', { name: label, exact: true })
+    await gym(p1)
+    await btn(p1, 'Rutina').click()
+    const day = p1.getByLabel('Día de la semana')
+    await day.selectOption('1')
+    await expect(p1.getByLabel('Nombre del entrenamiento')).toHaveValue('Plan 1')
+    const weekday = name === 'chromium' ? '2' : '4'
+    await day.selectOption(weekday)
+    await expect(p1.getByLabel('Nombre del entrenamiento')).toHaveValue('Plan ' + weekday)
+    await ctx1.setOffline(true)
+    await p1.getByLabel('Nombre del entrenamiento').fill('Sesión ' + name)
+    await btn(p1, 'Guardar rutina').click()
+    await p1
+      .getByRole('button', {
+        name: /Marcar entrenamiento completado|Registrar entrenamiento adicional/,
+      })
+      .click()
+    await btn(p1, 'Peso').click()
+    await btn(p1, 'Registrar peso').click()
+    await p1.getByLabel('Peso (kg)').fill('71.5')
+    await btn(p1, 'Guardar medición').click()
+    await btn(p1, 'Fotos').click()
+    const addPhoto = async (path) => {
+      await btn(p1, 'Frontal').click()
+      await p1.locator('dialog input[type=file]').last().setInputFiles(path)
+      await expect(p1.getByRole('dialog')).toHaveCount(0)
+      await expect(p1.locator('.photo-slots img')).toBeVisible()
+    }
+    await addPhoto('public/icon-192.png')
+    await p1.reload()
+    await btn(p1, 'Fotos').click()
+    await expect(p1.locator('.photo-slots img')).toBeVisible()
+    await ctx1.setOffline(false)
+    await sync(p1)
+    await sync(p2)
+    await gym(p2)
+    await expect(btn(p2, 'Registrado · Deshacer')).toBeVisible()
+    await btn(p2, 'Rutina').click()
+    await p2.getByLabel('Día de la semana').selectOption(weekday)
+    await expect(p2.getByLabel('Nombre del entrenamiento')).toHaveValue('Sesión ' + name)
+    await btn(p2, 'Cerrar').click()
+    await btn(p2, 'Peso').click()
+    await expect(p2.locator('.weight-now')).toHaveText('71,5 kg')
+    await btn(p2, 'Fotos').click()
+    await expect(p2.locator('.photo-slots img')).toBeVisible()
+    const photoPath = async () => {
+      const row = await a.from('df_photos').select('body').eq('deleted', false).single()
+      assert.equal(row.error, null)
+      return users[0].id + '/gym/' + row.data.body.file
+    }
+    const original = await photoPath()
+    assert.ok((await b.storage.from('dayflow-private').download(original)).error)
+    const ref = (await a.from('df_photos').select('*').eq('deleted', false).single()).data
+    const foreign = await b.rpc('df_apply_change', {
+      ...command,
+      kind: 'photos',
+      record_id: ref.id,
+      operation_id: randomUUID(),
+      content: ref.body,
+    })
+    assert.match(foreign.error?.message ?? '', /Missing private photograph/)
+    for (const table of ['df_routines', 'df_weights', 'df_photos', 'df_workouts']) {
+      assert.deepEqual((await b.from(table).select('*')).data, [])
+      assert.ok(
+        (await b.from(table).insert({ id: 'invalid', owner_id: users[0].id, body: {} })).error,
+      )
+    }
+    // Dos sustituciones del mismo mes, con una sesión sin red.
+    await ctx2.setOffline(true)
+    await btn(p2, 'Frontal').click()
+    await p2.locator('dialog input[type=file]').last().setInputFiles('public/icon-192.png')
+    await expect(p2.getByRole('dialog')).toHaveCount(0)
+    await gym(p1)
+    await btn(p1, 'Fotos').click()
+    await addPhoto('public/icon-512.png')
+    await sync(p1)
+    const replacement = await photoPath()
+    assert.notEqual(original, replacement)
+    const bucket = a.storage.from('dayflow-private')
+    assert.ok((await bucket.download(original)).error)
+    assert.equal((await bucket.download(replacement)).data.type, 'image/jpeg')
+    await ctx2.setOffline(false)
+    await nav(p2).getByRole('button', { name: 'Más', exact: true }).click()
+    await btn(p2, 'Sincronizar ahora').click()
+    await expect(p2.getByRole('heading', { name: 'Conflicto · photos' })).toBeVisible()
+    await btn(p2, 'Usar versión remota').click()
+    await sync(p2)
+    assert.deepEqual(
+      (await bucket.list(users[0].id + '/gym')).data.map((f) => f.name),
+      [replacement.split('/').at(-1)],
+    )
+    await gym(p2)
+    await btn(p2, 'Fotos').click()
+    await expect(p2.locator('.photo-slots img')).toBeVisible()
+    await btn(p2, 'Frontal').click()
+    await btn(p2, 'Eliminar foto').click()
+    await btn(p2, 'Confirmar eliminación').click()
+    await btn(p2, 'Hoy').click()
+    await btn(p2, 'Registrado · Deshacer').click()
+    await sync(p2)
+    await sync(p1)
+    assert.ok((await bucket.download(replacement)).error)
+    assert.equal((await a.from('df_workouts').select('*').eq('deleted', false)).data.length, 0)
+    assert.equal(
+      (await a.from('df_routines').select('*').like('id', 'routine-%').eq('version', 1)).data
+        .length,
+      3,
+    )
+    console.log(
+      'REAL LOCAL ' +
+        name +
+        ': legacy routines intact, gym edits, weight, offline photo, private replacement, removal and workout undo OK',
     )
     await p1.reload()
     await expect(p1.getByRole('heading', { name: 'Datos y sincronización' })).toBeVisible()

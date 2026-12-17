@@ -1,3 +1,4 @@
+import { dropFile } from './privateFiles'
 import { newId } from '../id'
 import type { AppData } from '../model'
 import { validateImport } from './backup'
@@ -11,6 +12,10 @@ import {
   type Kind,
   type Body,
 } from './types'
+function retire(state: LocalAccount, file: unknown) {
+  if (typeof file === 'string' && !state.retiredPhotos?.includes(file))
+    (state.retiredPhotos ??= []).push(file)
+}
 export class AccountRepository {
   state!: LocalAccount
   error = ''
@@ -115,6 +120,15 @@ export class AccountRepository {
       const conflict = s.conflicts[key]
       if (!conflict) return
       const latest = s.outbox.filter((o) => keyOf(o.kind, o.recordId) === key).at(-1)!
+      if (latest.kind === 'photos') {
+        for (const op of s.outbox)
+          if (
+            keyOf(op.kind, op.recordId) === key &&
+            (choice === 'remote' || op.body.file !== latest.body.file) &&
+            op.body.file !== conflict.remote?.body.file
+          )
+            retire(s, op.body.file)
+      }
       s.outbox = s.outbox.filter((o) => keyOf(o.kind, o.recordId) !== key)
       if (conflict.remote) s.rows[key] = conflict.remote
       else delete s.rows[key]
@@ -135,10 +149,20 @@ export class AccountRepository {
     this.emit()
     try {
       // Immutable operation IDs survive a lost response. Server receipts make retries safe.
+      const delayed = new Set<string>()
       for (;;) {
-        const op = this.state.outbox.find((o) => !this.state.conflicts[keyOf(o.kind, o.recordId)])
+        const op = this.state.outbox.find(
+          (o) =>
+            !delayed.has(keyOf(o.kind, o.recordId)) &&
+            !this.state.conflicts[keyOf(o.kind, o.recordId)],
+        )
         if (!op) break
-        const result = await this.transport.push(op)
+        const result = await this.transport.push(op).catch((error) => {
+          if (op.kind !== 'photos') throw error
+          delayed.add(keyOf(op.kind, op.recordId))
+          return null
+        })
+        if (!result) continue
         await this.commit((s) => {
           const key = keyOf(op.kind, op.recordId)
           if (result.status === 'conflict') {
@@ -184,6 +208,8 @@ export class AccountRepository {
             return
           }
           if (result.record.owner_id !== s.owner) throw new Error('owner')
+          if (op.kind === 'photos' && (op.deleted || s.rows[key]?.body.file !== op.body.file))
+            retire(s, s.rows[key]?.body.file)
           s.rows[key] = result.record
           s.outbox = s.outbox.filter((o) => o.id !== op.id)
         })
@@ -193,11 +219,27 @@ export class AccountRepository {
         for (const { kind, row } of remote) {
           if (row.owner_id !== s.owner) throw new Error('owner')
           const key = keyOf(kind, row.id)
-          if (!s.rows[key] || row.version > s.rows[key].version) s.rows[key] = row
+          if (!s.rows[key] || row.version > s.rows[key].version) {
+            if (kind === 'photos' && (row.deleted || row.body.file !== s.rows[key]?.body.file))
+              retire(s, s.rows[key]?.body.file)
+            s.rows[key] = row
+          }
         }
         project(s) // Validation before committing remote data.
         if (!s.outbox.length) s.lastSync = new Date().toISOString()
       })
+      // Solo después de confirmar el cambio. La lista persiste si se interrumpe el borrado.
+      for (const file of this.state.retiredPhotos ?? []) {
+        if (this.state.outbox.some((o) => o.kind === 'photos' && o.body.file === file)) continue
+        if (!this.data.photos?.some((p) => p.file === file)) {
+          await this.transport.removePhoto?.(file)
+          await dropFile(this.owner, file)
+        }
+        await this.commit((s) => {
+          s.retiredPhotos = s.retiredPhotos?.filter((f) => f !== file)
+        })
+      }
+      if (delayed.size) throw new Error('Subidas pendientes')
     } catch {
       this.error =
         'No se pudo completar la sincronización. Los cambios pendientes se conservan; revisa la sesión y la conexión.'

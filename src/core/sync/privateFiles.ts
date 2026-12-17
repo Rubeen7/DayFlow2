@@ -34,8 +34,13 @@ export function saveGuest(before: PrivateData, after: PrivateData) {
     return s.put({ version: 1, weights: after.weights, photos: after.photos }, 'guest')
   })
 }
-export const cachedFile = (owner: string, file: string): Promise<Blob | undefined> =>
-  transaction((s) => s.get([owner, file]))
-export const storeFile = (owner: string, file: string, blob: Blob) =>
-  transaction((s) => s.put(blob, [owner, file]))
+// WebKit en sesiones privadas no permite guardar Blob en IndexedDB.
+export async function cachedFile(owner: string, file: string) {
+  const bytes = await transaction((s) => s.get([owner, file]))
+  return bytes ? new Blob([bytes], { type: 'image/jpeg' }) : undefined
+}
+export async function storeFile(owner: string, file: string, blob: Blob) {
+  const bytes = await blob.arrayBuffer()
+  return transaction((s) => s.put(bytes, [owner, file]))
+}
 export const dropFile = (owner: string, file: string) => transaction((s) => s.delete([owner, file]))

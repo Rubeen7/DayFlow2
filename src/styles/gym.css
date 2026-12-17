@@ -107,8 +107,10 @@
 .gym-month h2 {
   flex: 1;
   text-align: center;
-  text-transform: capitalize;
   font-size: 17px;
+}
+.gym-month h2::first-letter {
+  text-transform: uppercase;
 }
 .gym-month .text-button {
   padding: 0 6px;
@@ -257,4 +259,136 @@
 }
 .weight-add {
   margin-top: 20px;
+}
+.photo-layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.photo-month {
+  margin: 18px 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.photo-month input,
+.photo-pair select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.photo-slots,
+.photo-pair {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.photo-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.photo-slots button {
+  font-weight: 600;
+  font-size: 13px;
+}
+.photo-slots button > span,
+.photo-preview,
+.comparison > div {
+  background: var(--surface-soft);
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.photo-slots button > span {
+  aspect-ratio: 3/4;
+  border: 1px dashed var(--control-border);
+  margin-bottom: 8px;
+  color: var(--primary);
+}
+.photo-slots small {
+  display: block;
+  color: var(--muted);
+}
+.photo-slots img,
+.photo-preview img,
+.comparison img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+.photo-preview img {
+  max-height: 42dvh;
+}
+.photo-input {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.photo-input input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.photo-input:focus-within {
+  outline: 2px solid var(--primary);
+}
+.comparison {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 4px;
+  position: relative;
+}
+.comparison > div {
+  width: 50%;
+  aspect-ratio: 3/4;
+}
+.sliding {
+  aspect-ratio: 3/4;
+  max-height: 60dvh;
+  align-self: center;
+  width: 100%;
+}
+.sliding > div {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.sliding i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: white;
+  box-shadow: 0 0 5px #0005;
+}
+.sliding input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.sliding:focus-within {
+  outline: 2px solid var(--primary);
+}
+.sliding i:after {
+  content: '↔';
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--surface);
+  padding: 9px;
+  border-radius: 50%;
+  color: var(--primary);
+}
+@media (max-width: 850px) {
+  .photo-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

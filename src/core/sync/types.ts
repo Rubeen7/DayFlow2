@@ -44,11 +44,14 @@ export interface LocalAccount {
   focus: AppData['focus']
   lastSync: string | null
   imported: string[]
+  retiredPhotos?: string[]
 }
 export type ApplyResult =
   | { status: 'ok'; record: CloudRow }
   | { status: 'conflict'; record: CloudRow | null; priorityFull?: boolean }
 export interface Transport {
+  removePhoto?(file: string): Promise<void>
+  downloadPhoto?(file: string): Promise<Blob>
   pull(): Promise<{ kind: Kind; row: CloudRow }[]>
   push(op: Operation): Promise<ApplyResult>
 }
