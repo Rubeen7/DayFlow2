@@ -54,6 +54,7 @@ function DayFlow() {
   const [actualInput, setActualInput] = useState('')
   const [focusing, setFocusing] = useState(false)
   const [focusMinutes, setFocusMinutes] = useState(25)
+  const [obligationFilter, setObligationFilter] = useState<'Sin fecha' | 'Pendientes'>()
   const [taskDate, setTaskDate] = useState<string | undefined>()
   const [help, setHelp] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
@@ -76,7 +77,8 @@ function DayFlow() {
     const id = setInterval(() => setNow(Date.now()), 30000)
     return () => clearInterval(id)
   }, [])
-  function navigate(next: Route) {
+  function navigate(next: Route, obligations?: 'Sin fecha' | 'Pendientes') {
+    setObligationFilter(obligations)
     location.hash = next
     setRoute(next)
     requestAnimationFrame(() => mainRef.current?.focus())
@@ -231,7 +233,7 @@ function DayFlow() {
                 }}
               />
             ) : route === 'tasks' ? (
-              <Tasks edit={setEditor} />
+              <Tasks edit={setEditor} obligationFilter={obligationFilter} />
             ) : route === 'calendar' ? (
               <Calendar
                 edit={setEditor}

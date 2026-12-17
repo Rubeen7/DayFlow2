@@ -64,6 +64,11 @@ Sin bandeja independiente: se reutilizan las tareas sin fecha.
 - [x] Creación contextual, asignación de pendientes, orden táctil y arrastre en escritorio, prioridades y edición de apariciones.
 - [x] Orden persistente por tarea, copias, conflictos y verificación offline con sincronización local.
 
+## Fase 3.6 — libertad y carga pendiente
+
+- [x] Progreso ponderado sin minutos ficticios, desglose accesible y estados separados de día libre y obligaciones completadas.
+- [x] Accesos a obligaciones fuera de hoy y progreso derivado de las tareas, también offline y al sincronizar.
+
 ## Siguiente fase funcional — organización y autonomía
 
 - Prioridades más detalladas.

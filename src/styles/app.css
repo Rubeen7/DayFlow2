@@ -648,6 +648,31 @@ main {
   position: relative;
   z-index: 2;
 }
+.freedom-label,
+.freedom-load,
+.freedom-load span {
+  display: flex;
+  align-items: center;
+}
+.freedom-label .icon-button {
+  margin: -13px 0 -13px -4px;
+  color: var(--green);
+}
+.freedom-label .icon-button:hover {
+  background: transparent;
+  color: var(--text);
+}
+.freedom-load {
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.freedom-load span {
+  gap: 5px;
+}
+.freedom-load .without-estimate {
+  font-weight: 600;
+}
 .freedom-card .eyebrow {
   font-size: 11px;
   color: #446c56;
@@ -659,15 +684,15 @@ main {
   border-radius: 50%;
   background: #558d70;
 }
-.freedom-card h2 {
+.freedom-copy h2 {
   color: #304f42;
   font-size: 24px;
   letter-spacing: -0.7px;
   margin: 9px 0 7px;
 }
-.freedom-card p {
+.freedom-copy p {
   font-size: 13px;
-  color: #476851;
+  color: #355842;
 }
 .freedom-progress {
   display: flex;
@@ -690,11 +715,15 @@ main {
   border-radius: 20px;
   transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
+.freedom-progress > svg {
+  color: var(--green);
+  flex-shrink: 0;
+}
 .freedom-progress .progress-track {
-  height: 8px;
+  height: 9px;
 }
 .freedom-progress strong {
-  color: #377052;
+  color: #2e6448;
   font-family: var(--font-display);
   font-size: 23px;
   font-variant-numeric: tabular-nums;
@@ -2229,12 +2258,12 @@ textarea::placeholder {
   background: #20352d;
   border-color: #2d483b;
 }
-[data-theme='dark'] .freedom-card h2 {
+[data-theme='dark'] .freedom-copy h2 {
   color: #d6e8dd;
 }
-[data-theme='dark'] .freedom-card p,
+[data-theme='dark'] .freedom-copy p,
 [data-theme='dark'] .freedom-card .eyebrow {
-  color: #b1cbb9;
+  color: #cde5d7;
 }
 [data-theme='dark'] .freedom-progress strong {
   color: #a0d4b8;
@@ -2516,18 +2545,19 @@ textarea::placeholder {
   .freedom-copy {
     width: 100%;
   }
-  .freedom-card h2 {
+  .freedom-copy h2 {
     font-size: 21px;
     line-height: 1.4;
     max-width: 255px;
     margin: 8px 0 6px;
   }
-  .freedom-card p {
+  .freedom-copy p {
     font-size: 12px;
     max-width: 265px;
   }
-  .freedom-load {
-    display: block;
+  .freedom-card .freedom-load {
+    max-width: none;
+    gap: 5px 12px;
   }
   .freedom-progress {
     margin-top: 10px;
@@ -2541,6 +2571,9 @@ textarea::placeholder {
     width: 145px;
     right: -35px;
     opacity: 0.32;
+  }
+  [data-theme='dark'] .freedom-art {
+    opacity: 0.23;
   }
   .freedom-art .art-sun {
     width: 40px;
@@ -3419,19 +3452,42 @@ textarea::placeholder {
 .reschedule-actions .button {
   min-height: 44px;
 }
-.reschedule-notice {
-  margin-top: 14px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
+.outside-today {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 0 18px;
+  margin: -10px 0 12px;
   font-size: 13px;
   color: var(--muted);
+}
+.outside-today button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--text);
+}
+.outside-today button:hover,
+.outside-today svg {
+  color: var(--primary);
+}
+.outside-today strong {
+  background: var(--violet-soft);
+  color: var(--primary);
+  padding: 2px 6px;
+  border-radius: 7px;
+}
+@media (max-width: 520px) {
+  .outside-today {
+    gap: 0 12px;
+    margin: -5px 0 6px;
+  }
+  .outside-today > span {
+    flex-basis: 100%;
+    font-size: 12px;
+  }
 }
 @media (max-width: 720px) {
   .reschedule-actions {

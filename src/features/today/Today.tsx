@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   Check,
   Clock3,
-  Coffee,
   Flag,
   Leaf,
   Play,
@@ -18,7 +17,6 @@ import {
   planningDay,
   formatDate,
   freedom,
-  minutesLabel,
   reschedulableTasks,
   type Route,
   type Task,
@@ -27,6 +25,7 @@ import { useStore } from '../../core/store'
 import { Card, Empty, SectionTitle, TaskRow } from '../../ui/components'
 import { LevelProgress } from '../../ui/LevelProgress'
 import { QuickTask } from '../../ui/QuickTask'
+import { FreedomCard } from './FreedomCard'
 import { Gym } from '../gym/Gym'
 export function Today({
   navigate,
@@ -35,7 +34,7 @@ export function Today({
   add,
   now,
 }: {
-  navigate: (r: Route) => void
+  navigate: (r: Route, obligations?: 'Sin fecha' | 'Pendientes') => void
   edit: (t: Task) => void
   focus: (minutes?: number) => void
   add: () => void
@@ -45,7 +44,9 @@ export function Today({
   const today = planningDay(new Date(now))
   const tasks = tasksOn(data, today, today)
   const stats = freedom(tasks, today)
-  const reschedulable = reschedulableTasks(data.tasks, today)
+  const finished = stats.total > 0 && stats.done === stats.total
+  const unplanned = data.tasks.filter((t) => t.required && !t.date && !t.completedAt).length
+  const overdue = reschedulableTasks(data.tasks, today).filter((t) => t.required).length
   const priorities = tasks.filter((t) => t.priority)
   const required = tasks.filter((t) => !t.priority && t.required)
   const optional = tasks.filter((t) => !t.priority && !t.required)
@@ -91,60 +92,22 @@ export function Today({
           </button>
         </div>
       )}
-      <section
-        className={`freedom-card ${stats.percent === 100 ? 'freedom-complete' : ''}`}
-        aria-label="Tu libertad de hoy"
-      >
-        <div className="freedom-copy">
-          <span className="eyebrow">
-            <span className="live-dot" />
-            TU LIBERTAD DE HOY
-          </span>
-          <h2>
-            {stats.percent === 100 ? 'El resto del día es tuyo.' : 'Menos pendientes. Más vida.'}
-          </h2>
-          <p>
-            {stats.total
-              ? `${stats.done} de ${stats.total} obligaciones completadas`
-              : 'Sin obligaciones planificadas para hoy'}
-            {stats.remaining > 0 && (
-              <span className="freedom-load"> · {minutesLabel(stats.remaining)} pendientes</span>
-            )}
-          </p>
-          <div className="freedom-progress">
-            <div
-              className="progress-track"
-              role="progressbar"
-              aria-label="Obligaciones completadas"
-              aria-valuenow={stats.percent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <span style={{ width: `${stats.percent}%` }} />
-            </div>
-            <strong>
-              {stats.percent}
-              <span>%</span>
-            </strong>
-          </div>
-          {stats.percent === 100 && (
-            <p className="freedom-invitation">
-              <Coffee size={15} />
-              Disfruta de tu tiempo, sin añadir nada más.
-            </p>
+      <FreedomCard stats={stats} />
+      {(unplanned > 0 || overdue > 0) && (
+        <section className="outside-today" aria-label="Obligaciones fuera de hoy">
+          <span>Fuera de hoy</span>
+          {unplanned > 0 && (
+            <button onClick={() => navigate('tasks', 'Sin fecha')}>
+              Sin fecha <strong>{unplanned}</strong> <ArrowRight size={14} />
+            </button>
           )}
-        </div>
-        <div className="freedom-art" aria-hidden="true">
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-          <div className="orbit orbit-three" />
-          <div className="art-sun" />
-          <div className="art-hill hill-back" />
-          <div className="art-hill hill-front" />
-          <div className="art-leaf leaf-one" />
-          <div className="art-leaf leaf-two" />
-        </div>
-      </section>
+          {overdue > 0 && (
+            <button onClick={() => navigate('tasks', 'Pendientes')}>
+              Por reprogramar <strong>{overdue}</strong> <ArrowRight size={14} />
+            </button>
+          )}
+        </section>
+      )}
       <div className="dashboard-grid">
         <div className="stack">
           <Card className="priorities-card">
@@ -159,6 +122,8 @@ export function Today({
             />
             {priorities.length ? (
               priorities.map((t) => <TaskRow key={t.id} task={t} edit={() => edit(t)} />)
+            ) : finished ? (
+              <p className="inline-empty">Sin prioridades para hoy.</p>
             ) : (
               <Empty
                 title="Lo importante, a la vista"
@@ -170,7 +135,9 @@ export function Today({
                 }
               />
             )}
-            <QuickTask />
+            <div hidden={finished}>
+              <QuickTask />
+            </div>
           </Card>
           <Card className="missions-card">
             <SectionTitle
@@ -201,17 +168,6 @@ export function Today({
               optional.map((t) => <TaskRow key={t.id} task={t} edit={() => edit(t)} />)
             ) : (
               <p className="inline-empty">Este espacio no necesita llenarse.</p>
-            )}
-            {reschedulable.length > 0 && (
-              <div className="reschedule-notice">
-                <span>
-                  {reschedulable.length} tarea{reschedulable.length === 1 ? '' : 's'} de días
-                  anteriores por reprogramar
-                </span>
-                <button className="text-button" onClick={() => navigate('tasks')}>
-                  Revisar <ArrowRight size={14} />
-                </button>
-              </div>
             )}
           </Card>
           <section className="week-card">
@@ -254,8 +210,8 @@ export function Today({
                 <Clock3 size={22} />
               </span>
               <div>
-                <h2>Empieza por 5 minutos</h2>
-                <p>Un comienzo pequeño, sin distracciones.</p>
+                <h2>{finished ? 'Concentración' : 'Empieza por 5 minutos'}</h2>
+                {!finished && <p>Un comienzo pequeño, sin distracciones.</p>}
               </div>
             </div>
             <div className="focus-choices">

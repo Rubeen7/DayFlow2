@@ -141,9 +141,9 @@ test('pendientes de reprogramar: no cuentan en libertad hasta moverlas, muestran
 
   const freedomBar = page.getByRole('progressbar', { name: 'Obligaciones completadas' })
   await expect(freedomBar).toHaveAttribute('aria-valuenow', '100')
-  await expect(page.getByText(/2 tareas de días anteriores por reprogramar/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Por reprogramar 2' })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Revisar', exact: true }).click()
+  await page.getByRole('button', { name: 'Por reprogramar 2', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Pendientes de reprogramar' })).toBeVisible()
   await expect(page.getByText('Fecha límite vencida', { exact: true })).toBeVisible()
   await expect(page.getByText('Enviar informe atrasado', { exact: true })).toHaveCount(1)

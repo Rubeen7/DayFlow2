@@ -115,14 +115,33 @@ export function minutesLabel(minutes: number) {
     : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
 }
 export function freedom(tasks: Task[], date: string) {
-  const required = tasks.filter((t) => t.required && t.date === date)
-  const done = required.filter((t) => t.completedAt).length
-  return {
-    total: required.length,
-    done,
-    percent: required.length ? Math.round((done / required.length) * 100) : 100,
-    remaining: required.filter((t) => !t.completedAt).reduce((sum, t) => sum + (t.minutes ?? 0), 0),
+  let total = 0,
+    done = 0,
+    estimated = 0,
+    minutes = 0,
+    remaining = 0,
+    missing = 0
+  for (const task of tasks) {
+    if (!task.required || task.date !== date) continue
+    total++
+    if (task.completedAt) done++
+    if (task.minutes && task.minutes > 0) {
+      estimated++
+      minutes += task.minutes
+      if (!task.completedAt) remaining += task.minutes
+    } else if (!task.completedAt) missing++
   }
+  // Cada grupo pesa según su tamaño. Solo dentro del estimado se pondera por minutos.
+  const unestimated = total - estimated
+  const byTime = minutes ? estimated * ((minutes - remaining) / minutes) : 0
+  const byCount = unestimated - missing
+  const percent =
+    done === total
+      ? 100
+      : done === 0
+        ? 0
+        : Math.min(99, Math.max(1, Math.round((100 * (byTime + byCount)) / total)))
+  return { total, done, percent, remaining, missing, minutes, unestimated }
 }
 export function reschedulableTasks(tasks: Task[], today = dayKey()) {
   return tasks.filter((t) => !t.seriesId && !t.completedAt && !!t.date && t.date < today)

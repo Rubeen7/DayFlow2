@@ -1,4 +1,4 @@
-import { chromium, webkit } from '@playwright/test'
+import { chromium, webkit, expect } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { localOnly } from './local-only.mjs'
 for (const [name, engine] of Object.entries({ chromium, webkit })) {
@@ -23,17 +23,27 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
   await context.setOffline(true)
   await page.reload()
   await page.getByRole('heading', { level: 1 }).waitFor()
+  const bar = page.getByRole('progressbar', { name: 'Obligaciones completadas' })
+  await page.getByRole('button', { name: /Empezar sin ejemplos/ }).click()
+  await expect(bar).toHaveAttribute('aria-valuetext', /Día libre/)
   await page.getByRole('button', { name: 'Nueva tarea', exact: true }).click()
   await page.getByLabel('¿Qué quieres hacer?').fill('Tarea creada sin conexión')
   await page.getByRole('button', { name: 'Crear tarea', exact: true }).click()
   await page.reload()
   await page.getByText('Tarea creada sin conexión', { exact: true }).waitFor()
+  await expect(bar).toHaveAttribute('aria-valuenow', '0')
+  await expect(page.locator('.freedom-load')).toContainText('1 sin estimación')
+  await page.getByRole('checkbox', { name: 'Completar: Tarea creada sin conexión' }).click()
+  await expect(bar).toHaveAttribute('aria-valuenow', '100')
+  await page.reload()
+  await expect(bar).toHaveAttribute('aria-valuenow', '100')
+  await expect(page.locator('.freedom-card')).toContainText('Disfruta de tu tiempo.')
   for (const route of ['tasks', 'calendar', 'gym', 'more', 'today']) {
     await page.goto(`http://localhost:4173/#${route}`)
     await page.getByRole('heading', { level: 1 }).waitFor()
   }
   console.log(
-    `${name}: standalone manifest, icons, service worker, five routes offline and persisted task OK`,
+    `${name}: standalone manifest, icons, service worker, five routes offline and persisted freedom OK`,
   )
   await browser.close()
 }

@@ -1,5 +1,15 @@
 # Verificación de DayFlow
 
+## Fase 3.6 · 17 de diciembre de 2026
+
+- Resultado final: `npm test` 98/98 en 1,8 min (49 Chromium y 49 WebKit con iPhone 13 emulado). `npm run build`, `npm run lint` y `npm run format:check` correctos.
+- Diez comprobaciones nuevas (cinco por motor): duraciones desiguales, solo recuento, grupos mixtos, redondeo extremo, tiempo real, subtareas parciales, serie omitida, opcionales, día libre, finalización, gestión fuera de hoy, edición de minutos, cambio de fecha, eliminación y diálogo explicativo. Se actualizan las expectativas de los ejemplos: 30/105 minutos → 29 %, 75/105 → 71 %.
+- Primera pasada: el contador de la pestaña sin fecha incluía opcionales al filtrar obligaciones. Axe detectó contraste insuficiente sobre el paisaje a 320 px en claro y, al repetir, también en oscuro. Se corrigieron los contadores, el color del texto y la opacidad móvil. Pasada específica posterior: 10/10, ambos temas, movimiento reducido y sin desbordamientos. Revisión visual puntual: WebKit a 320 y 375 px y Chromium a 1366 px, sin galería.
+- Tras los ajustes, una pasada conjunta con la verificación de sincronización terminó 97/98: WebKit superó 30 segundos durante la recarga de la prueba de pausa y reanudación. Se repitió la suite por separado, sin alterar el tiempo máximo ni las aserciones de esa prueba.
+- `npm run test:supabase`: Docker local, cuentas desechables, dos sesiones por motor. Crear sin conexión, completar una subtarea sin mover la barra, completar la tarea offline y comprobar 100 % tras sincronizar la otra sesión. Deshacer en sentido inverso y recuperar 0 %. También pasaron conflictos, RLS, aislamiento, series y orden semanal.
+- Build de producción con configuración aislada: service worker activo en Chromium y WebKit, día libre, alta sin red, finalización, recarga y cinco rutas offline. Persiste la tarea y se recalcula la barra. Vite mantiene el aviso no bloqueante del paquete principal superior a 500 kB.
+- Sin pruebas sobre Supabase alojado ni en iPhone físico. Sigue pendiente la comprobación manual remota de recurrencias. No hay SQL nuevo.
+
 ## Fase 3.5 · 17 de diciembre de 2026
 
 - `npm test`: 88/88 (44 en Chromium de escritorio y 44 en WebKit con iPhone 13 emulado; 14 nuevas en total). `npm run build`, `npm run lint` y `npm run format:check` correctos. Cobertura: cambio de año, navegación, alta en la jornada elegida, eventos solapados y nocturnos, tareas sin duración, reprogramación con fechas independientes, prioridades, orden, copias, edición, XP y apariciones sin duplicados.

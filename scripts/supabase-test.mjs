@@ -228,7 +228,7 @@ try {
     VITE_SUPABASE_URL: url,
     VITE_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
   }
-  const output = 'artifacts/phase-3.5/sync-build'
+  const output = 'artifacts/phase-3.6/sync-build'
   execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', output], {
     env: appEnv,
     stdio: ['ignore', 'ignore', 'inherit'],
@@ -294,6 +294,9 @@ try {
     await expect(p1.getByRole('heading', { name: 'Tus prioridades', exact: true })).toBeVisible({
       timeout: 15000,
     })
+    const bar = (p) => p.getByRole('progressbar', { name: 'Obligaciones completadas' })
+    const today = (p) => nav(p).getByRole('button', { name: 'Mi día', exact: true }).click()
+    await expect(bar(p1)).toHaveAttribute('aria-valuetext', /Día libre/)
     const title = `Tarea offline ${name}`
     await ctx1.setOffline(true)
     await p1.getByLabel('Título de tarea rápida').fill(title)
@@ -322,6 +325,27 @@ try {
     await expect(p2.getByText('Real: 0 min')).toBeVisible()
     await expect(p2.getByRole('link', { name: 'https://ejemplo.invalid/archivo' })).toBeVisible()
     await expect(p2.getByText(/Límite: 28 feb/)).toBeVisible()
+    // La libertad se deriva en cada sesión, incluso tras completar sin red.
+    await today(p2)
+    await expect(bar(p2)).toHaveAttribute('aria-valuenow', '0')
+    await expect(p2.locator('.freedom-load')).toContainText('1 sin estimación')
+    await ctx2.setOffline(true)
+    const toggle = (p) =>
+      p.getByRole('checkbox', { name: 'Completar: ' + title, exact: true }).click()
+    await toggle(p2)
+    await expect(bar(p2)).toHaveAttribute('aria-valuenow', '100')
+    await ctx2.setOffline(false)
+    await sync(p2)
+    await sync(p1)
+    await today(p1)
+    await expect(bar(p1)).toHaveAttribute('aria-valuenow', '100')
+    await toggle(p1)
+    await sync(p1)
+    await sync(p2)
+    await today(p2)
+    await expect(bar(p2)).toHaveAttribute('aria-valuenow', '0')
+    await nav(p2).getByRole('button', { name: 'Tareas', exact: true }).click()
+    console.log('REAL LOCAL ' + name + ': freedom, offline completion and synced undo passed')
     // Both clients start at the same revision; their incompatible edits must be explicit.
     await nav(p1).getByRole('button', { name: 'Tareas', exact: true }).click()
     await ctx1.setOffline(true)

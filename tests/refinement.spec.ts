@@ -11,14 +11,14 @@ test('tarea rápida, progreso XP y deshacer sin duplicar experiencia', async ({ 
   await page.getByLabel('Título de tarea rápida').fill('Revisar el presupuesto')
   await page.getByLabel('Título de tarea rápida').press('Enter')
   const progress = page.getByRole('progressbar', { name: 'Obligaciones completadas' })
-  await expect(progress).toHaveAttribute('aria-valuenow', '40')
+  await expect(progress).toHaveAttribute('aria-valuenow', '23')
   await page.getByRole('checkbox', { name: 'Completar: Revisar el presupuesto' }).click()
-  await expect(progress).toHaveAttribute('aria-valuenow', '60')
+  await expect(progress).toHaveAttribute('aria-valuenow', '43')
   await expect(
     page.getByRole('progressbar', { name: 'Avance al siguiente nivel' }),
   ).toHaveAttribute('aria-valuenow', '60')
   await page.getByRole('button', { name: 'Deshacer', exact: true }).click()
-  await expect(progress).toHaveAttribute('aria-valuenow', '40')
+  await expect(progress).toHaveAttribute('aria-valuenow', '23')
   await page.reload()
   await expect(
     page.getByRole('checkbox', { name: 'Completar: Revisar el presupuesto' }),

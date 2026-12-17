@@ -16,7 +16,7 @@
 - `src/ui`: primitivas reutilizables; `src/styles`: tokens y estilos adaptativos.
 - Ampliar módulos gradualmente. No introducir contenedores nativos, servidores ni dependencias sin una necesidad real.
 - Fechas de planificación en hora local (`YYYY-MM-DD`), no `toISOString().slice(0,10)`.
-- La libertad es obligaciones completadas / obligaciones del día; sin obligaciones, 100%. Opcionales no alteran la barra.
+- Libertad (3.6): solo obligaciones de hoy. Ponderar el progreso por minutos estimados y por número de tareas sin estimar según el tamaño de cada grupo. Reservar 100% para todas hechas; sin obligaciones, mostrar día libre. No persistir el porcentaje. Ver [fórmula](docs/ARCHITECTURE.md#fase-36--libertad).
 - Tres prioridades como máximo por fecha. Carga pendiente = minutos estimados de obligaciones sin completar.
 - XP derivado, no incrementos acumulativos que puedan duplicarse al marcar/desmarcar. Deshacer o eliminar registros retira su aportación; nunca restar por descansar.
 - Concentración basada en fecha límite absoluta. No prometer alarmas ni ejecución de fondo.

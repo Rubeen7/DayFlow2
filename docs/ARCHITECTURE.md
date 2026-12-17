@@ -109,6 +109,17 @@ El campo opcional `planOrder: { version: 1, rank: number }` pertenece a la tarea
 
 El rango viaja con la tarea por la cola, la RPC y las copias existentes, sin migración SQL. Si dos dispositivos editan la misma tarea, se mantiene la resolución explícita por versión del registro completo, no una fusión silenciosa de atributos. Cambiar de jornada retira la posición, no la fecha original ni el vencimiento. Las apariciones mantienen su identidad por serie y fecha: se organizan individualmente y los cambios de calendario requieren editar expresamente la serie.
 
+## Fase 3.6 — libertad
+
+Mi día calcula la libertad en cada renderizado con las obligaciones previstas para hoy (Europe/Madrid) de `tasksOn`. No se guarda ni sincroniza un porcentaje. La fuente sigue siendo la tarea, incluidas las apariciones visibles de series. No influyen las opcionales, las omitidas, las subtareas, los eventos, los minutos reales, el vencimiento ni el XP.
+
+- **E** obligaciones con estimación positiva, **M** minutos estimados totales, **C** minutos estimados de las completadas.
+- **S** obligaciones sin estimación, **D** de ellas completadas.
+- **Progreso = 100 × (E × C/M + D) / (E + S)**. Si no hay estimaciones, el primer sumando es cero. Cada grupo pesa según su número de obligaciones. Dentro del primero se avanza por duración y dentro del segundo por unidades. No se asignan minutos a una tarea sin estimar.
+- Ejemplo: 60 min hechos, 20 min pendientes y otra obligación pendiente sin estimación. El primer grupo pesa 2/3 y lleva 60/80; el segundo pesa 1/3 y lleva 0/1. La barra indica **50 %**, con **20 min** y **1 sin estimación** pendientes.
+- Se redondea al entero más cercano; si hay avance parcial se limita a 1–99 %. Cero completadas da 0 % y todas completadas dan 100 %. Sin obligaciones se conserva la disponibilidad total de versiones anteriores, pero se muestra y anuncia **Día libre** en lugar de una cifra de rendimiento.
+- Los minutos restantes son M − C; faltan S − D obligaciones sin estimar. Los accesos «Fuera de hoy» cuentan solo obligaciones abiertas sin fecha o pendientes de reprogramar. Solo entran en la barra si se planifican para hoy.
+
 ## Privacidad
 
 Sin analítica, trackers ni recopilación prematura de datos de salud. Las variables del frontend (`VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`) usan únicamente claves publicables; nunca se exponen claves `secret` ni `service_role`. El cliente no cifra el almacenamiento local ni las copias JSON: no afirmar cifrado de extremo a extremo.

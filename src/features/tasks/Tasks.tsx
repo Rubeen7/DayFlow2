@@ -9,15 +9,24 @@ import { comparePlan } from '../../core/planning'
 import { SeriesManager } from './SeriesControls'
 import { TaskEditor } from './TaskEditor'
 import type { Series } from '../../core/model'
-export function Tasks({ edit }: { edit: (t: Task) => void }) {
+export function Tasks({
+  edit,
+  obligationFilter,
+}: {
+  edit: (t: Task) => void
+  obligationFilter?: 'Sin fecha' | 'Pendientes'
+}) {
   const { data, rescheduleTask } = useStore()
-  const [filter, setFilter] = useState('Pendientes')
-  const [kind, setKind] = useState('Todas')
+  const [filter, setFilter] = useState<string>(obligationFilter ?? 'Pendientes')
+  const [kind, setKind] = useState(obligationFilter ? 'Obligaciones' : 'Todas')
   const [query, setQuery] = useState('')
   const [series, setSeries] = useState<Series>()
   const [choosingDate, setChoosingDate] = useState<string | null>(null)
   const today = dayKey()
-  const pendingCount = data.tasks.filter((t) => isPending(data, t, today)).length
+  const byKind = data.tasks.filter(
+    (t) => kind === 'Todas' || (kind === 'Obligaciones' ? t.required : !t.required),
+  )
+  const pendingCount = byKind.filter((t) => isPending(data, t, today)).length
   const tomorrow = addDays(today, 1)
   const matches = (t: Task, f: string) =>
     f === 'Todas' ||
@@ -28,11 +37,10 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
         : f === 'Completadas'
           ? !!t.completedAt
           : isPending(data, t, today))
-  const filtered = data.tasks
+  const filtered = byKind
     .filter(
       (t) =>
         matches(t, filter) &&
-        (kind === 'Todas' || (kind === 'Obligaciones' ? t.required : !t.required)) &&
         t.title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
     )
     .sort((a, b) => {
@@ -91,7 +99,7 @@ export function Tasks({ edit }: { edit: (t: Task) => void }) {
               onClick={() => setFilter(f)}
             >
               {f}
-              <span className="filter-count">{data.tasks.filter((t) => matches(t, f)).length}</span>
+              <span className="filter-count">{byKind.filter((t) => matches(t, f)).length}</span>
             </button>
           ))}
         </div>

@@ -76,7 +76,15 @@ test('dos dispositivos, tres prioridades, historial, carga, avances y XP derivad
   const task = a.tasks[3]
   expect(task).toEqual(b.tasks[3])
   expect(task.priority).toBe(false)
-  expect(freedom(a.tasks, start)).toEqual({ done: 0, total: 1, percent: 0, remaining: 25 })
+  expect(freedom(a.tasks, start)).toEqual({
+    done: 0,
+    total: 1,
+    percent: 0,
+    remaining: 25,
+    missing: 0,
+    minutes: 25,
+    unestimated: 0,
+  })
   const completed = persistTask(a, {
     ...task,
     actualMinutes: 15,

@@ -1,4 +1,12 @@
-# Progreso de fase 3.5 · planificación diaria y semanal
+# Progreso de fase 3.6 · libertad y carga pendiente
+
+**Implementada sobre `1c6a327`.** Las obligaciones visibles de hoy alimentan la [barra ponderada](ARCHITECTURE.md#fase-36--libertad). Se distinguen pendientes, minutos previstos restantes y obligaciones sin estimación. El icono de información explica el cálculo con datos del día. Día libre y obligaciones completadas tienen estados distintos.
+
+- «Fuera de hoy» abre Tareas con el filtro de obligaciones sin fecha o el listado de pendientes con las atrasadas en primer lugar. No se asignan tareas automáticamente.
+- Corregidos el recuento por tipo en Tareas y el contraste de la tarjeta en móvil estrecho en los dos temas. [Validación](VERIFICATION.md): 98/98 Playwright (10 nuevas), build, lint, formato, PWA offline y sincronización local en dos motores.
+- No se almacena el progreso ni se modifican XP, esquemas, RLS o Supabase remoto. No hay migración SQL. No se ha iniciado la fase 4.
+
+## Fase 3.5 · planificación diaria y semanal
 
 **Implementada sobre `e0d1928`.** Mi semana se abre desde Mi día y Agenda. Selección de lunes a domingo, vuelta a hoy, alta contextual desde la cabecera y la jornada, estimaciones por tipo y eventos sin tiempos duplicados. Las tareas sin estimación no reciben minutos inventados.
 
