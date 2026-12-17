@@ -27,6 +27,7 @@ import { LevelProgress } from '../../ui/LevelProgress'
 import { QuickTask } from '../../ui/QuickTask'
 import { FreedomCard } from './FreedomCard'
 import { Gym } from '../gym/Gym'
+import { DailyPhrase } from '../wellness/Purpose'
 export function Today({
   navigate,
   edit,
@@ -203,6 +204,7 @@ export function Today({
           </section>
         </div>
         <div className="stack dashboard-support">
+          <DailyPhrase compact date={today} key={today} />
           <LevelProgress />
           <section className="focus-card">
             <div className="focus-inline">
